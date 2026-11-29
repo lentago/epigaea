@@ -1280,6 +1280,16 @@
     ]
   },
   {
+    "device_id": "5bae5392647d62c7119ea7410a77ef27",
+    "name": "android-bench",
+    "manufacturer": null,
+    "model": "Container",
+    "area_id": null,
+    "integrations": [
+      "proxmoxve"
+    ]
+  },
+  {
     "device_id": "ca434a02db9505fe9478fe8a028a4922",
     "name": "apexcharts-card",
     "manufacturer": "RomRider",
