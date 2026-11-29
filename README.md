@@ -201,11 +201,12 @@ Every PR runs Home Assistant's actual `check_config` validator as a CI gate — 
 
 The `ha-config-check` workflow (`.github/workflows/ha-config-check.yml`):
 
-1. Reads the pinned HA version from `.ha-version` at repo root
-2. Copies `secrets.fake.yaml` → `secrets.yaml` so `!secret` references resolve without exposing real credentials
-3. Runs `frenck/action-home-assistant` (pinned to a commit SHA for supply-chain hygiene) which pulls the exact HA Docker image for that version and runs `check_config` against the full config tree
+1. Copies `secrets.fake.yaml` → `secrets.yaml` so `!secret` references resolve without exposing real credentials
+2. Runs [`scripts/check-ha-config.sh`](scripts/check-ha-config.sh), which reads the pinned HA version from `.ha-version`, pulls the exact HA Docker image for that version and runs `check_config --fail-on-warnings` against the full config tree, mounted read-only
 
-A `check_config` failure blocks merge. A YAML syntax error or a voluptuous schema violation will show the exact integration and line number in the job log.
+The job fails, and blocks the merge, when `check_config` exits non-zero or logs an error. A YAML syntax error or a schema violation shows the integration and line number in the job log.
+
+The exit code alone is not enough. Plain `check_config` exits 0 for an automation, script or template entity that fails validation: Home Assistant drops the item, logs one error for it and loads the rest. It also exits 0 for most other invalid YAML (a scene, a light group, a sensor platform), which it only reports as a warning. `--fail-on-warnings` covers the second kind and the script's scan for `ERROR` log lines covers the first ([#614](https://github.com/lentago/epigaea/issues/614)). The `Bats` suite runs one deliberately invalid item of each kind through the same script, so a Home Assistant release that changes this output fails there (`tests/ha_config_check.bats`).
 
 ### `.ha-version`
 
@@ -338,6 +339,7 @@ Portfolio-grade infrastructure status page surfacing NAS health, Proxmox VM metr
 ├── scripts/
 │   ├── gitops-sync.sh        GitOps deploy: fetch → validate → smart reload or rollback
 │   ├── ha-context-dump.sh    Perception loop: snapshot .storage/ registries to context/
+│   ├── check-ha-config.sh    The check-config gate: check_config in the pinned HA image, failing on refused items
 │   └── publish-signage.sh    Copy a piece to the pub.lan web drop (signage/<type>/<slug>.html → /signage/<type>/<slug>/)
 ├── context/                  Auto-generated HA runtime state (read-only, never edit)
 │   ├── entities.json         Entity registry (entity_id → area/device/platform)

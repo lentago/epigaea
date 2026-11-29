@@ -1,0 +1,17 @@
+# Fixture for tests/ha_config_check.bats. Home Assistant never loads this
+# file; scripts/check-ha-config.sh is pointed at this directory by the test.
+#
+# Deliberately invalid: `mode` is misspelled. Home Assistant disables the
+# script and logs an error, and check_config still exits 0
+# (lentago/epigaea#614).
+homeassistant:
+  name: Config check fixture
+
+script:
+  fixture_script:
+    alias: "Fixture: script"
+    mode: paralel
+    sequence:
+      - action: persistent_notification.create
+        data:
+          message: fixture

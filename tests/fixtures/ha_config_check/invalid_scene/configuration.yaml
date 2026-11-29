@@ -1,0 +1,13 @@
+# Fixture for tests/ha_config_check.bats. Home Assistant never loads this
+# file; scripts/check-ha-config.sh is pointed at this directory by the test.
+#
+# Deliberately invalid: the scene's `entities` key is misspelled. check_config
+# reports it under "Incorrect config" as a warning and exits 0 unless it is
+# given --fail-on-warnings (lentago/epigaea#614).
+homeassistant:
+  name: Config check fixture
+
+scene:
+  - name: "Fixture: scene"
+    entities_typo:
+      light.fixture: "on"

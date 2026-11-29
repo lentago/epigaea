@@ -1,0 +1,42 @@
+# Fixture for tests/ha_config_check.bats. Home Assistant never loads this
+# file; scripts/check-ha-config.sh is pointed at this directory by the test.
+#
+# The control: one automation, script, scene and template entity, all valid.
+# Each invalid_* fixture beside it is one of these with a single mistake, so
+# a failure there is down to that mistake and nothing else.
+homeassistant:
+  name: Config check fixture
+
+automation:
+  - alias: "Fixture: automation"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.fixture
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.fixture
+        state: "on"
+    actions:
+      - action: persistent_notification.create
+        data:
+          message: fixture
+
+script:
+  fixture_script:
+    alias: "Fixture: script"
+    mode: parallel
+    sequence:
+      - action: persistent_notification.create
+        data:
+          message: fixture
+
+scene:
+  - name: "Fixture: scene"
+    entities:
+      light.fixture: "on"
+
+template:
+  - sensor:
+      - name: "Fixture: template sensor"
+        state: "{{ 1 }}"

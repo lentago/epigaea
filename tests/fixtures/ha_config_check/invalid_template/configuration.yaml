@@ -1,0 +1,13 @@
+# Fixture for tests/ha_config_check.bats. Home Assistant never loads this
+# file; scripts/check-ha-config.sh is pointed at this directory by the test.
+#
+# Deliberately invalid: the sensor's `state` key is misspelled. Home Assistant
+# drops the template entity and logs an error, and check_config still exits 0,
+# with or without --fail-on-warnings (lentago/epigaea#614).
+homeassistant:
+  name: Config check fixture
+
+template:
+  - sensor:
+      - name: "Fixture: template sensor"
+        state_typo: "{{ 1 }}"

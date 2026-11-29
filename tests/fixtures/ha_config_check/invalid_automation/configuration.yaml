@@ -1,0 +1,23 @@
+# Fixture for tests/ha_config_check.bats. Home Assistant never loads this
+# file; scripts/check-ha-config.sh is pointed at this directory by the test.
+#
+# Deliberately invalid: the condition's `state` key is misspelled. Home
+# Assistant disables the automation and logs an error, and check_config still
+# exits 0 (lentago/epigaea#614).
+homeassistant:
+  name: Config check fixture
+
+automation:
+  - alias: "Fixture: automation"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.fixture
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.fixture
+        state_typo: "on"
+    actions:
+      - action: persistent_notification.create
+        data:
+          message: fixture

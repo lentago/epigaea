@@ -15,15 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Read HA version
-        id: version
-        run: echo "version=$(cat .ha-version)" >> "$GITHUB_OUTPUT"
-
       - name: Prepare secrets
         run: cp secrets.fake.yaml secrets.yaml
 
+      # check_config exits 0 for an automation, script or template entity that
+      # Home Assistant refuses to load, and for most other invalid YAML, which
+      # it only reports as a warning. The script runs it in the image for the
+      # version in .ha-version with --fail-on-warnings and also fails on any
+      # error it logs (#614). tests/ha_config_check.bats holds the cases.
       - name: Validate HA config
-        uses: frenck/action-home-assistant@941d5d917f4c1c7a7e7d4087526daf90d53f4437 # v1
-        with:
-          path: "./"
-          version: ${{ steps.version.outputs.version }}
+        run: scripts/check-ha-config.sh .

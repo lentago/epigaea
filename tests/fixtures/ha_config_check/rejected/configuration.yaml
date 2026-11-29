@@ -1,0 +1,10 @@
+# Fixture for tests/ha_config_check.bats. Home Assistant never loads this
+# file; scripts/check-ha-config.sh is pointed at this directory by the test.
+#
+# Deliberately invalid: the included file does not exist. This is the kind of
+# mistake check_config has always exited 1 for; the fixture keeps the wrapper
+# honest about passing that exit code on.
+homeassistant:
+  name: Config check fixture
+
+automation: !include no_such_file.yaml

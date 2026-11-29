@@ -9,7 +9,7 @@ This complements, rather than replaces, the existing gates:
 | Gate | Scope |
 |---|---|
 | `YAML Lint` (`lint.yml`) | yamllint syntax/style across all YAML |
-| `check-config` (`ha-config-check.yml`) | Real HA validates the proposed config |
+| `check-config` (`ha-config-check.yml`) | Real HA validates the proposed config (`scripts/check-ha-config.sh`) |
 | **`ShellCheck` (`tests.yml`)** | Static analysis of every `scripts/*.sh` |
 | **`Bats` (`tests.yml`)** | Behavioral unit tests for shell logic |
 
@@ -129,6 +129,26 @@ bats tests/
   join, `name`/`name_by_user` precedence, disabled-entity filtering, and the
   presence-stable empty-array behavior for absent `.storage` files.
 
+- **`ha_config_check.bats`**: `scripts/check-ha-config.sh`, the check behind
+  the required `check-config` job (#614). Plain `check_config` exits 0 for an
+  automation, script or template entity that Home Assistant refuses to load,
+  and for a scene it reports only as a warning, so the script has to fail on
+  those itself. The `stub` tests replace docker with a stub that prints canned
+  `check_config` output. Each wording Home Assistant 2026.11.2 uses for a
+  refused item fails the check and is shown. A warning line passes.
+  `check_config`'s own exit 1 fails. A docker failure is exit 3, not a verdict.
+  The call carries `--fail-on-warnings`, the pinned image and a read-only
+  mount. The `image` tests run the real image for the version in `.ha-version`
+  over `tests/fixtures/ha_config_check/`: one invalid automation, script,
+  template entity and scene, a config `check_config` rejects outright and a
+  valid control. They also check a copy of the repo's own config, which must
+  pass. These are what show that the pinned version still prints what the
+  script reads. Home Assistant never loads the fixtures, because nothing in
+  `configuration.yaml` includes `tests/`. The `image` tests need Docker and
+  pull the image on first use; with the image present they take about 40
+  seconds. Without Docker they skip on a workstation and fail in CI, the same
+  as `signage_size.bats`.
+
 - **`secrets_coverage.bats`** — asserts every `!secret` reference in the HA
   config resolves in `secrets.fake.yaml`, so a new reference can't pass locally
   yet break the `check-config` gate with an opaque error. (`esphome/` is
@@ -192,7 +212,8 @@ its context id, so a scenario can say which automation run made which call.
 What the scenarios check:
 
 - Every script in the two packages loaded. A script that fails validation is
-  only disabled, and `check-config` does not fail on it (#614).
+  only disabled. Since #614 `check-config` fails on that too; the simulation
+  still checks it for the copies it loads.
 - Every script with a `repeat` is on the `loops` list of
   `script.playroom_stop_loops`. The loops under test are read from that list.
 - An off from outside during each loop, with the four bulbs reporting it 0, 50,
