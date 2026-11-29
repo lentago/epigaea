@@ -4560,6 +4560,22 @@
     "hidden": false
   },
   {
+    "entity_id": "script.playroom_all_off",
+    "friendly_name": "Playroom all off",
+    "area_id": null,
+    "device_id": null,
+    "platform": "script",
+    "hidden": false
+  },
+  {
+    "entity_id": "script.playroom_aurora",
+    "friendly_name": "Playroom aurora",
+    "area_id": null,
+    "device_id": null,
+    "platform": "script",
+    "hidden": false
+  },
+  {
     "entity_id": "script.playroom_color_loop",
     "friendly_name": "Playroom: fast color loop driver",
     "area_id": null,
@@ -4568,8 +4584,48 @@
     "hidden": false
   },
   {
+    "entity_id": "script.playroom_deep_blue",
+    "friendly_name": "Playroom deep blue",
+    "area_id": null,
+    "device_id": null,
+    "platform": "script",
+    "hidden": false
+  },
+  {
+    "entity_id": "script.playroom_fire",
+    "friendly_name": "Playroom fire",
+    "area_id": null,
+    "device_id": null,
+    "platform": "script",
+    "hidden": false
+  },
+  {
     "entity_id": "script.playroom_lights_power_on",
     "friendly_name": "Playroom: ensure wall switch on and bulbs reachable",
+    "area_id": null,
+    "device_id": null,
+    "platform": "script",
+    "hidden": false
+  },
+  {
+    "entity_id": "script.playroom_police",
+    "friendly_name": "Playroom police",
+    "area_id": null,
+    "device_id": null,
+    "platform": "script",
+    "hidden": false
+  },
+  {
+    "entity_id": "script.playroom_rainbow_wave",
+    "friendly_name": "Playroom rainbow wave",
+    "area_id": null,
+    "device_id": null,
+    "platform": "script",
+    "hidden": false
+  },
+  {
+    "entity_id": "script.playroom_red_pulse",
+    "friendly_name": "Playroom red pulse",
     "area_id": null,
     "device_id": null,
     "platform": "script",
