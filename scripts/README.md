@@ -173,6 +173,49 @@ checkout the repo *before* validating the payload (an early checkout for an
 invalid payload is the only behavioral change; the payload isn't used in
 checkout, so there's no security impact).
 
+## `check-ha-config.sh`
+
+The check behind the required `check-config` job
+(`.github/workflows/ha-config-check.yml`). It runs
+`check_config --fail-on-warnings` in the `home-assistant` image for the version
+in `.ha-version`, with the config directory mounted read-only, and fails when
+Home Assistant would refuse any part of the config.
+
+The exit code of plain `check_config` does not say that (#614). It is 1 only
+for config that stops Home Assistant starting. It is 0 in two other cases:
+
+- An automation, a script or a template entity fails validation. Home Assistant
+  drops the item, logs one `ERROR` line for it (`... could not be validated and
+  has been disabled: ...`, `... failed to setup triggers ...`,
+  `Invalid config for 'template' at ...`) and loads the rest.
+- YAML for most other integrations fails its schema: a scene, a light group, a
+  sensor platform. `check_config` lists it under `Incorrect config`, as a
+  warning.
+
+`--fail-on-warnings` makes the second case exit 1. For the first, the script
+fails on any `ERROR` or `CRITICAL` log line in the output and lists those
+lines again at the end. Under GitHub Actions each one is also an error
+annotation. A config that loads whole prints no such line. `WARNING` lines do
+not fail the check, because Home Assistant logs deprecations there and still
+loads the config.
+
+```bash
+cp secrets.fake.yaml secrets.yaml      # gitignored; CI does the same
+scripts/check-ha-config.sh             # the repo root
+scripts/check-ha-config.sh <dir>       # any directory with a configuration.yaml
+```
+
+`HA_VERSION` overrides the image tag and `DOCKER` names the docker binary. Exit
+0 means Home Assistant accepts the whole config, 1 that it refuses some or all
+of it, 2 a usage error, 3 that the check could not run (no
+`configuration.yaml`, no docker, or the image could not be pulled or started).
+The first run pulls the image, about 3.6 GB on disk; a check then takes about 6
+seconds. The `Bats` suite covers it (`tests/ha_config_check.bats`) with canned
+output and with deliberately invalid configs in `tests/fixtures/ha_config_check/`.
+
+`gitops-sync.sh` does not use this script. Its `POST /core/check` runs on the
+Home Assistant box through the Supervisor.
+
 ## `force-sync.sh`
 
 Collapses the cross-layer latency windows on demand: fires an immediate
