@@ -210,15 +210,21 @@ main() {
   log INFO "Copying automations-ui.yaml"
   cp /config/automations.yaml "${CONTEXT_DIR}/automations-ui.yaml"
 
-  # Storage-mode scripts. The script integration is YAML-mode on this instance
-  # (UI editor writes to /config/scripts.yaml), so .storage/script typically
-  # does not exist and the artifact will be []. When the ha-mcp server begins
-  # prototyping scripts into .storage/, this captures them automatically.
+  # UI- and MCP-made scripts/scenes. The script and scene integrations are
+  # YAML-mode here (`script: !include scripts.yaml`), so ha_config_set_script /
+  # _scene and the UI editors write /config/scripts.yaml and scenes.yaml, which
+  # are git-tracked and reset by gitops-sync. Copy them verbatim like
+  # automations.yaml; `!secret` tags stay references, values never inline.
+  # A dump that runs after a reset still sees them empty.
+  log INFO "Copying scripts-ui.yaml and scenes-ui.yaml"
+  cp /config/scripts.yaml "${CONTEXT_DIR}/scripts-ui.yaml"
+  cp /config/scenes.yaml "${CONTEXT_DIR}/scenes-ui.yaml"
+
+  # Storage-mode scripts and scenes (.storage/script, .storage/scenes). Normally
+  # absent on this instance, so the artifacts are [].
   log INFO "Building scripts.json"
   storage_items "${STORAGE}/script" > "${CONTEXT_DIR}/scripts.json"
 
-  # Storage-mode scenes. Same caveat as scripts — scene integration is YAML-mode
-  # by default (/config/scenes.yaml), so the artifact is typically [].
   log INFO "Building scenes.json"
   storage_items "${STORAGE}/scenes" > "${CONTEXT_DIR}/scenes.json"
 

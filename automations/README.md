@@ -11,7 +11,7 @@ Automations in this project are split by authority:
 | `automations.yaml` | HA UI editor | Settings → Automations (UI drift is expected and reconciled manually) |
 | `automations/` | Git / PR | This directory only — never touched via the HA UI |
 
-This partition prevents the GitOps pipeline from silently clobbering UI edits. The `git reset --hard origin/main` in the deploy script would overwrite any UI change to a git-tracked file. The separation makes the authority explicit.
+This partition does **not** protect UI edits from the GitOps pipeline. `automations.yaml` is git-tracked, so the `git reset --hard origin/main` in the deploy script overwrites any UI change to it whenever `main` moves. Before resetting, `scripts/gitops-sync.sh` saves a copy of any tracked file that differs from `HEAD` under `/config/.gitops-sync-saved/<timestamp>/` and logs a warning; the 6-hourly `context/automations-ui.yaml` snapshot is the other record. Anything that should last belongs in `automations/` via a PR. The separation makes the authority explicit.
 
 ## Files
 

@@ -17,6 +17,7 @@ secrets.yaml
 deps/
 
 # Runtime artifacts
+.gitops-sync-saved/
 .cache/
 .ha_run.lock
 *.log

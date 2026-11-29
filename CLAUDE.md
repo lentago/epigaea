@@ -59,7 +59,7 @@ within 5 minutes. **If a feature should survive a rebuild, it lives here.**
 **2. Snapshot (`context/`)** — A generated artifact dumped from the live HA
 instance every 6 hours (or on `input_button.ha_context_dump_now`) via
 `scripts/ha-context-dump.sh`. Captures the entity/device/area registries,
-the UI-managed `automations.yaml`, and storage-mode scripts/scenes/helpers/
+the UI-managed `automations.yaml`, `scripts.yaml` and `scenes.yaml`, and storage-mode helpers and
 dashboards. **Read-only** — `.claude/hooks/block-context-writes.sh` rejects
 tool calls that would mutate it. The `ha-context-sync.yml` workflow opens
 an auto-merging PR when the snapshot drifts from main, so the registry
@@ -358,16 +358,21 @@ gitops-sync deploys them. Therefore:
 
 ### Drift guardrail: `.storage/` writes vs git source-of-truth
 
-The `ha_config_set_*` tools (`ha_config_set_automation`,
-`ha_config_set_script`, `ha_config_set_scene`, `ha_config_set_helper`,
-`ha_config_set_dashboard`) write to HA's `.storage/` directory, which is
-gitignored. Anything you create this way will:
+Where an `ha_config_set_*` write lands depends on the object type:
 
-1. **Not appear in git** — it's runtime state, not config-as-code
-2. **Be captured in the next `context/` snapshot** — visible in
-   `context/scripts.json`, `context/scenes.json`, `context/helpers.json`, or
-   `context/dashboards-storage.json` within 6 hours
-3. **Drift** from the git source-of-truth if a corresponding file exists
+- `ha_config_set_helper` and `ha_config_set_dashboard` write to HA's
+  `.storage/` directory (gitignored, captured in `context/helpers.json` and
+  `context/dashboards-storage.json`).
+- `ha_config_set_script`, `ha_config_set_scene`, `ha_config_set_automation`
+  (and the UI editors) write to `/config/scripts.yaml`, `scenes.yaml` and
+  `automations.yaml`. These are **git-tracked**, so the next `gitops-sync`
+  run (any merge to `main`, including `context/` snapshots) discards the
+  change with `git reset --hard`, and a script reload or restart then drops
+  it. Before resetting, gitops-sync saves a copy of any tracked file that
+  differs from `HEAD` to `/config/.gitops-sync-saved/<timestamp>/` and logs a
+  warning. The 6-hourly dump copies the three files to
+  `context/{scripts,scenes,automations}-ui.yaml`, but a dump taken after a
+  reset sees them empty.
 
 Repo conventions for where each kind of object lives:
 
@@ -375,10 +380,9 @@ Repo conventions for where each kind of object lives:
   `/config/automations.yaml` (UI-editable, reconciled to git manually). **Do
   not** use `ha_config_set_automation` for anything that should survive a
   rebuild. Prototype, then write the YAML and PR it.
-- **Scripts** → `/config/scripts.yaml` (placeholder today). If
-  `ha_config_set_script` writes to `.storage/`, the snapshot pipeline surfaces
-  it in `context/scripts.json` — codify into `scripts.yaml` via PR before
-  relying on it long-term.
+- **Scripts** → `/config/scripts.yaml` (placeholder today, tracked). A script
+  made with `ha_config_set_script` lands there and is lost at the next
+  deploy — codify it (e.g. in a package) via PR right away.
 - **Scenes** → `/config/scenes.yaml`, same pattern as scripts.
 - **Helpers** → `.storage/` is the normal home (no YAML helpers exist in this
   repo). Using `ha_config_set_helper` is aligned with existing pattern; the
@@ -392,7 +396,7 @@ Repo conventions for where each kind of object lives:
 
 When in doubt: **if a feature should survive a rebuild, it goes in git. If it's
 prototyping or genuinely user-managed (like a one-off helper), `.storage/` is
-fine.** Either way, follow up by re-reading the relevant `context/` snapshot to
+fine; scripts, scenes and automations are not stored there.** Either way, follow up by re-reading the relevant `context/` snapshot to
 confirm the change landed where you expected.
 
 ### Destructive actions — always confirm first
