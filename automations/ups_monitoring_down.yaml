@@ -1,0 +1,56 @@
+# Watchdog for the UPS monitor itself. ups_power_events.yaml only reacts to
+# sensor.cyberpower_status changing to a power state, so when the NUT
+# integration cannot reach the NAS (unavailable) that automation is silent and
+# nothing says so (issue #541). This one notifies when the status sensor has
+# been unavailable/unknown for more than an hour, then repeats daily.
+#
+# Restart behaviour: a state trigger with `for:` does not survive a restart, and
+# a restart resets the sensor's last_changed, so the sensor must stay down for a
+# full hour *after* HA starts before anything is sent. The daily repeat is
+# paced off this automation's own last_triggered, which HA restores across
+# restarts, so a restart does not re-notify within the 24 h window.
+- id: ups_monitoring_down
+  alias: 'UPS — Monitoring down'
+  description: >-
+    Notifies when sensor.cyberpower_status has been unavailable or unknown for
+    more than an hour, and again daily while it stays that way. Polls every 10
+    minutes; the hour and the daily repeat are enforced in the conditions.
+  mode: single
+  triggers:
+    - trigger: time_pattern
+      minutes: '/10'
+  conditions:
+    - condition: state
+      entity_id: sensor.cyberpower_status
+      state:
+        - unavailable
+        - unknown
+    - condition: template
+      alias: 'Down for more than one hour'
+      value_template: >-
+        {{ now() - states.sensor.cyberpower_status.last_changed
+           > timedelta(hours=1) }}
+    - condition: template
+      alias: 'Not already notified in the last 24 hours'
+      value_template: >-
+        {% set last = as_datetime(this.attributes.last_triggered, none) %}
+        {{ last is none or now() - last > timedelta(hours=24) }}
+  actions:
+    - action: notify.mobile_app_sm_s926u1
+      data:
+        title: 'UPS monitoring is down'
+        message: >-
+          Home Assistant has lost contact with the UPS (status
+          {{ states('sensor.cyberpower_status') }} since
+          {{ as_local(states.sensor.cyberpower_status.last_changed).strftime('%b %-d %H:%M') }}).
+          Power events will not be reported until it recovers. Check the
+          NUT server on the NAS.
+        data:
+          tag: ups-monitoring-down
+    - action: notify.persistent_notification
+      data:
+        notification_id: ups_monitoring_down
+        title: 'UPS monitoring is down'
+        message: >-
+          sensor.cyberpower_status is {{ states('sensor.cyberpower_status') }}.
+          UPS power events will not be reported until it recovers.
