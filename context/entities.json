@@ -384,6 +384,14 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.android_bench_status",
+    "friendly_name": "Status",
+    "area_id": null,
+    "device_id": "5bae5392647d62c7119ea7410a77ef27",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.any_switch_on",
     "friendly_name": "Any Switch On",
     "area_id": null,
@@ -4749,6 +4757,46 @@
     "area_id": null,
     "device_id": "48d49cbc456a5942edd0ec627baab874",
     "platform": "esphome",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.android_bench_cpu_usage",
+    "friendly_name": "CPU usage",
+    "area_id": null,
+    "device_id": "5bae5392647d62c7119ea7410a77ef27",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.android_bench_max_memory_usage",
+    "friendly_name": "Max memory usage",
+    "area_id": null,
+    "device_id": "5bae5392647d62c7119ea7410a77ef27",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.android_bench_memory_usage_percentage",
+    "friendly_name": "Memory usage percentage",
+    "area_id": null,
+    "device_id": "5bae5392647d62c7119ea7410a77ef27",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.android_bench_status",
+    "friendly_name": "Status",
+    "area_id": null,
+    "device_id": "5bae5392647d62c7119ea7410a77ef27",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.android_bench_uptime",
+    "friendly_name": "Uptime",
+    "area_id": null,
+    "device_id": "5bae5392647d62c7119ea7410a77ef27",
+    "platform": "proxmoxve",
     "hidden": false
   },
   {
