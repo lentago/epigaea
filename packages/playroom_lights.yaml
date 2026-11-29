@@ -1,4 +1,5 @@
-# Play Room lights: power helper, software color loop, external-off guard
+# Play Room lights: power helper, software color loop, loop stopper,
+# external-off guard
 #
 # These used to be driven by the Hue Tap Dial (RDM002). On 2026-10-30 the dial
 # was repurposed as the Kitchen Sonos volume control (see
@@ -31,10 +32,23 @@
 #   and stop it with `script.turn_off`. The loop only writes colour, never
 #   brightness. Same pattern as `script.office_sonoff_candle_loop`.
 #
+# Lighting loops, the stopper and the external-off guard:
+#   A lighting loop is a script that keeps writing light.turn_on to the bulbs:
+#   `script.playroom_color_loop` here and the looping scenes in
+#   playroom_scenes.yaml. `script.playroom_stop_loops` stops them and holds the
+#   only list of them. A new loop is added to that list and nowhere else.
+#
 #   A plain light.turn_off from outside (Alexa, dashboard, companion app,
-#   Assist) never stops the loop, so it would re-light the bulbs on its next
-#   pass. The `playroom_color_loop_external_off_guard` automation at the
-#   bottom of this file closes that gap.
+#   Assist) never stops a loop, so the loop would re-light the bulbs on its
+#   next write. The `playroom_color_loop_external_off_guard` automation at the
+#   bottom of this file closes that gap for every loop on the list. It relies
+#   on one rule: a loop never turns a bulb off. A dark frame is a low
+#   brightness, never off, so an on-to-off change while a loop runs can only
+#   have come from outside it.
+#
+#   tests/playroom_sim/run.sh replays the guard's cases against simulated bulbs
+#   in a throwaway Home Assistant. Run it after changing a loop, the stopper or
+#   the guard (tests/README.md).
 
 script:
   playroom_lights_power_on:
@@ -59,6 +73,41 @@ script:
                  and states('light.playroom_4') not in ['unavailable', 'unknown'] }}
             timeout: '00:00:08'
             continue_on_timeout: true
+
+  playroom_stop_loops:
+    alias: 'Playroom: stop the lighting loops'
+    description: >-
+      Stops every playroom lighting loop. A looping scene passes its own
+      entity id as `keep`, so it stops the others and not itself. The `loops`
+      list is the only list of playroom loops; the external-off guard at the
+      bottom of this file reads the same list.
+    # parallel: two callers at the same moment (two scenes, or a scene and the
+    # guard) each get their stop. In single mode the second call would be
+    # dropped as "already running" and its loops left alone.
+    mode: parallel
+    fields:
+      keep:
+        name: Keep
+        description: Entity id of the one loop to leave running (the caller).
+        example: script.playroom_fire
+        selector:
+          entity:
+            domain: script
+    variables:
+      # The anchor lets the guard reuse this list, so there is one list.
+      loops: &playroom_loops
+        - script.playroom_color_loop
+        - script.playroom_rainbow_wave
+        - script.playroom_red_pulse
+        - script.playroom_police
+        - script.playroom_fire
+        - script.playroom_aurora
+    sequence:
+      # script.turn_off returns once the scripts have stopped, and stopping a
+      # script that is not running does nothing.
+      - action: script.turn_off
+        target:
+          entity_id: "{{ loops | reject('eq', keep | default('')) | list }}"
 
   playroom_color_loop:
     alias: 'Playroom: fast color loop driver'
@@ -116,23 +165,27 @@ script:
             - delay: "00:00:02.5"
 
 automation:
+  # The id dates from when script.playroom_color_loop was the only loop. It is
+  # kept because it is the automation's unique id: the entity registry entry
+  # (automation.playroom_external_off_stops_the_color_loop on the live
+  # instance) carries over instead of being orphaned.
   - id: playroom_color_loop_external_off_guard
-    alias: 'Playroom: external off stops the color loop'
+    alias: 'Playroom: external off stops the lighting loops'
     description: >-
-      Makes "turn off the playroom lights" work while the software color
-      loop is running. Alexa, the dashboard, the companion app and Assist all
-      call plain light.turn_off, which the loop overwrites on its next pass
-      (2.5 s later) because it writes light.turn_on with hs_color, enough to
-      re-light a bulb that was just turned off. This guard watches for a bulb
-      going off while the loop is running, kills the loop, and re-issues the
-      off.
+      Makes "turn off the playroom lights" work while a lighting loop is
+      running (script.playroom_color_loop or a looping scene from
+      playroom_scenes.yaml). Alexa, the dashboard, the companion app and
+      Assist all call plain light.turn_off. That stops nothing, so the loop's
+      next light.turn_on re-lights the bulbs. This guard watches for a bulb
+      going off while a loop is running, stops every loop, and turns all four
+      bulbs off again, at once and a second time 3 seconds later.
 
-      Only script.playroom_color_loop needs this. The Hue native colorloop
-      effect runs on the bulbs themselves, so HA sends nothing and an external
-      off already works there.
+      Turning one bulb off this way stops the scene and turns the whole room
+      off. The Hue native colorloop effect runs on the bulbs themselves, so HA
+      sends nothing and an external off already works there.
     triggers:
       - trigger: state
-        entity_id:
+        entity_id: &playroom_bulbs
           - light.playroom_1
           - light.playroom_2
           - light.playroom_3
@@ -140,29 +193,40 @@ automation:
         from: 'on'
         to: 'off'
     conditions:
-      # The loop only ever writes colour, never brightness and never off, so an
-      # on→off transition while it runs came from outside the loop.
+      # A loop never turns a bulb off (see the header), so an on-to-off change
+      # while one runs came from outside it. script.playroom_all_off and a
+      # newly started scene both stop the loops before they touch the bulbs,
+      # and starting a scene turns no bulb off, so neither sets this off.
       - condition: state
-        entity_id: script.playroom_color_loop
+        entity_id: *playroom_loops
+        match: any
         state: 'on'
     # restart: an off command lands on all four bulbs at once, so several
-    # triggers fire within a few hundred ms. Only the last run needs to finish.
+    # triggers can fire within a few hundred ms. Only the last run needs to
+    # finish. Once the loops are stopped the later triggers fail the condition
+    # and leave the run alone.
     mode: restart
     actions:
-      - action: script.turn_off
+      - action: script.playroom_stop_loops
+      # HA only learns of the off when a bulb reports it, so the loop may have
+      # sent one more write in the meantime, and stopping the loop cannot
+      # recall a write already on its way to a bulb. This off queues behind
+      # any such write, so a re-lit bulb goes dark again within a moment.
+      - alias: Turn the bulbs off again at once
+        action: light.turn_off
         target:
-          entity_id: script.playroom_color_loop
-      # Let the loop's in-flight parallel light.turn_on calls land before the
-      # sweep, otherwise a late write re-lights a bulb behind us. The loop's
-      # writes carry transition: 2.5, so give them room to complete.
+          entity_id: *playroom_bulbs
+      # A write that was lost on the mesh and retried can still land after
+      # that off. Give it time, then turn the bulbs off once more.
       - delay:
           seconds: 3
-      - action: light.turn_off
+      # Not if a looping scene was started in the meantime: this off would
+      # turn its bulbs off and the guard would then stop it.
+      - alias: Leave a scene started since then alone
+        condition: state
+        entity_id: *playroom_loops
+        state: 'off'
+      - alias: Turn the bulbs off a second time
+        action: light.turn_off
         target:
-          entity_id:
-            - light.playroom_1
-            - light.playroom_2
-            - light.playroom_3
-            - light.playroom_4
-        data:
-          transition: 1
+          entity_id: *playroom_bulbs

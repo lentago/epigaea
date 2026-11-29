@@ -163,6 +163,58 @@ bats tests/
   reconciling the snapshot (dump button), plus that the CLI refuses to run
   without `SUPERVISOR_TOKEN`.
 
+## Play Room lights simulation (`playroom_sim/`)
+
+Not part of the `Tests` workflow. It needs Docker and takes about 8 minutes, so
+it is run by hand after a change to `packages/playroom_lights.yaml` or
+`packages/playroom_scenes.yaml`:
+
+```bash
+tests/playroom_sim/run.sh
+```
+
+The script copies the two packages into a temp Home Assistant config, starts
+the `home-assistant` image for the version in `.ha-version` with no network,
+and runs the scenarios in
+`playroom_sim/config/custom_components/playroom_sim/scenarios.py` inside it.
+Nothing on the house is involved. Each scenario prints a `PASS` or `FAIL` line.
+Exit 0 means every scenario passed, 1 that one failed, 3 that it could not run.
+`PLAYROOM_SIM_ONLY=staggered,all_off` runs only the groups named.
+
+The four bulbs are simulated (`light.py`). Each keeps what the bulb is doing
+apart from what Home Assistant believes. A command reaches the bulb at once.
+Home Assistant's state changes only when the command is acknowledged. A write
+that has been sent still lands if the script that sent it is stopped. That gap
+is what the external-off guard in `playroom_lights.yaml` exists for. Every
+`light.turn_on` and `light.turn_off` call and every guard run is logged with
+its context id, so a scenario can say which automation run made which call.
+
+What the scenarios check:
+
+- Every script in the two packages loaded. A script that fails validation is
+  only disabled, and `check-config` does not fail on it (#614).
+- Every script with a `repeat` is on the `loops` list of
+  `script.playroom_stop_loops`. The loops under test are read from that list.
+- An off from outside during each loop, with the four bulbs reporting it 0, 50,
+  150 and 400 ms apart. The loop stops and the room ends dark. The guard's
+  second off goes to all four bulbs 3 seconds after they answered the first,
+  from the same run that made the first. The later bulbs' reports, which arrive
+  while that run waits, do not restart it.
+- A write in flight that re-lights a bulb before the guard's first off, and a
+  retried write that re-lights one before the second off, seen or unseen by
+  Home Assistant. The second off still comes and the room ends dark.
+- One bulb turned off from outside. A scene replacing a scene, a scene
+  restarted, `playroom_deep_blue`, and two scenes started together, none of
+  which may start the guard. `playroom_all_off`. A looping scene started 1
+  second after an outside off, which must keep running. Ordinary use with no
+  loop running.
+
+`NOTE` lines record the limits `packages/README.md` gives for the guard. They
+never fail the run.
+
+The simulation checks Home Assistant's logic against simulated timing. It says
+nothing about the real Zigbee mesh.
+
 ## Making a script testable
 
 Scripts that self-execute at the bottom should guard that call so the file can
