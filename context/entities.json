@@ -273,7 +273,7 @@
   },
   {
     "entity_id": "automation.playroom_external_off_stops_the_color_loop",
-    "friendly_name": "Playroom: external off stops the color loop",
+    "friendly_name": "Playroom: external off stops the lighting loops",
     "area_id": null,
     "device_id": null,
     "platform": "automation",
@@ -362,6 +362,14 @@
   {
     "entity_id": "automation.sonoff_button_2_long_press_jump_to_scene_1_bright",
     "friendly_name": "Sonoff Button 2: Long press → jump to scene 1 (Bright)",
+    "area_id": null,
+    "device_id": null,
+    "platform": "automation",
+    "hidden": false
+  },
+  {
+    "entity_id": "automation.ups_monitoring_down",
+    "friendly_name": "UPS — Monitoring down",
     "area_id": null,
     "device_id": null,
     "platform": "automation",
@@ -4626,6 +4634,14 @@
   {
     "entity_id": "script.playroom_red_pulse",
     "friendly_name": "Playroom red pulse",
+    "area_id": null,
+    "device_id": null,
+    "platform": "script",
+    "hidden": false
+  },
+  {
+    "entity_id": "script.playroom_stop_loops",
+    "friendly_name": "Playroom: stop the lighting loops",
     "area_id": null,
     "device_id": null,
     "platform": "script",
