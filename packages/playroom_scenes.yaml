@@ -1,0 +1,482 @@
+# Play Room lighting scenes: rainbow wave, deep blue, red pulse, police, fire,
+# aurora, and an all-off that stops every loop.
+#
+# Built 2026-11-28 as UI-managed scripts, moved here so they survive a rebuild.
+# No controller drives them yet; the Sonoff SNZB-01M scene remote ordered for
+# the room is meant to call them (a button map goes in this file or a sibling
+# package when it is paired, with its signage card).
+#
+# Wiring facts (see playroom_lights.yaml for the Wemo power switch):
+#
+#   * Physical order of the four bulbs around the room is 1 -> 3 -> 2 -> 4
+#     (a straight 1-2-3-4 sweep draws an "X"). Anything that travels a colour
+#     across the room walks that order and spaces hues 90 degrees apart so the
+#     colour wraps from the last bulb back to the first with no gap.
+#   * Raw brightness 1 (about 0.4 percent) looks off in a lit room even though
+#     HA reports the bulb on. 2 percent is the floor for "as dim as it goes".
+#   * Setting colour or brightness on a bulb cancels the Hue "colorloop"
+#     effect, so each scene sends `effect: "off"` first.
+#
+# Loop scripts:
+#   The looping scenes (rainbow wave, red pulse, police, fire, aurora) run
+#   `while light.playroom_1 is on`, so turning the lights off ends them. Each
+#   one starts by calling script.playroom_lights_power_on (so the bulbs are
+#   reachable) and then `script.turn_off` on every OTHER playroom loop, including
+#   script.playroom_color_loop from playroom_lights.yaml, so pressing a new scene
+#   replaces the old one. Start them fire-and-forget via `script.turn_on`; a
+#   direct `action: script.playroom_<name>` call blocks the caller until the
+#   loop ends. A new looping script must be added to every other script's stop
+#   list.
+
+script:
+  playroom_rainbow_wave:
+    alias: Playroom rainbow wave
+    description: >-
+      Rainbow wave travelling around the playroom bulbs in physical order
+      1, 3, 2, 4 at 2 percent brightness, the minimum before they look off.
+      Hues are 90 degrees apart, a seamless ring. Stops the other playroom
+      loops first. Ends when playroom 1 is turned off.
+    mode: restart
+    sequence:
+      - action: script.playroom_lights_power_on
+      - alias: Stop other playroom loops
+        action: script.turn_off
+        target:
+          entity_id:
+            - script.playroom_color_loop
+            - script.playroom_red_pulse
+            - script.playroom_police
+            - script.playroom_fire
+            - script.playroom_aurora
+      - alias: Cancel Hue colorloop
+        action: light.turn_on
+        target:
+          entity_id:
+            - light.playroom_1
+            - light.playroom_2
+            - light.playroom_3
+            - light.playroom_4
+        data:
+          effect: "off"
+          brightness_pct: 2
+      - alias: Rotate the wave
+        repeat:
+          while:
+            - condition: state
+              entity_id: light.playroom_1
+              state: "on"
+          sequence:
+            - alias: Playroom 1 (first in path)
+              action: light.turn_on
+              target:
+                entity_id: light.playroom_1
+              data:
+                hs_color:
+                  - "{{ (repeat.index * 30 + 270) % 360 }}"
+                  - 100
+                brightness_pct: 2
+                transition: 0.3
+            - alias: Playroom 3 (second)
+              action: light.turn_on
+              target:
+                entity_id: light.playroom_3
+              data:
+                hs_color:
+                  - "{{ (repeat.index * 30 + 180) % 360 }}"
+                  - 100
+                brightness_pct: 2
+                transition: 0.3
+            - alias: Playroom 2 (third)
+              action: light.turn_on
+              target:
+                entity_id: light.playroom_2
+              data:
+                hs_color:
+                  - "{{ (repeat.index * 30 + 90) % 360 }}"
+                  - 100
+                brightness_pct: 2
+                transition: 0.3
+            - alias: Playroom 4 (last)
+              action: light.turn_on
+              target:
+                entity_id: light.playroom_4
+              data:
+                hs_color:
+                  - "{{ (repeat.index * 30) % 360 }}"
+                  - 100
+                brightness_pct: 2
+                transition: 0.3
+            - delay:
+                milliseconds: 150
+
+  playroom_deep_blue:
+    alias: Playroom deep blue
+    description: All four playroom bulbs solid deep blue at full brightness. Stops any playroom loop first.
+    mode: single
+    sequence:
+      - action: script.playroom_lights_power_on
+      - alias: Stop playroom loops
+        action: script.turn_off
+        target:
+          entity_id:
+            - script.playroom_color_loop
+            - script.playroom_rainbow_wave
+            - script.playroom_red_pulse
+            - script.playroom_police
+            - script.playroom_fire
+            - script.playroom_aurora
+      - alias: Deep blue, full brightness
+        action: light.turn_on
+        target:
+          entity_id:
+            - light.playroom_1
+            - light.playroom_2
+            - light.playroom_3
+            - light.playroom_4
+        data:
+          effect: "off"
+          rgb_color:
+            - 0
+            - 0
+            - 255
+          brightness_pct: 100
+          transition: 1
+
+  playroom_red_pulse:
+    alias: Playroom red pulse
+    description: >-
+      All four playroom bulbs bright red, pulsing between full and dim
+      together, about 2 seconds per breath. Stops the other playroom loops
+      first. Ends when playroom 1 is turned off.
+    mode: restart
+    sequence:
+      - action: script.playroom_lights_power_on
+      - alias: Stop other playroom loops
+        action: script.turn_off
+        target:
+          entity_id:
+            - script.playroom_color_loop
+            - script.playroom_rainbow_wave
+            - script.playroom_police
+            - script.playroom_fire
+            - script.playroom_aurora
+      - alias: Set red
+        action: light.turn_on
+        target:
+          entity_id:
+            - light.playroom_1
+            - light.playroom_2
+            - light.playroom_3
+            - light.playroom_4
+        data:
+          effect: "off"
+          rgb_color:
+            - 255
+            - 0
+            - 0
+          brightness_pct: 100
+      - alias: Pulse
+        repeat:
+          while:
+            - condition: state
+              entity_id: light.playroom_1
+              state: "on"
+          sequence:
+            - alias: Fade down
+              action: light.turn_on
+              target:
+                entity_id:
+                  - light.playroom_1
+                  - light.playroom_2
+                  - light.playroom_3
+                  - light.playroom_4
+              data:
+                rgb_color:
+                  - 255
+                  - 0
+                  - 0
+                brightness_pct: 8
+                transition: 1
+            - delay:
+                milliseconds: 1100
+            - alias: Fade up
+              action: light.turn_on
+              target:
+                entity_id:
+                  - light.playroom_1
+                  - light.playroom_2
+                  - light.playroom_3
+                  - light.playroom_4
+              data:
+                rgb_color:
+                  - 255
+                  - 0
+                  - 0
+                brightness_pct: 100
+                transition: 1
+            - delay:
+                milliseconds: 1100
+
+  playroom_police:
+    alias: Playroom police
+    description: >-
+      Red and blue alternating between the two halves of the room (bulbs 1
+      and 3 against 2 and 4). Stops the other playroom loops first. Ends when
+      playroom 1 is turned off.
+    mode: restart
+    sequence:
+      - action: script.playroom_lights_power_on
+      - alias: Stop other playroom loops
+        action: script.turn_off
+        target:
+          entity_id:
+            - script.playroom_color_loop
+            - script.playroom_rainbow_wave
+            - script.playroom_red_pulse
+            - script.playroom_fire
+            - script.playroom_aurora
+      - alias: Cancel Hue colorloop
+        action: light.turn_on
+        target:
+          entity_id:
+            - light.playroom_1
+            - light.playroom_2
+            - light.playroom_3
+            - light.playroom_4
+        data:
+          effect: "off"
+          brightness_pct: 100
+      - alias: Flash
+        repeat:
+          while:
+            - condition: state
+              entity_id: light.playroom_1
+              state: "on"
+          sequence:
+            - alias: Red on 1 and 3, blue low on 2 and 4
+              action: light.turn_on
+              target:
+                entity_id:
+                  - light.playroom_1
+                  - light.playroom_3
+              data:
+                rgb_color:
+                  - 255
+                  - 0
+                  - 0
+                brightness_pct: 100
+                transition: 0
+            - action: light.turn_on
+              target:
+                entity_id:
+                  - light.playroom_2
+                  - light.playroom_4
+              data:
+                rgb_color:
+                  - 0
+                  - 0
+                  - 255
+                brightness_pct: 5
+                transition: 0
+            - delay:
+                milliseconds: 350
+            - alias: Swap
+              action: light.turn_on
+              target:
+                entity_id:
+                  - light.playroom_1
+                  - light.playroom_3
+              data:
+                rgb_color:
+                  - 255
+                  - 0
+                  - 0
+                brightness_pct: 5
+                transition: 0
+            - action: light.turn_on
+              target:
+                entity_id:
+                  - light.playroom_2
+                  - light.playroom_4
+              data:
+                rgb_color:
+                  - 0
+                  - 0
+                  - 255
+                brightness_pct: 100
+                transition: 0
+            - delay:
+                milliseconds: 350
+
+  playroom_fire:
+    alias: Playroom fire
+    description: >-
+      Flickering campfire: each bulb independently wanders through reds and
+      oranges with random brightness. Stops the other playroom loops first.
+      Ends when playroom 1 is turned off.
+    mode: restart
+    sequence:
+      - action: script.playroom_lights_power_on
+      - alias: Stop other playroom loops
+        action: script.turn_off
+        target:
+          entity_id:
+            - script.playroom_color_loop
+            - script.playroom_rainbow_wave
+            - script.playroom_red_pulse
+            - script.playroom_police
+            - script.playroom_aurora
+      - alias: Cancel Hue colorloop
+        action: light.turn_on
+        target:
+          entity_id:
+            - light.playroom_1
+            - light.playroom_2
+            - light.playroom_3
+            - light.playroom_4
+        data:
+          effect: "off"
+      - alias: Flicker
+        repeat:
+          while:
+            - condition: state
+              entity_id: light.playroom_1
+              state: "on"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.playroom_1
+              data:
+                hs_color:
+                  - "{{ range(5, 31) | random }}"
+                  - 100
+                brightness_pct: "{{ range(25, 101) | random }}"
+                transition: 0.4
+            - action: light.turn_on
+              target:
+                entity_id: light.playroom_2
+              data:
+                hs_color:
+                  - "{{ range(5, 31) | random }}"
+                  - 100
+                brightness_pct: "{{ range(25, 101) | random }}"
+                transition: 0.4
+            - action: light.turn_on
+              target:
+                entity_id: light.playroom_3
+              data:
+                hs_color:
+                  - "{{ range(5, 31) | random }}"
+                  - 100
+                brightness_pct: "{{ range(25, 101) | random }}"
+                transition: 0.4
+            - action: light.turn_on
+              target:
+                entity_id: light.playroom_4
+              data:
+                hs_color:
+                  - "{{ range(5, 31) | random }}"
+                  - 100
+                brightness_pct: "{{ range(25, 101) | random }}"
+                transition: 0.4
+            - delay:
+                milliseconds: 250
+
+  playroom_aurora:
+    alias: Playroom aurora
+    description: >-
+      Slow northern-lights drift: greens, teals, blues and violets swaying
+      across the bulbs in path order 1, 3, 2, 4 at about 35 percent brightness.
+      Stops the other playroom loops first. Ends when playroom 1 is turned off.
+    mode: restart
+    sequence:
+      - action: script.playroom_lights_power_on
+      - alias: Stop other playroom loops
+        action: script.turn_off
+        target:
+          entity_id:
+            - script.playroom_color_loop
+            - script.playroom_rainbow_wave
+            - script.playroom_red_pulse
+            - script.playroom_police
+            - script.playroom_fire
+      - alias: Cancel Hue colorloop
+        action: light.turn_on
+        target:
+          entity_id:
+            - light.playroom_1
+            - light.playroom_2
+            - light.playroom_3
+            - light.playroom_4
+        data:
+          effect: "off"
+          brightness_pct: 35
+      - alias: Drift
+        repeat:
+          while:
+            - condition: state
+              entity_id: light.playroom_1
+              state: "on"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.playroom_1
+              data:
+                hs_color:
+                  - "{{ (200 + 80 * sin(repeat.index * 0.25)) | round }}"
+                  - 100
+                brightness_pct: 35
+                transition: 2
+            - action: light.turn_on
+              target:
+                entity_id: light.playroom_3
+              data:
+                hs_color:
+                  - "{{ (200 + 80 * sin(repeat.index * 0.25 + 1.2)) | round }}"
+                  - 100
+                brightness_pct: 35
+                transition: 2
+            - action: light.turn_on
+              target:
+                entity_id: light.playroom_2
+              data:
+                hs_color:
+                  - "{{ (200 + 80 * sin(repeat.index * 0.25 + 2.4)) | round }}"
+                  - 100
+                brightness_pct: 35
+                transition: 2
+            - action: light.turn_on
+              target:
+                entity_id: light.playroom_4
+              data:
+                hs_color:
+                  - "{{ (200 + 80 * sin(repeat.index * 0.25 + 3.6)) | round }}"
+                  - 100
+                brightness_pct: 35
+                transition: 2
+            - delay:
+                seconds: 2
+
+  playroom_all_off:
+    alias: Playroom all off
+    description: Stops every playroom loop and turns the four playroom bulbs off. Does not cut the wall switch, so the bulbs stay on the Zigbee mesh.
+    mode: single
+    sequence:
+      - alias: Stop playroom loops
+        action: script.turn_off
+        target:
+          entity_id:
+            - script.playroom_color_loop
+            - script.playroom_rainbow_wave
+            - script.playroom_red_pulse
+            - script.playroom_police
+            - script.playroom_fire
+            - script.playroom_aurora
+      - alias: Lights off
+        action: light.turn_off
+        target:
+          entity_id:
+            - light.playroom_1
+            - light.playroom_2
+            - light.playroom_3
+            - light.playroom_4
