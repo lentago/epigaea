@@ -6,6 +6,8 @@ readonly LOG_FILE="/config/gitops-sync.log"
 readonly LOG_MAX_BYTES=1048576
 readonly SUPERVISOR_BASE="http://supervisor"
 readonly NOTIFY_TARGET="mobile_app_sm_s926u1"
+# Untracked (and gitignored), so `git reset --hard` cannot reach it.
+SAVE_ROOT="${GITOPS_SAVE_ROOT:-/config/.gitops-sync-saved}"
 
 log() {
   local level="$1"
@@ -54,6 +56,34 @@ ha_core_restart() {
     -H "Content-Type: application/json" \
     "${SUPERVISOR_BASE}/core/restart" \
     > /dev/null || true
+}
+
+# Before `git reset --hard` discards them, copy every tracked file that differs
+# from HEAD (UI- or MCP-made edits to scripts.yaml, scenes.yaml, automations.yaml
+# are the expected cases) to $SAVE_ROOT/<UTC stamp>/<path>, and log a warning.
+# Advisory only: every failure is swallowed and the function always returns 0,
+# so it can never block a deploy. Must run with cwd inside the work tree.
+save_local_edits() {
+  local files stamp dest f copied=()
+  files=$(git diff --name-only HEAD 2>/dev/null) || return 0
+  [[ -n "$files" ]] || return 0
+
+  stamp=$(date -u +"%Y%m%dT%H%M%SZ")
+  dest="${SAVE_ROOT}/${stamp}"
+  while IFS= read -r f; do
+    [[ -n "$f" && -f "$f" ]] || continue
+    if mkdir -p "${dest}/$(dirname "$f")" 2>/dev/null && cp -p "$f" "${dest}/${f}" 2>/dev/null; then
+      copied+=("$f")
+    else
+      log WARN "Could not save local edit to ${f} before reset"
+    fi
+  done <<< "$files"
+
+  if (( ${#copied[@]} > 0 )); then
+    log WARN "Local edits to tracked files will be discarded by the reset: ${copied[*]}"
+    log WARN "Copies saved under ${dest}/ — re-apply anything wanted via a PR"
+  fi
+  return 0
 }
 
 # Inspect changed files and call the lightest reload path safe for that change set.
@@ -209,6 +239,8 @@ main() {
   delta=$(git log --oneline HEAD..origin/main)
   log INFO "Applying ${commit_count} commit(s):"
   log INFO "${delta}"
+
+  save_local_edits || true
 
   git reset --hard origin/main
 
