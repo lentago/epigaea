@@ -21,6 +21,8 @@ Three automations: single press → Downstairs + Hallways on; double press → o
 
 ### `ups_power_events.yaml` and `ups_monitoring_down.yaml` — UPS alerts
 
+Chris directs and reviews these automations; Claude writes the code.
+
 `ups_power_events.yaml` notifies on CyberPower status transitions (Online / On Battery / Low Battery). It only fires when `sensor.cyberpower_status` changes to one of those, so it is silent if the NUT integration loses the NAS. `ups_monitoring_down.yaml` is the watchdog for that case: it polls every 10 minutes and notifies the phone (and posts a persistent notification) when the status sensor has been `unavailable` or `unknown` for more than an hour, saying UPS monitoring is down and power events will not be reported. It repeats once per 24 hours while the sensor stays down, paced off the automation's own `last_triggered`. A restart resets the sensor's `last_changed`, so a restart alone never notifies before the sensor has been down for a fresh hour.
 
 The **meeting indicator** used to live here as `meeting.yaml`. It moved to `packages/meeting_indicator.yaml` once it grew helper scripts and cross-cutting logic with the office scene controller — packages are the home for automations bundled with scripts or helpers.
