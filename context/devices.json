@@ -1700,6 +1700,16 @@
     ]
   },
   {
+    "device_id": "bd9a8244081e55ca190e7a2e38f2cd99",
+    "name": "pm-publish",
+    "manufacturer": null,
+    "model": "Container",
+    "area_id": null,
+    "integrations": [
+      "proxmoxve"
+    ]
+  },
+  {
     "device_id": "8caa174ca3ce6523e006a6a00457d8a0",
     "name": "pub",
     "manufacturer": null,
