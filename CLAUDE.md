@@ -381,8 +381,10 @@ Repo conventions for where each kind of object lives:
   not** use `ha_config_set_automation` for anything that should survive a
   rebuild. Prototype, then write the YAML and PR it.
 - **Scripts** → `/config/scripts.yaml` (placeholder today, tracked). A script
-  made with `ha_config_set_script` lands there and is lost at the next
-  deploy — codify it (e.g. in a package) via PR right away.
+  made with `ha_config_set_script` lands there and is reset at the next
+  deploy. gitops-sync saves a copy under `/config/.gitops-sync-saved/` first
+  and logs a warning, but the live script is gone, so codify it (e.g. in a
+  package) via PR right away.
 - **Scenes** → `/config/scenes.yaml`, same pattern as scripts.
 - **Helpers** → `.storage/` is the normal home (no YAML helpers exist in this
   repo). Using `ha_config_set_helper` is aligned with existing pattern; the
