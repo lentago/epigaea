@@ -160,16 +160,6 @@
     ]
   },
   {
-    "device_id": "d81355516cb935f396c7033ac00d4788",
-    "name": "Cyberpower",
-    "manufacturer": "CPS",
-    "model": "CP1500PFCLCDa",
-    "area_id": "office",
-    "integrations": [
-      "nut"
-    ]
-  },
-  {
     "device_id": "73271ae2ce9e53ac413bdcad711e5806",
     "name": "Decluttering Card",
     "manufacturer": "custom-cards",
@@ -1217,6 +1207,16 @@
     "area_id": null,
     "integrations": [
       "marketplace"
+    ]
+  },
+  {
+    "device_id": "d81355516cb935f396c7033ac00d4788",
+    "name": "Ups0",
+    "manufacturer": "CPS",
+    "model": "CP1500PFCLCDa",
+    "area_id": "office",
+    "integrations": [
+      "nut"
     ]
   },
   {

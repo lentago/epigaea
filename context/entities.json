@@ -7240,6 +7240,14 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.office_ups0_alarms",
+    "friendly_name": "Alarms",
+    "area_id": null,
+    "device_id": "d81355516cb935f396c7033ac00d4788",
+    "platform": "nut",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.pe_publish_cpu_usage",
     "friendly_name": "CPU usage",
     "area_id": null,
