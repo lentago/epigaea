@@ -1,0 +1,10 @@
+{
+  "domain": "playroom_sim",
+  "name": "Play Room lights simulation",
+  "codeowners": [],
+  "dependencies": ["automation", "script", "light"],
+  "documentation": "https://github.com/lentago/epigaea/blob/main/tests/README.md",
+  "iot_class": "calculated",
+  "requirements": [],
+  "version": "1.0.0"
+}

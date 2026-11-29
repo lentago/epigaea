@@ -45,6 +45,10 @@
 #   on one rule: a loop never turns a bulb off. A dark frame is a low
 #   brightness, never off, so an on-to-off change while a loop runs can only
 #   have come from outside it.
+#
+#   tests/playroom_sim/run.sh replays the guard's cases against simulated bulbs
+#   in a throwaway Home Assistant. Run it after changing a loop, the stopper or
+#   the guard (tests/README.md).
 
 script:
   playroom_lights_power_on:

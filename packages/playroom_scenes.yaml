@@ -40,6 +40,8 @@
 #   the guard reads it too), and no step that turns a bulb off. The guard
 #   treats any bulb going off while a loop runs as an outside request, so a
 #   dark frame has to be a low brightness.
+#   Then run tests/playroom_sim/run.sh, which reads the `loops` list and
+#   covers the new loop (tests/README.md).
 
 script:
   playroom_rainbow_wave:

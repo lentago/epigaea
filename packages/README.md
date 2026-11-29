@@ -88,11 +88,13 @@ A lighting loop is a script that keeps writing `light.turn_on`: the color loop h
 
 The automation keeps its original id, from when the color loop was the only loop, so its entity registry entry (`automation.playroom_external_off_stops_the_color_loop` on the live instance) carries over.
 
+`tests/playroom_sim/run.sh` replays these cases against simulated bulbs in a throwaway Home Assistant. Run it after a change to either playroom package ([`tests/README.md`](../tests/README.md)).
+
 ## `playroom_scenes.yaml` — Play Room lighting scenes
 
 Seven scripts for the four Play Room bulbs: `script.playroom_rainbow_wave` (a rainbow ring at 2 percent brightness), `playroom_deep_blue` (solid, full brightness), `playroom_red_pulse` (all four pulsing between full and dim), `playroom_police` (red and blue alternating between the two halves of the room), `playroom_fire` (random red and orange flicker), `playroom_aurora` (slow greens, blues and violets at 35 percent), and `playroom_all_off` (stops every loop and turns the bulbs off without cutting the wall switch). Chris directs and reviews this package; Claude writes the code. The bulbs run in the physical order 1, 3, 2, 4 around the room, so every sweep walks that order with hues 90 degrees apart and wraps from the last bulb back to the first with no gap. 2 percent is the dimmest setting that still looks on; raw brightness 1 reads as off in a lit room.
 
-Each scene calls `playroom_lights_power_on` first and then `playroom_stop_loops` (from `playroom_lights.yaml`), so starting one replaces whatever was running, `playroom_color_loop` included. The five looping scenes end when the lights are turned off: `playroom_all_off` stops them itself, and an off from anywhere else is caught by the external-off guard in `playroom_lights.yaml`. A new looping script needs an entry in the `loops` list of `playroom_stop_loops`, the same two opening steps as the others, and no step that turns a bulb off. No controller drives the scenes yet: they are meant to be mapped to the Sonoff SNZB-01M scene remote ordered for the room, which brings its own signage card.
+Each scene calls `playroom_lights_power_on` first and then `playroom_stop_loops` (from `playroom_lights.yaml`), so starting one replaces whatever was running, `playroom_color_loop` included. The five looping scenes end when the lights are turned off: `playroom_all_off` stops them itself, and an off from anywhere else is caught by the external-off guard in `playroom_lights.yaml`. A new looping script needs an entry in the `loops` list of `playroom_stop_loops`, the same two opening steps as the others, and no step that turns a bulb off. `tests/playroom_sim/run.sh` reads that list, so it covers a new loop once the entry is there. No controller drives the scenes yet: they are meant to be mapped to the Sonoff SNZB-01M scene remote ordered for the room, which brings its own signage card.
 
 ## `office_roku_brasenia.yaml` — Office Roku brasenia watchdog
 

@@ -1,0 +1,20 @@
+# Home Assistant config for the Play Room lights simulation (run.sh in this
+# directory, described in tests/README.md). run.sh copies the two playroom
+# packages from the repo into packages/ next to this file before it starts.
+homeassistant:
+  packages: !include_dir_named packages
+
+# The four bulbs, and the scenarios that run once Home Assistant has started.
+playroom_sim:
+
+light:
+  - platform: playroom_sim
+
+# The Wemo wall switch that feeds the bulbs: always on here.
+template:
+  - switch:
+      - name: Bonus Room
+        unique_id: playroom_sim_bonus_room
+        state: "{{ true }}"
+        turn_on: []
+        turn_off: []
