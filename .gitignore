@@ -13,6 +13,9 @@ secrets.yaml
 # Nabu Casa cloud credentials
 .cloud/
 
+# SSH keys HA uses to reach other hosts (packages/desk_monitors.yaml)
+.ssh/
+
 # Python dependency cache — auto-managed by HA
 deps/
 

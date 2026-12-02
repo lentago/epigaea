@@ -1,0 +1,37 @@
+# Desk monitors — switch the office desk monitors between day and night
+#
+# Home Assistant cannot reach the monitors itself: they take DDC/CI commands
+# only from the laptop they are cabled to. So HA logs into that laptop over
+# SSH and runs one script there, `desk-monitors`, which applies the matching
+# saved profile (e.g. aoc-day / aoc-night) with the laptop's `monitors` tool
+# and handles the lock screen.
+#
+# Caller: Sonoff Button 2 long press (packages/sonoff_button_office.yaml)
+# sends mode=toggle. The script also accepts day and night, for later callers
+# such as a sunset automation.
+#
+# The command line lives in secrets.yaml as desk_monitors_ssh, because this
+# repo is public. Its shape (secrets.yaml.example documents it):
+#
+#   ssh -i /config/.ssh/desk_monitors -o BatchMode=yes -o ConnectTimeout=5
+#       -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/config/.ssh/known_hosts
+#       <user>@<laptop> {{ mode }}
+#
+# Live-only pieces, deliberately not in git:
+#   /config/.ssh/desk_monitors   HA's private key (0600; .ssh/ is gitignored)
+#   /config/.ssh/known_hosts     the laptop's ed25519 host key, pinned
+#   laptop ~/.ssh/authorized_keys
+#       restrict,from="<HA IP>",command="<home>/.local/bin/desk-monitors" ssh-ed25519 … ha-desk-monitors
+#     The key runs only that script, only from HA's address, with no shell,
+#     pty or forwarding. The script accepts exactly day, night or toggle.
+#
+# When the laptop is asleep, off, on Wi-Fi or at another desk, ssh gives up
+# after the 5 s connect timeout, HA logs the non-zero exit, and the press is
+# lost. There is no retry: the button is at the desk.
+#
+# Once connected, the run is bounded twice: the laptop script stops its own
+# DDC work after 45 s and exits non-zero, and HA's shell_command kills the ssh
+# after its fixed 60 s timeout. The calling automation queues at most 3 presses.
+
+shell_command:
+  desk_monitors: !secret desk_monitors_ssh
