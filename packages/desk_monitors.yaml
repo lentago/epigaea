@@ -28,6 +28,10 @@
 # When the laptop is asleep, off, on Wi-Fi or at another desk, ssh gives up
 # after the 5 s connect timeout, HA logs the non-zero exit, and the press is
 # lost. There is no retry: the button is at the desk.
+#
+# Once connected, the run is bounded twice: the laptop script stops its own
+# DDC work after 45 s and exits non-zero, and HA's shell_command kills the ssh
+# after its fixed 60 s timeout. The calling automation queues at most 3 presses.
 
 shell_command:
   desk_monitors: !secret desk_monitors_ssh

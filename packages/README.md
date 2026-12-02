@@ -77,9 +77,11 @@ Sonoff Button 2 (SNZB-01P, ZHA, `device_ieee 18:69:0a:ff:fe:13:a1:01`) is the of
 
 ## `desk_monitors.yaml` — Desk monitors day/night
 
+Co-authored with Claude: Chris directs and reviews this package; Claude wrote the code and the laptop-side script.
+
 `shell_command.desk_monitors` switches the office desk monitors between their day and night profiles. HA cannot reach the monitors itself (they take DDC/CI commands only from the laptop they are cabled to), so the command SSHes into that laptop and runs one script there, `desk-monitors`, with `mode` set to `day`, `night` or `toggle`. Sonoff Button 2's long press sends `toggle`.
 
-The full ssh command is the `desk_monitors_ssh` secret (this repo is public; `secrets.yaml.example` shows its shape). The private key at `/config/.ssh/desk_monitors` and the pinned `known_hosts` are live-only and `.ssh/` is gitignored. On the laptop, the key is restricted in `authorized_keys` to that one script and to HA's address, and the script rejects anything but the three modes. When the laptop is asleep or away, ssh times out after 5 s, HA logs the failure, and the press is lost.
+The full ssh command is the `desk_monitors_ssh` secret (this repo is public; `secrets.yaml.example` shows its shape). The private key at `/config/.ssh/desk_monitors` and the pinned `known_hosts` are live-only and `.ssh/` is gitignored. On the laptop, the key is restricted in `authorized_keys` to that one script and to HA's address, and the script rejects anything but the three modes. When the laptop is asleep or away, ssh times out after 5 s, HA logs the failure, and the press is lost. Once connected, the laptop script stops itself after 45 s and `shell_command` kills the ssh at 60 s, so a stuck run cannot hold the button's queue (at most 3 presses) for long.
 
 ## `playroom_lights.yaml` — Play Room lights helpers
 

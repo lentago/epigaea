@@ -538,8 +538,10 @@ automation:
         data:
           mode: toggle
     # queued, not single: a switch takes ~5 s, and a second hold in that
-    # window should toggle again rather than be dropped.
+    # window should toggle again rather than be dropped. max 3 keeps a stuck
+    # run (bounded at 60 s by shell_command) from stacking up presses.
     mode: queued
+    max: 3
 
   - id: office_flicker_external_off_guard
     alias: 'Office: external off stops the flicker loop'
