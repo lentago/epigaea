@@ -12,9 +12,11 @@
 #                  otherwise advance the counter (wraps 9 → 1) and apply.
 #                  i.e. first click turns on, subsequent clicks cycle scenes.
 #   double press → all office lights off (counter persists)
-#   long press   → jump straight to scene 1 (Bright), reset counter to 1.
-#                  Useful for bailing out of a colored/flicker scene without
-#                  click-cycling through the rest of the catalog.
+#   long press   → desk monitors: toggle between their day and night
+#                  profiles. Not a lamp action: HA SSHes into the laptop the
+#                  monitors are cabled to (packages/desk_monitors.yaml). It
+#                  replaced "jump to scene 1 (Bright)" on 2026-12-02; the
+#                  ZEN77 paddle and single press still reach Bright.
 #
 # The counter (counter.office_sonoff_scene) is also shared with the Zooz ZEN77
 # in-wall switch (packages/office_zen77.yaml) so both controllers cycle from the
@@ -518,8 +520,12 @@ automation:
           entity_id: '{{ office_lamps }}'
     mode: single
 
-  - id: sonoff_button_2_office_jump_to_bright
-    alias: 'Sonoff Button 2: Long press → jump to scene 1 (Bright)'
+  - id: sonoff_button_2_desk_monitors_toggle
+    alias: 'Sonoff Button 2: Long press → desk monitors day/night'
+    description: >-
+      Toggles the desk monitors between their day and night profiles by
+      running desk-monitors on the laptop over SSH (packages/desk_monitors.yaml).
+      A failed ssh (laptop asleep or away) is logged by shell_command.
     triggers:
       - trigger: event
         event_type: zha_event
@@ -528,13 +534,12 @@ automation:
           command: 'off'
     conditions: []
     actions:
-      - action: counter.set_value
-        target:
-          entity_id: counter.office_sonoff_scene
+      - action: shell_command.desk_monitors
         data:
-          value: 1
-      - action: script.office_sonoff_apply_scene
-    mode: single
+          mode: toggle
+    # queued, not single: a switch takes ~5 s, and a second hold in that
+    # window should toggle again rather than be dropped.
+    mode: queued
 
   - id: office_flicker_external_off_guard
     alias: 'Office: external off stops the flicker loop'
