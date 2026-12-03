@@ -360,8 +360,8 @@
     "hidden": false
   },
   {
-    "entity_id": "automation.sonoff_button_2_long_press_jump_to_scene_1_bright",
-    "friendly_name": "Sonoff Button 2: Long press → jump to scene 1 (Bright)",
+    "entity_id": "automation.sonoff_button_2_long_press_desk_monitors_day_night",
+    "friendly_name": "Sonoff Button 2: Long press → desk monitors day/night",
     "area_id": null,
     "device_id": null,
     "platform": "automation",
