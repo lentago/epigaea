@@ -21,7 +21,12 @@
 # adapter, so its IP changes. The command targets the laptop's mDNS name,
 # which the laptop answers itself on whichever link is up, and known_hosts
 # pins its host key under a fixed HostKeyAlias rather than an address, so a
-# dock swap never trips host-key checking.
+# dock swap never trips host-key checking. The known_hosts line must start with
+# the same alias the secret passes ("<alias> ssh-ed25519 …").
+#
+# Prerequisites of the .local target: the laptop runs an mDNS responder
+# (avahi), and HA core resolves .local names through the Supervisor DNS
+# plugin (verified from inside the container, 2026-12-02).
 #
 # Live-only pieces, deliberately not in git:
 #   /config/.ssh/desk_monitors   HA's private key (0600; .ssh/ is gitignored)
@@ -31,9 +36,11 @@
 #     The key runs only that script, only from HA's address, with no shell,
 #     pty or forwarding. The script accepts exactly day, night or toggle.
 #
-# When the laptop is asleep, off, on Wi-Fi or at another desk, ssh gives up
-# after the 5 s connect timeout, HA logs the non-zero exit, and the press is
-# lost. There is no retry: the button is at the desk.
+# When the laptop is asleep, off or away from the LAN, the press is lost and
+# HA logs the non-zero exit; there is no retry, since the button is at the
+# desk. Either the .local lookup fails (HA's resolver gives up after its own
+# ~10 s timeout; ConnectTimeout does not cover the lookup) or the connect does
+# (ConnectTimeout, 5 s).
 #
 # Once connected, the run is bounded twice: the laptop script stops its own
 # DDC work after 45 s and exits non-zero, and HA's shell_command kills the ssh
