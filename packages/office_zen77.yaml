@@ -28,6 +28,8 @@
 # Bindings:
 #   up tap    → if lights off, reset counter to 1 and apply scene 1;
 #               otherwise advance counter (wraps 9 → 1) and apply.
+#               "Lights off" is binary_sensor.office_lights_on, which
+#               ignores the red corner lamp during a meeting.
 #               i.e. first tap turns on, subsequent taps cycle scenes.
 #   down tap  → all 6 office lamps off (counter persists, candle loop killed).
 #   up hold   → ramp the current scene brighter at 5%/~150 ms until the

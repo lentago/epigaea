@@ -212,14 +212,23 @@ template:
              or is_state('light.kitchen_island', 'on')
              or is_state('light.kitchen_table', 'on') }}
 
+      # The office scene lamps (the set packages/sonoff_button_office.yaml
+      # drives). The ZEN77 paddle and Sonoff button read this to decide
+      # "lights off → start at scene 1 (Bright)" vs "lights on → next scene".
+      # corner_lamp counts only when no meeting is active: during a meeting
+      # it is the red in-room indicator (packages/meeting_indicator.yaml),
+      # not an office light, and counting it made the first tap advance the
+      # scene instead of turning the office on at Bright.
       - name: "Office Lights On"
         unique_id: office_lights_on
         state: >
           {{ is_state('light.bookcase_lamp', 'on')
-             or is_state('light.corner_lamp', 'on')
              or is_state('light.door_lamp', 'on')
              or is_state('light.desk_lamp_2', 'on')
-             or is_state('light.desk_lamp_2_2', 'on') }}
+             or is_state('light.desk_lamp_2_2', 'on')
+             or is_state('light.table_lamp', 'on')
+             or (is_state('light.corner_lamp', 'on')
+                 and not is_state('light.meeting_light', 'on')) }}
 
       - name: "Play Room Lights On"
         unique_id: play_room_lights_on
