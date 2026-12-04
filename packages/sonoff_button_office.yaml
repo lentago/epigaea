@@ -11,9 +11,6 @@
 #   single press → if lights are off, reset counter to 1 and apply scene 1;
 #                  otherwise advance the counter (wraps 9 → 1) and apply.
 #                  i.e. first click turns on, subsequent clicks cycle scenes.
-#                  "Lights off" is binary_sensor.office_lights_on
-#                  (configuration.yaml), which ignores the red corner lamp
-#                  while a meeting owns it.
 #   double press → all office lights off (counter persists)
 #   long press   → desk monitors: toggle between their day and night
 #                  profiles. Not a lamp action: HA SSHes into the laptop the
