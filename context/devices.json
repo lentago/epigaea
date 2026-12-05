@@ -1560,16 +1560,6 @@
     ]
   },
   {
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "name": "fedora-ws",
-    "manufacturer": null,
-    "model": "VM",
-    "area_id": null,
-    "integrations": [
-      "proxmoxve"
-    ]
-  },
-  {
     "device_id": "d61ae8f082ceaf3891c2b427546c3e36",
     "name": "fedora-xfce-test",
     "manufacturer": null,

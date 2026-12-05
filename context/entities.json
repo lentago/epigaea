@@ -544,14 +544,6 @@
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.fedora_ws_status",
-    "friendly_name": "Status",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
     "entity_id": "binary_sensor.fedora_xfce_test_status",
     "friendly_name": "Status",
     "area_id": null,
@@ -2349,70 +2341,6 @@
     "area_id": null,
     "device_id": "b864ce7e9feab3a8fadc0ecdfddf7f3c",
     "platform": "zha",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_ws",
-    "friendly_name": null,
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_ws_create_snapshot",
-    "friendly_name": "Create snapshot",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_ws_hibernate",
-    "friendly_name": "Hibernate",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_ws_reset",
-    "friendly_name": "Reset",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_ws_restart",
-    "friendly_name": "Restart",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_ws_shut_down",
-    "friendly_name": "Shut down",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_ws_start",
-    "friendly_name": "Start",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_ws_stop",
-    "friendly_name": "Stop",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
     "hidden": false
   },
   {
@@ -6381,94 +6309,6 @@
     "area_id": null,
     "device_id": "9631b6b4ce7273e2ea22fee521cbedd2",
     "platform": "spook",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.fedora_ws_cpu_usage",
-    "friendly_name": "CPU usage",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.fedora_ws_disk_usage",
-    "friendly_name": "Disk usage",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.fedora_ws_max_cpu",
-    "friendly_name": "Max CPU",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.fedora_ws_max_disk_usage",
-    "friendly_name": "Max disk usage",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.fedora_ws_max_memory_usage",
-    "friendly_name": "Max memory usage",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.fedora_ws_memory_usage",
-    "friendly_name": "Memory usage",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.fedora_ws_memory_usage_percentage",
-    "friendly_name": "Memory usage percentage",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.fedora_ws_network_input",
-    "friendly_name": "Network input",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.fedora_ws_network_output",
-    "friendly_name": "Network output",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.fedora_ws_status",
-    "friendly_name": "Status",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.fedora_ws_uptime",
-    "friendly_name": "Uptime",
-    "area_id": null,
-    "device_id": "195dcc63a4724efaa883aef92dd0e00e",
-    "platform": "proxmoxve",
     "hidden": false
   },
   {
