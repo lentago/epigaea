@@ -133,6 +133,7 @@ Mobile-first control interface. Design principle: show only what's active.
 | Lights | 18 `mushroom-light-card` tiles grouped into 5 room sub-grids (Family, Kitchen, Office, Hallways, Outdoor) under `heading` subtitles |
 | Media | 5 `mini-media-player` cards (album art via `artwork: full-cover-fit`) in a 2-col grid + a TV `button-card` |
 | Kids TVs | 2 `button-card` tiles (Internet, YouTube) that toggle the Firewalla block rules for the kids' TVs through `switch.kids_tvs_internet_block` and `switch.kids_tvs_youtube_block` ([`packages/kids_tvs_block.yaml`](../packages/kids_tvs_block.yaml)). Amber "Blocked" means the rule is enforced; tap toggles, hold opens more-info |
+| Shopping | native `todo-list` card for `todo.alexa_shopping_list` (Alexa Devices integration; Amazon pushes list changes, so voice-added items appear at once). Completed items hidden; tap checks an item off. The built-in `todo.shopping_list` is deliberately not shown — the Alexa list is the one in use |
 
 ### kiosk-mode (third-party HACS card)
 
