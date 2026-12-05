@@ -1,28 +1,33 @@
 # Alexa shopping list
 
-How "Alexa, add milk to my shopping list" ends up on the Home Assistant shopping list (`todo.shopping_list`). The YAML half is [`automations/alexa_shopping_list.yaml`](../automations/alexa_shopping_list.yaml); this page is the half the YAML can't do. Chris directs and reviews this; Claude writes the code.
+The household shopping list lives in Alexa. Home Assistant reads and edits it through the core **Alexa Devices** integration, as `todo.alexa_shopping_list`, and Claude reaches it through HA. Nothing in this repo moves or syncs items: there is one list, and every surface works on it directly. Chris directs and reviews this; Claude writes the code.
 
-## How it works
+Chris chose this on 2026-12-04, replacing the first design ([#632](https://github.com/lentago/epigaea/pull/632)), which kept the list in HA's built-in Shopping List and moved voice adds out of Alexa into it. That design meant Alexa couldn't read the list aloud or check items off. With the list in Alexa, it can.
 
-The HA shopping list is the household grocery list. Alexa can't write to it directly: the Alexa Smart Home skill (Nabu Casa) has no to-do domain, so exposing `todo.shopping_list` to Alexa in the UI does nothing for lists. Instead, the core **Alexa Devices** integration brings the Alexa shopping list into HA as a to-do entity, and the automation moves each open item from it into `todo.shopping_list`, then removes it from the Alexa list. One-way move, no sync loop.
+## Who can do what
 
-| You say or do | What happens |
-|---|---|
-| "Alexa, add milk to my shopping list" | Lands on the Alexa list, then moves to the HA list on the next refresh of the Alexa Devices entity |
-| "Alexa, what's on my shopping list?" | Alexa reads its own list, which this automation keeps empty, so it reports nothing. Read the list in the HA app instead |
-| "Alexa, remove milk from my shopping list" / check it off | Doesn't reach the HA list: the item has already moved. Tick it off in the HA app |
-| Add or tick an item in the HA app | Stays in HA only; the Alexa list never sees it |
+| Surface | Read | Add | Check off / remove |
+|---|---|---|---|
+| Alexa (voice, Alexa app) | Yes, "Alexa, what's on my shopping list?" | Yes | Yes |
+| HA app (to-do panel) | Yes | Yes | Yes |
+| Claude (through HA MCP: the `ha_get_todo`, `ha_set_todo_item` and `ha_remove_todo_item` tools, or the `todo.*` actions through `ha_call_service`, on `todo.alexa_shopping_list`) | Yes | Yes | Yes |
+
+HA-side writes were checked on 2026-12-05: the entity reports create, update and delete support (`supported_features: 7`), and a test item was added, marked done and removed from HA. Amazon stores items in its own casing, so an item added as "HA write test" reads back as "Ha write test".
+
+## Why not the Nabu Casa Alexa link
+
+The Alexa Smart Home skill behind Nabu Casa has no to-do domain, so exposing a to-do list to Alexa in the UI does nothing, and that skill has no way to read or write the Alexa lists. Whether Amazon still lets a custom skill write to them was not confirmed and isn't needed for this design. Alexa Devices goes the other way: it signs in to the Amazon account and brings the Alexa lists into HA.
 
 ## Setup (one-time, in the HA UI)
 
 1. **Amazon account on an authenticator app.** Alexa Devices needs an authenticator-app code at sign-in and does not accept SMS codes. If the Amazon account uses SMS for two-step verification, add an authenticator app in Amazon's Login & Security settings first.
 2. **Add the integration.** Settings → Devices & services → Add integration → **Alexa Devices**. Sign in with the Amazon account the Echo devices are registered to.
-3. **Rename the shopping list entity to `todo.alexa_shopping_list`.** Open the integration's to-do entity for the Shopping list → settings → Entity ID. The automation targets that id, so until it exists the automation never fires.
-4. **Check it.** Say "Alexa, add a test item to my shopping list". Within a refresh, the item should appear on the HA shopping list and disappear from the Alexa app's list. The automation's trace (Settings → Automations → *Alexa shopping list: move items…*) shows each run.
+3. **Rename the shopping list entity to `todo.alexa_shopping_list`.** Open the integration's Shopping list to-do entity → settings → Entity ID. HA names it after the Amazon account's email by default, which is why it gets a fixed id: that keeps the email out of this repo and gives Claude and any later dashboard card one name to point at. The entity registry lives in `.storage/`, not git, so check the rename with `ha_search` (or in `context/entities.json` after the next snapshot) before relying on it.
+4. **Check writes from HA.** Add a test item in the HA to-do panel, check it shows in the Alexa app, tick it off in HA, and check Alexa sees it done.
+5. **Retire the old HA list.** Copy the open items from `todo.shopping_list` (HA's built-in Shopping List) onto the Alexa list, then remove the Shopping List integration (Settings → Devices & services → Shopping list → Delete) so there is only one list. As of 2026-12-05 nothing in this repo, the UI automations, scripts or dashboards references `todo.shopping_list`. Removing the integration deletes its items, so copy first.
 
 ## Limits
 
-- **Sign-in can lapse.** Alexa Devices uses Amazon's consumer login, not a published API. If Amazon expires the session, HA raises a repair to re-authenticate; until then, voice adds wait on the Alexa list and move over once it's fixed.
-- **Refresh timing.** How often Alexa Devices refreshes its to-do entities isn't documented, so the move can lag the voice add.
-- **Duplicates.** An item already open on the HA list, or repeated within the same batch from Alexa (same words, any case), isn't added again.
-- **Reading the list aloud** isn't covered. A follow-up could add a script Alexa can trigger that reads `todo.shopping_list` out on an Echo; it would make a speaker talk, so it needs Chris's OK before it runs the first time.
+- **Sign-in can lapse.** Alexa Devices uses Amazon's consumer login, not a published API. If Amazon expires the session, HA raises a repair to re-authenticate; until then HA and Claude can't see the list, though Alexa keeps working.
+- **Refresh timing.** How often Alexa Devices refreshes its to-do entities isn't documented, so a voice add can take a while to show in HA.
+- **Household lists.** If the Amazon account is in an Alexa Household, check that the list HA shows is the shared one.

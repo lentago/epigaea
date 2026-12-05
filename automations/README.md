@@ -25,10 +25,6 @@ Chris directs and reviews these automations; Claude writes the code.
 
 `ups_power_events.yaml` notifies on CyberPower status transitions (Online / On Battery / Low Battery). It only fires when `sensor.cyberpower_status` changes to one of those, so it is silent if the NUT integration loses the NAS. `ups_monitoring_down.yaml` is the watchdog for that case: it polls every 10 minutes and notifies the phone (and posts a persistent notification) when the status sensor has been `unavailable` or `unknown` for more than an hour, saying UPS monitoring is down and power events will not be reported. It repeats once per 24 hours while the sensor stays down, paced off the automation's own `last_triggered`. A restart resets the sensor's `last_changed`, so a restart alone never notifies before the sensor has been down for a fresh hour.
 
-### `alexa_shopping_list.yaml` — Alexa shopping list
-
-Chris directs and reviews this automation; Claude writes the code. Moves what's said to Alexa onto the HA shopping list. The core Alexa Devices integration surfaces the Alexa shopping list as `todo.alexa_shopping_list`; whenever it has open items, the automation adds each to `todo.shopping_list` (skipping ones already open there or repeated in the same batch, case-insensitive) and then removes it from the Alexa list. Removal only follows a successful add, so a failed run leaves items on the Alexa list for the next one. It's a one-way move: the HA list is the only list. It lives here rather than in `packages/` because it is a lone automation, so a deploy reloads automations instead of restarting HA Core. Adding the integration and renaming its entity are UI steps: see [`docs/alexa-shopping-list.md`](../docs/alexa-shopping-list.md).
-
 The **meeting indicator** used to live here as `meeting.yaml`. It moved to `packages/meeting_indicator.yaml` once it grew helper scripts and cross-cutting logic with the office scene controller — packages are the home for automations bundled with scripts or helpers.
 
 ## Adding automations
