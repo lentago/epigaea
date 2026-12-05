@@ -80,6 +80,14 @@
     "hidden": false
   },
   {
+    "entity_id": "automation.alexa_shopping_list_move_items_into_the_ha_shopping_list",
+    "friendly_name": "Alexa shopping list: move items into the HA shopping list",
+    "area_id": null,
+    "device_id": null,
+    "platform": "automation",
+    "hidden": false
+  },
+  {
     "entity_id": "automation.context_dump_debounced_on_registry_change",
     "friendly_name": "Context Dump: Debounced on registry change",
     "area_id": null,
@@ -416,6 +424,22 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.christopher_s_sonos_arc_connectivity",
+    "friendly_name": "Connectivity",
+    "area_id": null,
+    "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.christopher_s_sonos_one_connectivity",
+    "friendly_name": "Connectivity",
+    "area_id": null,
+    "device_id": "82d099990ec02c7c8b4a71f10c224f32",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.claude_runner_2_status",
     "friendly_name": "Status",
     "area_id": null,
@@ -720,6 +744,22 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.guest_room_dot_connectivity",
+    "friendly_name": "Connectivity",
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.hannah_s_fire_connectivity",
+    "friendly_name": "Connectivity",
+    "area_id": null,
+    "device_id": "3e4de7b6ea1bb7ddc873d7d304cfc207",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.hannahsroom",
     "friendly_name": null,
     "area_id": null,
@@ -757,6 +797,14 @@
     "area_id": null,
     "device_id": "fd24e357ce92c31bd980dd7705fbb599",
     "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.jake_s_fire_connectivity",
+    "friendly_name": "Connectivity",
+    "area_id": null,
+    "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -816,6 +864,14 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.main_echo_pop_connectivity",
+    "friendly_name": "Connectivity",
+    "area_id": null,
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.main_panel_basement_door",
     "friendly_name": "Basement Door",
     "area_id": null,
@@ -869,6 +925,14 @@
     "area_id": null,
     "device_id": "48d49cbc456a5942edd0ec627baab874",
     "platform": "esphome",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.master_bedroom_dot_connectivity",
+    "friendly_name": "Connectivity",
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -1176,6 +1240,14 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.playroom_dot_connectivity",
+    "friendly_name": "Connectivity",
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.pm_publish_status",
     "friendly_name": "Status",
     "area_id": null,
@@ -1272,6 +1344,14 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.rachel_s_2nd_fire_connectivity",
+    "friendly_name": "Connectivity",
+    "area_id": null,
+    "device_id": "c3e2ed2bcab6bc71068035007f351184",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.rachio_connectivity",
     "friendly_name": "Connectivity",
     "area_id": null,
@@ -1309,6 +1389,14 @@
     "area_id": null,
     "device_id": "815507c33505261bf37180004f6468a7",
     "platform": "sonos",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.second_echo_pop_connectivity",
+    "friendly_name": "Connectivity",
+    "area_id": null,
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -1944,6 +2032,78 @@
     "hidden": false
   },
   {
+    "entity_id": "button.alexa_7_30_pm_dinner_reminder",
+    "friendly_name": "7:30 PM Dinner Reminder",
+    "area_id": null,
+    "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.alexa_7_pm_screen_time_reminder",
+    "friendly_name": "7 PM Screen Time Reminder",
+    "area_id": null,
+    "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.alexa_8_15_pm_kitchen_closing_reminder",
+    "friendly_name": "8:15 PM Kitchen Closing Reminder",
+    "area_id": null,
+    "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.alexa_8_30_pm_kitchen_closed_announcement",
+    "friendly_name": "8:30 PM Kitchen Closed Announcement",
+    "area_id": null,
+    "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.alexa_at_sunset",
+    "friendly_name": "At sunset",
+    "area_id": null,
+    "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.alexa_dive_beneath_the_surface",
+    "friendly_name": "Dive beneath the surface",
+    "area_id": null,
+    "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.alexa_evening_lights",
+    "friendly_name": "Evening lights",
+    "area_id": null,
+    "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.alexa_good_morning",
+    "friendly_name": "Good morning",
+    "area_id": null,
+    "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.alexa_red_alert",
+    "friendly_name": "Red Alert ",
+    "area_id": null,
+    "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "button.bookcase_lamp_identify",
     "friendly_name": "Identify",
     "area_id": null,
@@ -2456,6 +2616,14 @@
     "hidden": false
   },
   {
+    "entity_id": "button.guest_room_dot_restart",
+    "friendly_name": "Restart",
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "button.haos",
     "friendly_name": null,
     "area_id": null,
@@ -2656,6 +2824,22 @@
     "hidden": false
   },
   {
+    "entity_id": "button.main_echo_pop_restart",
+    "friendly_name": "Restart",
+    "area_id": null,
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.master_bedroom_dot_restart",
+    "friendly_name": "Restart",
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "button.meeting_light_identify",
     "friendly_name": "Identify",
     "area_id": null,
@@ -2773,6 +2957,14 @@
     "area_id": null,
     "device_id": "2cf841bd422c4e20593540bf7eeb2f1b",
     "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.playroom_dot_restart",
+    "friendly_name": "Restart",
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -3005,6 +3197,14 @@
     "area_id": null,
     "device_id": "0ce09a9250569223715a200bee90df6f",
     "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.second_echo_pop_restart",
+    "friendly_name": "Restart",
+    "area_id": null,
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -3488,6 +3688,30 @@
     "hidden": false
   },
   {
+    "entity_id": "event.christopher_s_sonos_arc_voice_event",
+    "friendly_name": "Voice event",
+    "area_id": null,
+    "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.christopher_s_sonos_one_voice_event",
+    "friendly_name": "Voice event",
+    "area_id": null,
+    "device_id": "82d099990ec02c7c8b4a71f10c224f32",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.downstairs_button_1_button",
+    "friendly_name": "Button",
+    "area_id": null,
+    "device_id": "666ed2817145ee99844918d938e5bcc3",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
     "entity_id": "event.front_door_chime",
     "friendly_name": "Chime",
     "area_id": null,
@@ -3501,6 +3725,102 @@
     "area_id": null,
     "device_id": "501f79b27b82cbab70a7359d04c17a36",
     "platform": "nest",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.guest_room_dot_voice_event",
+    "friendly_name": "Voice event",
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.hannah_s_fire_voice_event",
+    "friendly_name": "Voice event",
+    "area_id": null,
+    "device_id": "3e4de7b6ea1bb7ddc873d7d304cfc207",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.jake_s_fire_voice_event",
+    "friendly_name": "Voice event",
+    "area_id": null,
+    "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.kitchen_hue_tap_dial_button_1",
+    "friendly_name": "Button 1",
+    "area_id": null,
+    "device_id": "2d6cd400df2e3424cb883cc78bce43d7",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.kitchen_hue_tap_dial_button_2",
+    "friendly_name": "Button 2",
+    "area_id": null,
+    "device_id": "2d6cd400df2e3424cb883cc78bce43d7",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.kitchen_hue_tap_dial_button_3",
+    "friendly_name": "Button 3",
+    "area_id": null,
+    "device_id": "2d6cd400df2e3424cb883cc78bce43d7",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.kitchen_hue_tap_dial_button_4",
+    "friendly_name": "Button 4",
+    "area_id": null,
+    "device_id": "2d6cd400df2e3424cb883cc78bce43d7",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.main_echo_pop_voice_event",
+    "friendly_name": "Voice event",
+    "area_id": null,
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.master_bedroom_dot_voice_event",
+    "friendly_name": "Voice event",
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.office_button_2_button",
+    "friendly_name": "Button",
+    "area_id": null,
+    "device_id": "4d0a2da9e3905a44ae800c5b422fce2f",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.office_office_switch_left_button",
+    "friendly_name": "Left button",
+    "area_id": null,
+    "device_id": "0ca521afbbfd4474f24f6203d59ab398",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.office_office_switch_right_button",
+    "friendly_name": "Right button",
+    "area_id": null,
+    "device_id": "0ca521afbbfd4474f24f6203d59ab398",
+    "platform": "zha",
     "hidden": false
   },
   {
@@ -3520,11 +3840,35 @@
     "hidden": false
   },
   {
+    "entity_id": "event.playroom_dot_voice_event",
+    "friendly_name": "Voice event",
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.rachel_s_2nd_fire_voice_event",
+    "friendly_name": "Voice event",
+    "area_id": null,
+    "device_id": "c3e2ed2bcab6bc71068035007f351184",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "event.repair",
     "friendly_name": null,
     "area_id": null,
     "device_id": "a8f5a303dc3ba3b6071b345f749125a5",
     "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.second_echo_pop_voice_event",
+    "friendly_name": "Voice event",
+    "area_id": null,
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -3912,11 +4256,35 @@
     "hidden": false
   },
   {
+    "entity_id": "media_player.christopher_s_sonos_arc",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "media_player.christopher_s_sonos_one",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "82d099990ec02c7c8b4a71f10c224f32",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "media_player.dining_room",
     "friendly_name": null,
     "area_id": null,
     "device_id": "12c8ae2c56930eed864c0da47972132b",
     "platform": "sonos",
+    "hidden": false
+  },
+  {
+    "entity_id": "media_player.guest_room_dot",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -3928,11 +4296,27 @@
     "hidden": false
   },
   {
+    "entity_id": "media_player.main_echo_pop",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "media_player.master_bedroom",
     "friendly_name": null,
     "area_id": null,
     "device_id": "3c41daadbcb8c0f1eab851cd857d29f9",
     "platform": "sonos",
+    "hidden": false
+  },
+  {
+    "entity_id": "media_player.master_bedroom_dot",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -3960,11 +4344,139 @@
     "hidden": false
   },
   {
+    "entity_id": "media_player.playroom_dot",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "media_player.roam_2",
     "friendly_name": null,
     "area_id": null,
     "device_id": "815507c33505261bf37180004f6468a7",
     "platform": "sonos",
+    "hidden": false
+  },
+  {
+    "entity_id": "media_player.second_echo_pop",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.christopher_s_sonos_arc_announce",
+    "friendly_name": "Announce",
+    "area_id": null,
+    "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.christopher_s_sonos_arc_speak",
+    "friendly_name": "Speak",
+    "area_id": null,
+    "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.christopher_s_sonos_one_announce",
+    "friendly_name": "Announce",
+    "area_id": null,
+    "device_id": "82d099990ec02c7c8b4a71f10c224f32",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.christopher_s_sonos_one_speak",
+    "friendly_name": "Speak",
+    "area_id": null,
+    "device_id": "82d099990ec02c7c8b4a71f10c224f32",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.guest_room_dot_announce",
+    "friendly_name": "Announce",
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.guest_room_dot_speak",
+    "friendly_name": "Speak",
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.main_echo_pop_announce",
+    "friendly_name": "Announce",
+    "area_id": null,
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.main_echo_pop_speak",
+    "friendly_name": "Speak",
+    "area_id": null,
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.master_bedroom_dot_announce",
+    "friendly_name": "Announce",
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.master_bedroom_dot_speak",
+    "friendly_name": "Speak",
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.playroom_dot_announce",
+    "friendly_name": "Announce",
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.playroom_dot_speak",
+    "friendly_name": "Speak",
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.second_echo_pop_announce",
+    "friendly_name": "Announce",
+    "area_id": null,
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.second_echo_pop_speak",
+    "friendly_name": "Speak",
+    "area_id": null,
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -4648,6 +5160,14 @@
     "hidden": false
   },
   {
+    "entity_id": "select.alexa_default_device",
+    "friendly_name": "Default device",
+    "area_id": null,
+    "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "select.bookcase_lamp_power_on_behavior",
     "friendly_name": "Power-on behavior",
     "area_id": null,
@@ -4733,6 +5253,14 @@
     "area_id": null,
     "device_id": "2cf841bd422c4e20593540bf7eeb2f1b",
     "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "select.rachel_s_2nd_fire_drop_in",
+    "friendly_name": "Drop In",
+    "area_id": null,
+    "device_id": "c3e2ed2bcab6bc71068035007f351184",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -5077,6 +5605,54 @@
     "area_id": null,
     "device_id": "9631b6b4ce7273e2ea22fee521cbedd2",
     "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.christopher_s_sonos_arc_next_alarm",
+    "friendly_name": "Next alarm",
+    "area_id": null,
+    "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.christopher_s_sonos_arc_next_reminder",
+    "friendly_name": "Next reminder",
+    "area_id": null,
+    "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.christopher_s_sonos_arc_next_timer",
+    "friendly_name": "Next timer",
+    "area_id": null,
+    "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.christopher_s_sonos_one_next_alarm",
+    "friendly_name": "Next alarm",
+    "area_id": null,
+    "device_id": "82d099990ec02c7c8b4a71f10c224f32",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.christopher_s_sonos_one_next_reminder",
+    "friendly_name": "Next reminder",
+    "area_id": null,
+    "device_id": "82d099990ec02c7c8b4a71f10c224f32",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.christopher_s_sonos_one_next_timer",
+    "friendly_name": "Next timer",
+    "area_id": null,
+    "device_id": "82d099990ec02c7c8b4a71f10c224f32",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -6240,6 +6816,38 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.guest_room_dot_illuminance",
+    "friendly_name": "Illuminance",
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.guest_room_dot_next_alarm",
+    "friendly_name": "Next alarm",
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.guest_room_dot_next_reminder",
+    "friendly_name": "Next reminder",
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.guest_room_dot_next_timer",
+    "friendly_name": "Next timer",
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.ha_core_version",
     "friendly_name": "HA Core Version",
     "area_id": null,
@@ -6253,6 +6861,30 @@
     "area_id": null,
     "device_id": "1b107e9a6eee09cb82e777bd3e3f745c",
     "platform": "hubspace",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.hannah_s_fire_next_alarm",
+    "friendly_name": "Next alarm",
+    "area_id": null,
+    "device_id": "3e4de7b6ea1bb7ddc873d7d304cfc207",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.hannah_s_fire_next_reminder",
+    "friendly_name": "Next reminder",
+    "area_id": null,
+    "device_id": "3e4de7b6ea1bb7ddc873d7d304cfc207",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.hannah_s_fire_next_timer",
+    "friendly_name": "Next timer",
+    "area_id": null,
+    "device_id": "3e4de7b6ea1bb7ddc873d7d304cfc207",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -6509,6 +7141,30 @@
     "area_id": null,
     "device_id": "a8f5a303dc3ba3b6071b345f749125a5",
     "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.jake_s_fire_next_alarm",
+    "friendly_name": "Next alarm",
+    "area_id": null,
+    "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.jake_s_fire_next_reminder",
+    "friendly_name": "Next reminder",
+    "area_id": null,
+    "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.jake_s_fire_next_timer",
+    "friendly_name": "Next timer",
+    "area_id": null,
+    "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -6816,6 +7472,30 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.main_echo_pop_next_alarm",
+    "friendly_name": "Next alarm",
+    "area_id": null,
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.main_echo_pop_next_reminder",
+    "friendly_name": "Next reminder",
+    "area_id": null,
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.main_echo_pop_next_timer",
+    "friendly_name": "Next timer",
+    "area_id": null,
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.main_panel_wifi_signal",
     "friendly_name": "WiFi Signal",
     "area_id": null,
@@ -6829,6 +7509,38 @@
     "area_id": null,
     "device_id": "85a396c41f4525d362a45e5f143214bf",
     "platform": "hubspace",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.master_bedroom_dot_illuminance",
+    "friendly_name": "Illuminance",
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.master_bedroom_dot_next_alarm",
+    "friendly_name": "Next alarm",
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.master_bedroom_dot_next_reminder",
+    "friendly_name": "Next reminder",
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.master_bedroom_dot_next_timer",
+    "friendly_name": "Next timer",
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -7301,6 +8013,38 @@
     "area_id": null,
     "device_id": "9631b6b4ce7273e2ea22fee521cbedd2",
     "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.playroom_dot_illuminance",
+    "friendly_name": "Illuminance",
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.playroom_dot_next_alarm",
+    "friendly_name": "Next alarm",
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.playroom_dot_next_reminder",
+    "friendly_name": "Next reminder",
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.playroom_dot_next_timer",
+    "friendly_name": "Next timer",
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -7896,6 +8640,30 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.rachel_s_2nd_fire_next_alarm",
+    "friendly_name": "Next alarm",
+    "area_id": null,
+    "device_id": "c3e2ed2bcab6bc71068035007f351184",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.rachel_s_2nd_fire_next_reminder",
+    "friendly_name": "Next reminder",
+    "area_id": null,
+    "device_id": "c3e2ed2bcab6bc71068035007f351184",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.rachel_s_2nd_fire_next_timer",
+    "friendly_name": "Next timer",
+    "area_id": null,
+    "device_id": "c3e2ed2bcab6bc71068035007f351184",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.remotes",
     "friendly_name": "Remotes",
     "area_id": null,
@@ -7925,6 +8693,30 @@
     "area_id": null,
     "device_id": "9631b6b4ce7273e2ea22fee521cbedd2",
     "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.second_echo_pop_next_alarm",
+    "friendly_name": "Next alarm",
+    "area_id": null,
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.second_echo_pop_next_reminder",
+    "friendly_name": "Next reminder",
+    "area_id": null,
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.second_echo_pop_next_timer",
+    "friendly_name": "Next timer",
+    "area_id": null,
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -10425,7 +11217,7 @@
   },
   {
     "entity_id": "stt.home_assistant_cloud",
-    "friendly_name": "Home Assistant Cloud",
+    "friendly_name": "Home Assistant Link",
     "area_id": null,
     "device_id": null,
     "platform": "cloud",
@@ -10541,6 +11333,22 @@
     "area_id": null,
     "device_id": "f090c7c3434162e57c3d8a9cee321fae",
     "platform": "wemo",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.christopher_s_sonos_arc_do_not_disturb",
+    "friendly_name": "Do not disturb",
+    "area_id": null,
+    "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.christopher_s_sonos_one_do_not_disturb",
+    "friendly_name": "Do not disturb",
+    "area_id": null,
+    "device_id": "82d099990ec02c7c8b4a71f10c224f32",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -10720,6 +11528,22 @@
     "hidden": false
   },
   {
+    "entity_id": "switch.guest_room_dot_do_not_disturb",
+    "friendly_name": "Do not disturb",
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.hannah_s_fire_do_not_disturb",
+    "friendly_name": "Do not disturb",
+    "area_id": null,
+    "device_id": "3e4de7b6ea1bb7ddc873d7d304cfc207",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "switch.heatstorm_infrared_heater_child_lock",
     "friendly_name": "Child lock",
     "area_id": null,
@@ -10773,6 +11597,14 @@
     "area_id": null,
     "device_id": "04cb05a83db52d973dfba8adb51f2f96",
     "platform": "tuya",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.jake_s_fire_do_not_disturb",
+    "friendly_name": "Do not disturb",
+    "area_id": null,
+    "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -10848,11 +11680,27 @@
     "hidden": false
   },
   {
+    "entity_id": "switch.main_echo_pop_do_not_disturb",
+    "friendly_name": "Do not disturb",
+    "area_id": null,
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "switch.master_bedroom_crossfade",
     "friendly_name": "Crossfade",
     "area_id": null,
     "device_id": "3c41daadbcb8c0f1eab851cd857d29f9",
     "platform": "sonos",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.master_bedroom_dot_do_not_disturb",
+    "friendly_name": "Do not disturb",
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -11048,6 +11896,38 @@
     "hidden": false
   },
   {
+    "entity_id": "switch.playroom_dot_do_not_disturb",
+    "friendly_name": "Do not disturb",
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.rachel_s_2nd_fire_announcements",
+    "friendly_name": "Announcements",
+    "area_id": null,
+    "device_id": "c3e2ed2bcab6bc71068035007f351184",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.rachel_s_2nd_fire_communications",
+    "friendly_name": "Communications",
+    "area_id": null,
+    "device_id": "c3e2ed2bcab6bc71068035007f351184",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.rachel_s_2nd_fire_do_not_disturb",
+    "friendly_name": "Do not disturb",
+    "area_id": null,
+    "device_id": "c3e2ed2bcab6bc71068035007f351184",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "switch.rachio_drip_lines",
     "friendly_name": "Drip Lines",
     "area_id": null,
@@ -11152,6 +12032,14 @@
     "hidden": false
   },
   {
+    "entity_id": "switch.second_echo_pop_do_not_disturb",
+    "friendly_name": "Do not disturb",
+    "area_id": null,
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "switch.shed_led",
     "friendly_name": "LED",
     "area_id": null,
@@ -11208,6 +12096,22 @@
     "hidden": false
   },
   {
+    "entity_id": "todo.alexa_shopping_list",
+    "friendly_name": "Shopping list",
+    "area_id": null,
+    "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "todo.alexa_to_do_list",
+    "friendly_name": "To-do list",
+    "area_id": null,
+    "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "todo.shopping_list",
     "friendly_name": "Shopping list",
     "area_id": null,
@@ -11241,7 +12145,7 @@
   },
   {
     "entity_id": "tts.home_assistant_cloud",
-    "friendly_name": "Home Assistant Cloud",
+    "friendly_name": "Home Assistant Link",
     "area_id": null,
     "device_id": null,
     "platform": "cloud",
