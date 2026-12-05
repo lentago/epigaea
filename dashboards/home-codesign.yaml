@@ -782,6 +782,20 @@ views:
                 entity: switch.kids_tvs_youtube_block
                 name: YouTube
 
+          # Shopping: the Alexa shopping list, read live through the Alexa
+          # Devices integration (Amazon pushes list changes, so items added
+          # by voice show up here at once). The Alexa list is the one in
+          # use; the built-in todo.shopping_list is not shown. Tap an item
+          # to check it off; checked items drop out of view.
+          - type: heading
+            heading: Shopping
+            heading_style: title
+          - type: todo-list
+            entity: todo.alexa_shopping_list
+            hide_completed: true
+            hide_section_headers: true
+            item_tap_action: toggle
+
       # ===== COLUMN 3 (span 1): CLIMATE (up + down) + OUTDOOR =====
       # Defines &climate_block (reused for downstairs) and &mlight /
       # &room_ctrl (reused by the lights column). The thermostat dials are
