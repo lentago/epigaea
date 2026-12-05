@@ -1,0 +1,100 @@
+# Alexa shopping list → HA shopping list.
+# Chris asked on 2026-12-04 for his HA shopping list to be usable from Alexa.
+# Chris directs and reviews this package; Claude writes the code.
+#
+# Why this shape
+# --------------
+# The HA shopping list (todo.shopping_list) is the household grocery list
+# (Chris's call, 2026-12-04). Alexa can't reach it directly: the Alexa Smart
+# Home skill behind Nabu Casa has no to-do domain, so exposing the list to
+# Alexa in the UI does nothing for "Alexa, add milk", and Amazon doesn't let
+# third-party skills write to the Alexa lists any more.
+#
+# What works is the other direction. The core Alexa Devices integration brings
+# the Alexa shopping list into HA as a to-do entity. This package watches that
+# entity and moves every open item into todo.shopping_list: add it here, then
+# remove it from the Alexa list. So "Alexa, add milk to my shopping list" lands
+# in the HA list, and the HA list stays the one place the list lives. It is a
+# one-way move, not a two-way sync, so there is nothing to loop or conflict.
+#
+# Item handling
+# -------------
+#   - An item is removed from the Alexa list only after the add succeeds. If
+#     the add fails, the run stops and the item waits in the Alexa list for
+#     the next run, so nothing is lost.
+#   - An item already open on the HA list (same words, any case) isn't added
+#     twice; the Alexa copy is still cleared.
+#   - Completed items on the Alexa list are left alone.
+#
+# Setup the YAML can't do (docs/alexa-shopping-list.md)
+# ------------------------------------------------------
+#   1. Add the Alexa Devices integration in the UI (Amazon email, password and
+#      an authenticator-app code; Amazon must be on an authenticator app, not
+#      SMS codes).
+#   2. Rename its shopping list entity to todo.alexa_shopping_list. Until that
+#      entity exists, this automation never fires.
+
+automation:
+  - id: alexa_shopping_list_move
+    alias: "Alexa shopping list: move items into the HA shopping list"
+    description: >-
+      Moves each open item on the Alexa shopping list (via the Alexa Devices
+      integration) into todo.shopping_list, then removes it from the Alexa
+      list, so voice adds land in the HA list.
+    mode: queued
+    max: 3
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: todo.alexa_shopping_list
+        # A to-do entity's state is its open-item count, so this fires when
+        # an item is added on the Alexa side. not_to keeps attribute-only
+        # changes and outages from triggering.
+        not_to:
+          - unavailable
+          - unknown
+      # Picks up anything added on Alexa while HA was down.
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: numeric_state
+        entity_id: todo.alexa_shopping_list
+        above: 0
+    actions:
+      - action: todo.get_items
+        target:
+          entity_id: todo.alexa_shopping_list
+        data:
+          status: needs_action
+        response_variable: alexa_list
+      - action: todo.get_items
+        target:
+          entity_id: todo.shopping_list
+        data:
+          status: needs_action
+        response_variable: ha_list
+      - variables:
+          incoming: "{{ alexa_list['todo.alexa_shopping_list']['items'] }}"
+          already_open: >-
+            {{ ha_list['todo.shopping_list']['items']
+               | map(attribute='summary') | map('trim') | map('lower') | list }}
+      - repeat:
+          for_each: "{{ incoming }}"
+          sequence:
+            # Skip an item that's already open on the HA list.
+            - if:
+                - condition: template
+                  value_template: >-
+                    {{ (repeat.item.summary | trim | lower) not in already_open }}
+              then:
+                - action: todo.add_item
+                  target:
+                    entity_id: todo.shopping_list
+                  data:
+                    item: "{{ repeat.item.summary | trim }}"
+            # Only reached after the add succeeded, so a failure loses nothing.
+            - action: todo.remove_item
+              target:
+                entity_id: todo.alexa_shopping_list
+              data:
+                item: "{{ repeat.item.uid }}"
