@@ -10,6 +10,16 @@
     ]
   },
   {
+    "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
+    "name": "Alexa",
+    "manufacturer": "Amazon",
+    "model": null,
+    "area_id": null,
+    "integrations": [
+      "alexa_devices"
+    ]
+  },
+  {
     "device_id": "1bd5818602f5c504d5bdadb697437577",
     "name": "Backup",
     "manufacturer": "Home Assistant",
@@ -117,6 +127,26 @@
     "area_id": null,
     "integrations": [
       "firewalla_local"
+    ]
+  },
+  {
+    "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
+    "name": "Christopher's Sonos Arc",
+    "manufacturer": "Sonos, Inc.",
+    "model": "Sonos Arc",
+    "area_id": null,
+    "integrations": [
+      "alexa_devices"
+    ]
+  },
+  {
+    "device_id": "82d099990ec02c7c8b4a71f10c224f32",
+    "name": "Christopher's Sonos One",
+    "manufacturer": "Sonos, Inc.",
+    "model": "Alexa Voice Service",
+    "area_id": null,
+    "integrations": [
+      "alexa_devices"
     ]
   },
   {
@@ -370,6 +400,16 @@
     ]
   },
   {
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "name": "Guest Room dot",
+    "manufacturer": "Amazon",
+    "model": "Echo Dot",
+    "area_id": null,
+    "integrations": [
+      "alexa_devices"
+    ]
+  },
+  {
     "device_id": "e8b509cb41470defb41962bc83c1d83b",
     "name": "HA-MCP File & YAML Tools",
     "manufacturer": "homeassistant-ai",
@@ -427,6 +467,16 @@
     "area_id": null,
     "integrations": [
       "hubspace"
+    ]
+  },
+  {
+    "device_id": "3e4de7b6ea1bb7ddc873d7d304cfc207",
+    "name": "Hannah's Fire",
+    "manufacturer": "Amazon",
+    "model": "Fire Max 11",
+    "area_id": null,
+    "integrations": [
+      "alexa_devices"
     ]
   },
   {
@@ -500,16 +550,6 @@
     ]
   },
   {
-    "device_id": "a096e0461504f595480ab34c5350000e",
-    "name": "Home Assistant Cloud",
-    "manufacturer": "Nabu Casa Inc.",
-    "model": null,
-    "area_id": null,
-    "integrations": [
-      "spook"
-    ]
-  },
-  {
     "device_id": "df2e18893c85f99d908ca2c63a39336f",
     "name": "Home Assistant Connect ZBT-2",
     "manufacturer": "Nabu Casa",
@@ -557,6 +597,16 @@
     "area_id": null,
     "integrations": [
       "hassio"
+    ]
+  },
+  {
+    "device_id": "a096e0461504f595480ab34c5350000e",
+    "name": "Home Assistant Link",
+    "manufacturer": "Nabu Casa Inc.",
+    "model": null,
+    "area_id": null,
+    "integrations": [
+      "spook"
     ]
   },
   {
@@ -630,6 +680,16 @@
     ]
   },
   {
+    "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
+    "name": "Jake's Fire",
+    "manufacturer": "Amazon",
+    "model": "Fire Max 11",
+    "area_id": null,
+    "integrations": [
+      "alexa_devices"
+    ]
+  },
+  {
     "device_id": "519017a3fa6a200b9dfa9ff625df984a",
     "name": "Kiosk Mode",
     "manufacturer": "NemesisRE",
@@ -647,6 +707,16 @@
     "area_id": "kitchen",
     "integrations": [
       "sonos"
+    ]
+  },
+  {
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
+    "name": "Main Echo Pop",
+    "manufacturer": "Amazon",
+    "model": "Echo Pop",
+    "area_id": null,
+    "integrations": [
+      "alexa_devices"
     ]
   },
   {
@@ -677,6 +747,16 @@
     "area_id": "master_bathroom",
     "integrations": [
       "hubspace"
+    ]
+  },
+  {
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "name": "Master bedroom dot",
+    "manufacturer": "Amazon",
+    "model": "Echo Dot",
+    "area_id": null,
+    "integrations": [
+      "alexa_devices"
     ]
   },
   {
@@ -930,6 +1010,26 @@
     ]
   },
   {
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "name": "Playroom dot",
+    "manufacturer": "Amazon",
+    "model": "Echo Dot",
+    "area_id": null,
+    "integrations": [
+      "alexa_devices"
+    ]
+  },
+  {
+    "device_id": "c3e2ed2bcab6bc71068035007f351184",
+    "name": "Rachel's 2nd Fire",
+    "manufacturer": "Amazon",
+    "model": "Fire HD 10",
+    "area_id": null,
+    "integrations": [
+      "alexa_devices"
+    ]
+  },
+  {
     "device_id": "b56910935c247db7e662ea02528f172d",
     "name": "Rachel-Laptop",
     "manufacturer": "Firewalla",
@@ -1027,6 +1127,16 @@
     "area_id": null,
     "integrations": [
       "hassio"
+    ]
+  },
+  {
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "name": "Second Echo Pop",
+    "manufacturer": "Amazon",
+    "model": "Echo Pop",
+    "area_id": null,
+    "integrations": [
+      "alexa_devices"
     ]
   },
   {
