@@ -152,6 +152,14 @@
     "hidden": false
   },
   {
+    "entity_id": "automation.homework_list_clear_finished_items_at_night",
+    "friendly_name": "Homework list - clear finished items at night",
+    "area_id": null,
+    "device_id": null,
+    "platform": "automation",
+    "hidden": false
+  },
+  {
     "entity_id": "automation.hue_tap_dial_buttons_kitchen_sonos_transport_and_mute",
     "friendly_name": "Hue Tap Dial: buttons → Kitchen Sonos play/pause, next track, volume presets",
     "area_id": null,
@@ -5136,11 +5144,27 @@
     "hidden": false
   },
   {
+    "entity_id": "select.guest_room_dot_drop_in",
+    "friendly_name": "Drop In",
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "select.holiday_lights_outlet_power_on_behavior",
     "friendly_name": "Power-on behavior",
     "area_id": null,
     "device_id": "0c9cded159068797862d5c173a621511",
     "platform": "tuya",
+    "hidden": false
+  },
+  {
+    "entity_id": "select.master_bedroom_dot_drop_in",
+    "friendly_name": "Drop In",
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -5181,6 +5205,14 @@
     "area_id": null,
     "device_id": "2cf841bd422c4e20593540bf7eeb2f1b",
     "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "select.playroom_dot_drop_in",
+    "friendly_name": "Drop In",
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -11368,6 +11400,22 @@
     "hidden": false
   },
   {
+    "entity_id": "switch.guest_room_dot_announcements",
+    "friendly_name": "Announcements",
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.guest_room_dot_communications",
+    "friendly_name": "Communications",
+    "area_id": null,
+    "device_id": "3a7a1aea449dae17e02623bba58a42c7",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "switch.guest_room_dot_do_not_disturb",
     "friendly_name": "Do not disturb",
     "area_id": null,
@@ -11533,6 +11581,22 @@
     "area_id": null,
     "device_id": "3c41daadbcb8c0f1eab851cd857d29f9",
     "platform": "sonos",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.master_bedroom_dot_announcements",
+    "friendly_name": "Announcements",
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.master_bedroom_dot_communications",
+    "friendly_name": "Communications",
+    "area_id": null,
+    "device_id": "e00be5a6eac62f4c734da24ec4917d0a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -11733,6 +11797,22 @@
     "area_id": null,
     "device_id": "c13d103ea0a1177f174dba7bd38fbeaa",
     "platform": "tplink",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.playroom_dot_announcements",
+    "friendly_name": "Announcements",
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.playroom_dot_communications",
+    "friendly_name": "Communications",
+    "area_id": null,
+    "device_id": "79e40c747cfa2d18ac466a267fde6d62",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
@@ -11949,6 +12029,14 @@
     "area_id": null,
     "device_id": "cd377090c7a5f17d1e99cc24c8511d4e",
     "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "todo.homework",
+    "friendly_name": "Homework",
+    "area_id": null,
+    "device_id": null,
+    "platform": "local_todo",
     "hidden": false
   },
   {
