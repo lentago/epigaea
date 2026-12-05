@@ -12120,14 +12120,6 @@
     "hidden": false
   },
   {
-    "entity_id": "todo.texts_to_answer",
-    "friendly_name": "Texts to answer",
-    "area_id": null,
-    "device_id": null,
-    "platform": "local_todo",
-    "hidden": false
-  },
-  {
     "entity_id": "tts.google_ai_tts",
     "friendly_name": "Google AI TTS",
     "area_id": null,
