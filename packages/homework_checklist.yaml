@@ -1,0 +1,31 @@
+# Homework checklist — the to-do list behind brasenia's homework pane, and its
+# nightly clear.
+#
+# The list is the Local To-do list "Homework" (todo.homework), made in the UI on
+# 2026-12-05, so it lives in HA's storage and not in git. If it is ever
+# recreated, keep that name: the entity id is what brasenia reads.
+#
+# A parent adds the day's items in the HA app (or by Assist). The brasenia home
+# producer on pub reads the list for the wall's kid-facing homework pane and,
+# when an item is ticked with the office Roku's remote, marks it completed or
+# back to needs_action with todo.update_item (lentago/brasenia ADR-0025). It
+# never adds, renames or removes items.
+#
+# Each day starts clean: at 03:00 this package removes the finished items, so
+# the morning list holds only what is still to do. Unfinished items stay, on
+# purpose: an item not done yesterday is still homework today.
+
+automation:
+  - id: homework_clear_finished_nightly
+    alias: Homework list - clear finished items at night
+    description: >-
+      Removes completed items from todo.homework at 03:00 so the wall's homework
+      pane starts each day with only what is still to do. Open items stay.
+    mode: single
+    triggers:
+      - trigger: time
+        at: "03:00:00"
+    actions:
+      - action: todo.remove_completed_items
+        target:
+          entity_id: todo.homework
