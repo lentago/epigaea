@@ -126,6 +126,14 @@ The rules are independent on the box: while the internet block is on, the YouTub
 
 On an Android phone, add one **Entity state** widget per switch from the Home Assistant app's widget list and set its tap action to toggle. The widget then shows on or off and flips the block on a tap. Tablet screen time is not handled here: it moved to Google Family Link, and the Firewalla tablet rules were removed.
 
+## `homework_checklist.yaml` — Homework list nightly clear
+
+Chris directs and reviews this package; Claude writes the code.
+
+The Local To-do list **`todo.homework`** ("Homework", made in the UI on 2026-12-05, so not in git) feeds brasenia's kid-facing homework pane on the office wall. A parent adds items in the HA app; the pane is ticked from the office Roku's remote, and brasenia's home producer applies each tick with `todo.update_item` (lentago/brasenia ADR-0025). It only marks items done or not done; it never adds, renames or removes them.
+
+**`automation.homework_list_clear_finished_items_at_night`** — at 03:00 runs `todo.remove_completed_items` on the list, so each morning shows only what is still to do. Unfinished items carry over. If the list is ever recreated, keep the name `Homework`, since the entity id is what brasenia reads.
+
 ## `sms_inbox.yaml` — SMS inbox
 
 A short-lived local log of incoming texts, so Claude can read them through the HA MCP server the way it already reads email, and the agent fleet can read a copy on the NAS. Chris directs and reviews this package; Claude writes the code.
