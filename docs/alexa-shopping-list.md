@@ -26,8 +26,13 @@ The Alexa Smart Home skill behind Nabu Casa has no to-do domain, so exposing a t
 4. **Check writes from HA.** Add a test item in the HA to-do panel, check it shows in the Alexa app, tick it off in HA, and check Alexa sees it done.
 5. **Retire the old HA list.** Copy the open items from `todo.shopping_list` (HA's built-in Shopping List) onto the Alexa list, then remove the Shopping List integration (Settings → Devices & services → Shopping list → Delete) so there is only one list. As of 2026-12-05 nothing in this repo, the UI automations, scripts or dashboards references `todo.shopping_list`. Removing the integration deletes its items, so copy first.
 
+## Where it shows
+
+- **Home dashboard:** a native `todo-list` card in the Shopping section of `dashboards/home.yaml` (#639). Completed items are hidden and a tap checks an item off.
+- **Wall display:** the brasenia home producer keeps a `shopping` resting pane from the same entity ([lentago/brasenia#151](https://github.com/lentago/brasenia/issues/151)).
+
 ## Limits
 
 - **Sign-in can lapse.** Alexa Devices uses Amazon's consumer login, not a published API. If Amazon expires the session, HA raises a repair to re-authenticate; until then HA and Claude can't see the list, though Alexa keeps working.
-- **Refresh timing.** How often Alexa Devices refreshes its to-do entities isn't documented, so a voice add can take a while to show in HA.
+- **Refresh timing.** Alexa Devices doesn't poll the lists. It reads them once at start-up, and after that Amazon pushes each list change (add, edit, check-off, delete) to HA, so a voice add shows in HA within seconds. Writes from HA read the list back at once. This is how the integration's code works (`coordinator.py` in `homeassistant/components/alexa_devices`, read 2026-12-05); it isn't in the user docs. If the push connection drops, HA stops seeing changes until it reconnects or the integration reloads.
 - **Household lists.** If the Amazon account is in an Alexa Household, check that the list HA shows is the shared one.
