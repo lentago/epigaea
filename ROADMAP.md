@@ -6,10 +6,10 @@ work actually starts.
 
 ## Integrations
 
-- **Firewalla HA integration** — The kids' TV rules have stable switches for
-  a phone widget (`packages/kids_tvs_block.yaml`). Still open: show active
-  rulesets and the time remaining on scheduled or paused blocks. Tablet
-  screen time moved to Google Family Link and is out of scope.
+- **Firewalla HA integration** — Kept for the presence trackers only
+  (`device_tracker.*_presence`). The kids' TV block switches and the Screen
+  Break script were retired (#647); rule control is in the Firewalla app, and
+  tablet screen time is in Google Family Link.
 - **`firewalla-network-guardian`** — Anomaly detection module (planned
   Lentago Labs repo).
 - **Roku integration** — Two Rokus unreachable; possible Firewalla Smart
