@@ -11496,22 +11496,6 @@
     "hidden": false
   },
   {
-    "entity_id": "switch.kids_tvs_internet_block",
-    "friendly_name": "Kids TVs internet block",
-    "area_id": null,
-    "device_id": null,
-    "platform": "template",
-    "hidden": false
-  },
-  {
-    "entity_id": "switch.kids_tvs_youtube_block",
-    "friendly_name": "Kids TVs YouTube block",
-    "area_id": null,
-    "device_id": null,
-    "platform": "template",
-    "hidden": false
-  },
-  {
     "entity_id": "switch.kitchen_crossfade",
     "friendly_name": "Crossfade",
     "area_id": null,
