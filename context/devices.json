@@ -410,6 +410,16 @@
     ]
   },
   {
+    "device_id": "f5ca3db18a2a936ee8e5332d13d8ed8b",
+    "name": "HA dedicated",
+    "manufacturer": "AMAZO",
+    "model": "KFSNWI",
+    "area_id": null,
+    "integrations": [
+      "mobile_app"
+    ]
+  },
+  {
     "device_id": "e8b509cb41470defb41962bc83c1d83b",
     "name": "HA-MCP File & YAML Tools",
     "manufacturer": "homeassistant-ai",

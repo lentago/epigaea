@@ -3576,6 +3576,14 @@
     "hidden": false
   },
   {
+    "entity_id": "device_tracker.ha_dedicated",
+    "friendly_name": "HA dedicated",
+    "area_id": null,
+    "device_id": "f5ca3db18a2a936ee8e5332d13d8ed8b",
+    "platform": "mobile_app",
+    "hidden": false
+  },
+  {
     "entity_id": "device_tracker.rachel_laptop_presence",
     "friendly_name": "Presence",
     "area_id": null,
@@ -4349,6 +4357,14 @@
     "area_id": null,
     "device_id": "3a7a1aea449dae17e02623bba58a42c7",
     "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "notify.ha_dedicated",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "f5ca3db18a2a936ee8e5332d13d8ed8b",
+    "platform": "mobile_app",
     "hidden": false
   },
   {
@@ -6725,6 +6741,30 @@
     "area_id": null,
     "device_id": null,
     "platform": "command_line",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.ha_dedicated_battery_level",
+    "friendly_name": "HA dedicated Battery level",
+    "area_id": null,
+    "device_id": "f5ca3db18a2a936ee8e5332d13d8ed8b",
+    "platform": "mobile_app",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.ha_dedicated_battery_state",
+    "friendly_name": "HA dedicated Battery state",
+    "area_id": null,
+    "device_id": "f5ca3db18a2a936ee8e5332d13d8ed8b",
+    "platform": "mobile_app",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.ha_dedicated_charger_type",
+    "friendly_name": "HA dedicated Charger type",
+    "area_id": null,
+    "device_id": "f5ca3db18a2a936ee8e5332d13d8ed8b",
+    "platform": "mobile_app",
     "hidden": false
   },
   {
