@@ -1,0 +1,46 @@
+# Kids TVs: one block/unblock-internet toggle
+#
+# The Firewalla has one rule for the Kids-TVs group (the Upstairs and Basement
+# TVs): rule 758, "block internet for Kids-TVs", scoped to tag:27, both
+# directions. It is created switched off, which means the TVs have internet.
+# LAN stays open, so the brasenia stream is unaffected.
+#
+# The firewalla_local integration (HACS, set up in the UI) exposes the rule as
+#
+#   switch.office_firewalla_block_internet_for_kids_tvs
+#   on  = the block is enforced (TVs have no internet)
+#   off = the rule is paused (TVs have internet)
+#
+# That switch's state is assumed between the integration's 2-minute polls. The
+# script below flips it and then presses the integration's runtime-sync button
+# so the switch reports the box's real state within seconds instead of minutes.
+# The Home dashboard tile calls this script.
+#
+# Voice access is deliberately off: the switch is not exposed to Alexa or
+# Assist, because voice is unauthenticated. It is a live registry setting, not
+# in git; HA Cloud auto-exposes new switches, so re-check it if the integration
+# recreates the entity.
+#
+# If the switch goes unavailable, the rule's pid on the box has probably
+# changed (deleting and recreating a rule changes it). Re-select the rule in
+# Settings > Devices & services > Firewalla Local > Configure.
+
+script:
+  kids_tvs_internet_toggle:
+    alias: 'Kids TVs: block or unblock internet'
+    mode: single
+    sequence:
+      # Sync first, so the toggle inverts the box's real state and not a
+      # reading up to two minutes old (the rule can be changed in the
+      # Firewalla app too).
+      - action: button.press
+        target:
+          entity_id: button.firewalla_sync_runtime
+      - delay: '00:00:02'
+      - action: switch.toggle
+        target:
+          entity_id: switch.office_firewalla_block_internet_for_kids_tvs
+      - delay: '00:00:02'
+      - action: button.press
+        target:
+          entity_id: button.firewalla_sync_runtime

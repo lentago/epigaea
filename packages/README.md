@@ -124,6 +124,14 @@ The Local To-do list **`todo.homework`** ("Homework", made in the UI on 2026-12-
 
 **`automation.homework_list_clear_finished_items_at_night`** — at 03:00 runs `todo.remove_completed_items` on the list, so each morning shows only what is still to do. Unfinished items carry over. If the list is ever recreated, keep the name `Homework`, since the entity id is what brasenia reads.
 
+## `kids_tvs_internet.yaml` — Kids TVs internet block
+
+Chris directs and reviews this package; Claude writes the code.
+
+**`script.kids_tvs_internet_toggle`** syncs the integration, flips `switch.office_firewalla_block_internet_for_kids_tvs` (Firewalla rule 758, scope Kids-TVs, both directions) so the flip acts on the box's real state, and then presses `button.firewalla_sync_runtime` so the switch shows the box's real state without waiting for the 2-minute poll. `on` means the TVs have no internet; `off` means they do. LAN stays open. The Home dashboard tile calls the script.
+
+The switch is deliberately not exposed to Alexa or Assist, since voice is unauthenticated. That is live registry state, not in git. If the switch goes unavailable, the rule's pid has probably changed: re-select the rule in the `firewalla_local` options.
+
 ## `sms_inbox.yaml` — SMS inbox
 
 A short-lived local log of incoming texts, so Claude can read them through the HA MCP server the way it already reads email, and the agent fleet can read a copy on the NAS. Chris directs and reviews this package; Claude writes the code.
