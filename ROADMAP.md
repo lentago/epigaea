@@ -6,10 +6,11 @@ work actually starts.
 
 ## Integrations
 
-- **Firewalla HA integration** — Kept for the presence trackers only
-  (`device_tracker.*_presence`). The kids' TV block switches and the Screen
-  Break script were retired (#647); rule control is in the Firewalla app, and
-  tablet screen time is in Google Family Link.
+- **Firewalla HA integration** — Kept for the Kids-TVs internet
+  block (rule 758, #666). The old kids' TV switches and the Screen Break script
+  were retired (#647); tablet screen time is in Google Family Link. Rachel's
+  presence now comes from the Companion app (#650), so the integration's
+  presence trackers feed nothing.
 - **`firewalla-network-guardian`** — Anomaly detection module (planned
   Lentago Labs repo).
 - **Roku integration** — Two Rokus unreachable; possible Firewalla Smart

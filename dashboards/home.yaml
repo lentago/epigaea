@@ -690,6 +690,75 @@ views:
                 entity: media_player.roam_2
                 name: Roam 2
 
+          # Kids TVs: block or unblock internet on the Upstairs and Basement
+          # TVs (Firewalla rule 758, via packages/kids_tvs_internet.yaml).
+          # Tap runs the toggle script, which also syncs the integration so the
+          # tile shows the box's real state; hold opens more-info. Red = the
+          # block is on (no internet); green = off (internet on).
+          - type: heading
+            heading: Kids TVs
+            heading_style: title
+          - type: custom:button-card
+            entity: switch.office_firewalla_block_internet_for_kids_tvs
+            name: Kids TVs
+            show_name: true
+            show_state: false
+            show_label: true
+            show_icon: true
+            size: 45%
+            tap_action:
+              action: call-service
+              service: script.kids_tvs_internet_toggle
+            hold_action: { action: more-info }
+            state:
+              - value: 'on'
+                icon: mdi:television-off
+                color: 'var(--home-accent-triggered)'
+                label: Internet blocked
+                styles:
+                  card:
+                    - background-color: 'rgba(248, 81, 73, 0.12)'
+                    - border-left: '4px solid var(--home-accent-triggered)'
+                  label: [{ color: 'var(--home-accent-triggered)' }]
+              - value: 'off'
+                icon: mdi:television
+                color: 'var(--home-accent-disarmed)'
+                label: Internet on
+                styles:
+                  card:
+                    - background-color: 'rgba(86, 211, 100, 0.10)'
+                    - border-left: '4px solid var(--home-accent-disarmed)'
+                  label: [{ color: 'var(--home-accent-disarmed)' }]
+              - operator: default
+                icon: mdi:television-off
+                color: 'var(--home-text-tertiary)'
+                label: Unavailable
+                styles:
+                  card: [{ background-color: 'var(--home-bg-tile)' }]
+                  label: [{ color: 'var(--home-text-tertiary)' }]
+            styles:
+              card:
+                - border-radius: '10px'
+                - border: 'none'
+                - padding: '12px 20px'
+                - background: 'var(--home-bg-card)'
+              name:
+                - font-size: '15px'
+                - font-weight: '500'
+                - color: 'var(--home-text-secondary)'
+                - justify-self: start
+              label:
+                - font-size: '20px'
+                - font-weight: '600'
+                - text-transform: 'uppercase'
+                - letter-spacing: '1.5px'
+                - justify-self: start
+              grid:
+                - grid-template-areas: '"i n" "i l"'
+                - grid-template-columns: 'min-content 1fr'
+                - column-gap: '20px'
+                - align-items: 'center'
+
           # Shopping: the Alexa shopping list, read live through the Alexa
           # Devices integration (Amazon pushes list changes, so items added
           # by voice show up here at once). The Alexa list is the one in

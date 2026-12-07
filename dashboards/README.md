@@ -132,6 +132,7 @@ Mobile-first control interface. Design principle: show only what's active.
 | Climate | 2 `thermostat` dials (Upstairs/Downstairs), each with a `mushroom-chips-card` strip (humidity, setpoint, HVAC action); standby mode swaps the dial for a large current-temp tile |
 | Lights | 18 `mushroom-light-card` tiles grouped into 5 room sub-grids (Family, Kitchen, Office, Hallways, Outdoor) under `heading` subtitles |
 | Media | 5 `mini-media-player` cards (album art via `artwork: full-cover-fit`) in a 2-col grid + a TV `button-card` |
+| Kids TVs | One `button-card` tile for the Kids-TVs internet block (Firewalla rule 758), through `switch.office_firewalla_block_internet_for_kids_tvs`. Tap runs `script.kids_tvs_internet_toggle` ([`packages/kids_tvs_internet.yaml`](../packages/kids_tvs_internet.yaml)), which flips the rule and syncs the integration. Red "Internet blocked" means the block is on; green "Internet on" means it is off; hold opens more-info |
 | Shopping | native `todo-list` card for `todo.alexa_shopping_list` (Alexa Devices integration; Amazon pushes list changes, so voice-added items appear at once). Completed items hidden; tap checks an item off. The built-in `todo.shopping_list` is deliberately not shown — the Alexa list is the one in use |
 
 ### kiosk-mode (third-party HACS card)
