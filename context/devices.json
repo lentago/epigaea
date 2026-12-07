@@ -200,6 +200,16 @@
     ]
   },
   {
+    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
+    "name": "Desk",
+    "manufacturer": "Sonos",
+    "model": "Play:5",
+    "area_id": "office",
+    "integrations": [
+      "sonos"
+    ]
+  },
+  {
     "device_id": "42bfb736cf5e7d6fadc0a7beae30bd2c",
     "name": "Desk Lamp",
     "manufacturer": "Philips",
@@ -217,16 +227,6 @@
     "area_id": "office",
     "integrations": [
       "zha"
-    ]
-  },
-  {
-    "device_id": "12c8ae2c56930eed864c0da47972132b",
-    "name": "Dining Room",
-    "manufacturer": "Sonos",
-    "model": "Move",
-    "area_id": "dining_room",
-    "integrations": [
-      "sonos"
     ]
   },
   {
@@ -700,10 +700,10 @@
     ]
   },
   {
-    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
+    "device_id": "12c8ae2c56930eed864c0da47972132b",
     "name": "Kitchen",
     "manufacturer": "Sonos",
-    "model": "Play:5",
+    "model": "Move",
     "area_id": "kitchen",
     "integrations": [
       "sonos"

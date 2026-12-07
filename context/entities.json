@@ -496,22 +496,6 @@
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.dining_room_charging",
-    "friendly_name": "Charging",
-    "area_id": null,
-    "device_id": "12c8ae2c56930eed864c0da47972132b",
-    "platform": "sonos",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.dining_room_microphone",
-    "friendly_name": "Microphone",
-    "area_id": null,
-    "device_id": "12c8ae2c56930eed864c0da47972132b",
-    "platform": "sonos",
-    "hidden": false
-  },
-  {
     "entity_id": "binary_sensor.downstairs_hallway_cloud_connection",
     "friendly_name": "Cloud connection",
     "area_id": null,
@@ -824,6 +808,14 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.kitchen_charging",
+    "friendly_name": "Charging",
+    "area_id": null,
+    "device_id": "12c8ae2c56930eed864c0da47972132b",
+    "platform": "sonos",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.kitchen_island_cloud_connection",
     "friendly_name": "Cloud connection",
     "area_id": null,
@@ -845,6 +837,14 @@
     "area_id": null,
     "device_id": "12243c21f4af74925ce9a9dd92c8b632",
     "platform": "tplink",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.kitchen_microphone",
+    "friendly_name": "Microphone",
+    "area_id": null,
+    "device_id": "12c8ae2c56930eed864c0da47972132b",
+    "platform": "sonos",
     "hidden": false
   },
   {
@@ -4216,10 +4216,10 @@
     "hidden": false
   },
   {
-    "entity_id": "media_player.dining_room",
+    "entity_id": "media_player.desk",
     "friendly_name": null,
     "area_id": null,
-    "device_id": "12c8ae2c56930eed864c0da47972132b",
+    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
     "platform": "sonos",
     "hidden": false
   },
@@ -4235,7 +4235,7 @@
     "entity_id": "media_player.kitchen",
     "friendly_name": null,
     "area_id": null,
-    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
+    "device_id": "12c8ae2c56930eed864c0da47972132b",
     "platform": "sonos",
     "hidden": false
   },
@@ -4560,6 +4560,22 @@
     "hidden": false
   },
   {
+    "entity_id": "number.desk_balance",
+    "friendly_name": "Balance",
+    "area_id": null,
+    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
+    "platform": "sonos",
+    "hidden": false
+  },
+  {
+    "entity_id": "number.desk_bass",
+    "friendly_name": "Bass",
+    "area_id": null,
+    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
+    "platform": "sonos",
+    "hidden": false
+  },
+  {
     "entity_id": "number.desk_lamp_2_power_on_level",
     "friendly_name": "Power-on level",
     "area_id": null,
@@ -4592,26 +4608,10 @@
     "hidden": false
   },
   {
-    "entity_id": "number.dining_room_balance",
-    "friendly_name": "Balance",
-    "area_id": null,
-    "device_id": "12c8ae2c56930eed864c0da47972132b",
-    "platform": "sonos",
-    "hidden": false
-  },
-  {
-    "entity_id": "number.dining_room_bass",
-    "friendly_name": "Bass",
-    "area_id": null,
-    "device_id": "12c8ae2c56930eed864c0da47972132b",
-    "platform": "sonos",
-    "hidden": false
-  },
-  {
-    "entity_id": "number.dining_room_treble",
+    "entity_id": "number.desk_treble",
     "friendly_name": "Treble",
     "area_id": null,
-    "device_id": "12c8ae2c56930eed864c0da47972132b",
+    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
     "platform": "sonos",
     "hidden": false
   },
@@ -4707,7 +4707,7 @@
     "entity_id": "number.kitchen_balance",
     "friendly_name": "Balance",
     "area_id": null,
-    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
+    "device_id": "12c8ae2c56930eed864c0da47972132b",
     "platform": "sonos",
     "hidden": false
   },
@@ -4715,7 +4715,7 @@
     "entity_id": "number.kitchen_bass",
     "friendly_name": "Bass",
     "area_id": null,
-    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
+    "device_id": "12c8ae2c56930eed864c0da47972132b",
     "platform": "sonos",
     "hidden": false
   },
@@ -4723,7 +4723,7 @@
     "entity_id": "number.kitchen_treble",
     "friendly_name": "Treble",
     "area_id": null,
-    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
+    "device_id": "12c8ae2c56930eed864c0da47972132b",
     "platform": "sonos",
     "hidden": false
   },
@@ -6272,14 +6272,6 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.dining_room_battery",
-    "friendly_name": "Battery",
-    "area_id": null,
-    "device_id": "12c8ae2c56930eed864c0da47972132b",
-    "platform": "sonos",
-    "hidden": false
-  },
-  {
     "entity_id": "sensor.downstairs_downstairs_fan_timer_timeout",
     "friendly_name": "Fan timer timeout",
     "area_id": null,
@@ -7237,6 +7229,14 @@
     "area_id": null,
     "device_id": "660e7a4e0974ddc155149cb0929d4e2f",
     "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.kitchen_battery",
+    "friendly_name": "Battery",
+    "area_id": null,
+    "device_id": "12c8ae2c56930eed864c0da47972132b",
+    "platform": "sonos",
     "hidden": false
   },
   {
@@ -11304,34 +11304,34 @@
     "hidden": false
   },
   {
-    "entity_id": "switch.dining_room_crossfade",
+    "entity_id": "switch.desk_crossfade",
     "friendly_name": "Crossfade",
     "area_id": null,
-    "device_id": "12c8ae2c56930eed864c0da47972132b",
+    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
     "platform": "sonos",
     "hidden": false
   },
   {
-    "entity_id": "switch.dining_room_loudness",
+    "entity_id": "switch.desk_loudness",
     "friendly_name": "Loudness",
     "area_id": null,
-    "device_id": "12c8ae2c56930eed864c0da47972132b",
+    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
     "platform": "sonos",
     "hidden": false
   },
   {
-    "entity_id": "switch.dining_room_tv_autoplay",
+    "entity_id": "switch.desk_tv_autoplay",
     "friendly_name": "TV autoplay",
     "area_id": null,
-    "device_id": "12c8ae2c56930eed864c0da47972132b",
+    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
     "platform": "sonos",
     "hidden": false
   },
   {
-    "entity_id": "switch.dining_room_ungroup_on_autoplay",
+    "entity_id": "switch.desk_ungroup_on_autoplay",
     "friendly_name": "Ungroup on autoplay",
     "area_id": null,
-    "device_id": "12c8ae2c56930eed864c0da47972132b",
+    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
     "platform": "sonos",
     "hidden": false
   },
@@ -11539,7 +11539,7 @@
     "entity_id": "switch.kitchen_crossfade",
     "friendly_name": "Crossfade",
     "area_id": null,
-    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
+    "device_id": "12c8ae2c56930eed864c0da47972132b",
     "platform": "sonos",
     "hidden": false
   },
@@ -11555,7 +11555,7 @@
     "entity_id": "switch.kitchen_loudness",
     "friendly_name": "Loudness",
     "area_id": null,
-    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
+    "device_id": "12c8ae2c56930eed864c0da47972132b",
     "platform": "sonos",
     "hidden": false
   },
@@ -11579,7 +11579,7 @@
     "entity_id": "switch.kitchen_tv_autoplay",
     "friendly_name": "TV autoplay",
     "area_id": null,
-    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
+    "device_id": "12c8ae2c56930eed864c0da47972132b",
     "platform": "sonos",
     "hidden": false
   },
@@ -11587,7 +11587,7 @@
     "entity_id": "switch.kitchen_ungroup_on_autoplay",
     "friendly_name": "Ungroup on autoplay",
     "area_id": null,
-    "device_id": "23f4f74f8da201e8faa28dc4ce4be577",
+    "device_id": "12c8ae2c56930eed864c0da47972132b",
     "platform": "sonos",
     "hidden": false
   },
