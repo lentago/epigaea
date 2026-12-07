@@ -4992,6 +4992,14 @@
     "hidden": false
   },
   {
+    "entity_id": "script.kids_tvs_internet_toggle",
+    "friendly_name": "Kids TVs: block or unblock internet",
+    "area_id": null,
+    "device_id": null,
+    "platform": "script",
+    "hidden": false
+  },
+  {
     "entity_id": "script.meeting_indicator_clear",
     "friendly_name": "Meeting: clear indicator",
     "area_id": null,
@@ -11685,14 +11693,6 @@
     "area_id": null,
     "device_id": "d723e430ed6d2075e0600b409be85201",
     "platform": "sonos",
-    "hidden": false
-  },
-  {
-    "entity_id": "switch.office_firewalla_block_category_youtube_for_kids_tvs",
-    "friendly_name": "block category Youtube for Kids-TVs",
-    "area_id": null,
-    "device_id": "08d60c9c455ee297c1a4e9e820e8b479",
-    "platform": "firewalla_local",
     "hidden": false
   },
   {
