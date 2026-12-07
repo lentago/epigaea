@@ -142,6 +142,8 @@ Don't add a `non_admin_settings` block. It applies to every non-admin account, n
 
 ## `portrait.yaml` — Portrait (`/dashboard-portrait/home`)
 
+Co-authored with Claude: Chris directs and reviews this dashboard; Claude wrote the YAML and this section.
+
 A one-view dashboard for the Fire Max 11 tablet held in portrait (1200×2000 at 213 dpi) in the kitchen and family area. It is a standalone file, not a clone of `home.yaml`: the sync script and the co-design mirror don't touch it. Same design language as Home: Home Polish theme, `clock-weather-card`, `mushroom-*` cards, `mini-media-player`, native `thermostat` dials.
 
 - **Native `sections` view, `max_columns: 2`** — one scrolling page, no tabs. Two columns fill the tablet's width.
@@ -154,10 +156,10 @@ A one-view dashboard for the Fire Max 11 tablet held in portrait (1200×2000 at 
 | Status | 1 | Alarm (`mushroom-alarm-control-panel-card`, Blink) and Who's home (two `mushroom-person-card`s), beside Weather |
 | Media | 2 | `mini-media-player` for the Arc and each Sonos group coordinator (`binary_sensor.sonos_*_leader`); shown only while something plays |
 | Climate | 2 | Upstairs and Downstairs `thermostat` dials, each with a preset dropdown (`none`, `eco`, the two presets the thermostats offer) |
-| Openings | 2 | Doors, garage covers and the two motion sensors, each shown only while open or active; the section hides when the house is quiet |
-| Lights | 2 | One `mushroom-light-card` per room light group (Kitchen, Family Room, Office, Entry, Outdoor), each shown only while that light is on |
+| Openings | 2 | Doors, garage covers and the two motion sensors, each shown only while open or active (a garage cover counts when open, opening or closing, not when unavailable); the section hides when the house is quiet |
+| Lights | 2 | One `mushroom-light-card` per room light group (Kitchen, Family Room, Office, Entry, Outdoor) plus a Back Porch card for `switch.back_porch`, each shown only while that light is on |
 
-The light cards are gated on the light each one controls, not on the `binary_sensor.<room>_lights_on` template sensors. Those count different members for some rooms (Entry adds the upstairs hallway and meeting light, Outdoor adds the back-porch switch, Office skips the corner lamp while the meeting light is on), so they can disagree with the light.
+The light cards are gated on the light each one controls, not on the `binary_sensor.<room>_lights_on` template sensors. Those count different members for some rooms (Entry adds the upstairs hallway and meeting light, Outdoor adds the back-porch switch, Office skips the corner lamp while the meeting light is on), so they can disagree with the light. Every light they count is still on the page: the upstairs hallway is in `light.family_room`, every office lamp is in `light.office_lights`, and the back-porch switch has its own card. The exception is `light.meeting_light`, the meeting indicator, which is a signal rather than a room light and is left out on purpose.
 
 ## `lentago-lab-status.yaml` — Lentago Lab Status (mental-map fleet view)
 
