@@ -73,4 +73,4 @@ cards:
         content: >
           **Pending work:** small ZFS-target SSD for workstation VM replication (`pvesr`).
           Doesn't help HAOS DR (radios still pin recovery), but would replicate the
-          xubuntu-ws/fedora-ws VMs off pve5 to reduce single-host blast radius.
+          xubuntu-ws VM off pve5 to reduce single-host blast radius.

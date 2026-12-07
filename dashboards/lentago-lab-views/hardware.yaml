@@ -106,7 +106,7 @@ cards:
 
       # Row 3 — Workloads (VMs / LXCs pinned to specific PVE nodes)
       - type: grid
-        columns: 4
+        columns: 3
         square: false
         cards:
           - type: custom:mushroom-template-card
@@ -138,19 +138,6 @@ cards:
             entity: sensor.grafana_stack_status_2
             tap_action: { action: navigate, navigation_path: /dashboard-lentago-lab-status/grafana-stack-detail }
             hold_action: { action: more-info }
-
-          - type: custom:mushroom-template-card
-            primary: fedora-ws
-            secondary: >
-              {% if is_state('binary_sensor.fedora_ws_status', 'on') %}
-                VM 104 on pve5 · Fedora 43 KDE
-              {% else %}VM 104 on pve5 · off{% endif %}
-            icon: mdi:fedora
-            icon_color: >
-              {% if is_state('binary_sensor.fedora_ws_status', 'on') %}green
-              {% else %}disabled{% endif %}
-            entity: binary_sensor.fedora_ws_status
-            tap_action: { action: more-info }
 
           - type: custom:mushroom-template-card
             primary: xubuntu-ws
