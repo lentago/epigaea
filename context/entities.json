@@ -1416,11 +1416,11 @@
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.sonos_dining_room_leader",
-    "friendly_name": "Sonos Dining Room Leader",
+    "entity_id": "binary_sensor.sm_s901u1_high_accuracy_mode",
+    "friendly_name": "SM-S901U1 High accuracy mode",
     "area_id": null,
-    "device_id": null,
-    "platform": "template",
+    "device_id": "7a932c5d025522677a314bbc8f6feaa3",
+    "platform": "mobile_app",
     "hidden": false
   },
   {
@@ -8682,6 +8682,14 @@
   {
     "entity_id": "sensor.sm_s901u1_charger_type",
     "friendly_name": "SM-S901U1 Charger type",
+    "area_id": null,
+    "device_id": "7a932c5d025522677a314bbc8f6feaa3",
+    "platform": "mobile_app",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.sm_s901u1_high_accuracy_update_interval",
+    "friendly_name": "SM-S901U1 High accuracy update interval",
     "area_id": null,
     "device_id": "7a932c5d025522677a314bbc8f6feaa3",
     "platform": "mobile_app",
