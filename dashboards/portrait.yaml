@@ -142,9 +142,6 @@ views:
                 entity: binary_sensor.sonos_kitchen_leader
                 state: "on"
               - condition: state
-                entity: binary_sensor.sonos_dining_room_leader
-                state: "on"
-              - condition: state
                 entity: binary_sensor.sonos_master_bedroom_leader
                 state: "on"
               - condition: state
@@ -175,19 +172,6 @@ views:
             card:
               type: custom:mini-media-player
               entity: media_player.kitchen
-              hide:
-                power: true
-                source: true
-              artwork: cover
-              info: scroll
-          - type: conditional
-            conditions:
-              - condition: state
-                entity: binary_sensor.sonos_dining_room_leader
-                state: "on"
-            card:
-              type: custom:mini-media-player
-              entity: media_player.dining_room
               hide:
                 power: true
                 source: true

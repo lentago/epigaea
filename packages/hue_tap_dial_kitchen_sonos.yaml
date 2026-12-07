@@ -8,6 +8,13 @@
 # automations were retired and the remaining playroom scripts and guard moved
 # to packages/playroom_lights.yaml.
 #
+# The Kitchen speaker is the Sonos Move since 2026-12-07. It was the Dining
+# Room speaker (media_player.dining_room) and moved into the kitchen; the
+# Play:5 that was the Kitchen moved to the office desk on line-in and is now
+# media_player.desk. The entity ids were swapped to match, so this file still
+# targets media_player.kitchen. With no Sonos left in the dining room, long 2
+# (which joined the Dining Room's music) became unassigned.
+#
 # Instruction card: signage/cards/kitchen-speaker-dial.html is the printed
 # fridge card for this mapping (contract in signage/README.md). Any change to
 # the button or dial behaviour below updates the card in the same PR. The
@@ -41,7 +48,7 @@
 #   4          short  → volume 40%
 #   2 / 3 / 4  double → the same preset on every first-floor room in the
 #                       Kitchen's group
-#   2          long   → Kitchen joins the Dining Room's music, or leaves it
+#   2          long   → nothing (unassigned since 2026-12-07)
 #   3          long   → Kitchen joins the Office's music, or leaves it
 #   4          long   → nothing (unassigned)
 #   No triple presses.
@@ -60,19 +67,18 @@
 #   card says so.
 #   - Long 1 picks the room. The Kitchen grouped with anyone (following or
 #     leading): the Kitchen leaves. The Kitchen on its own: it joins the first
-#     room in its trigger's `rooms` list (Dining Room, then Office) whose
-#     group is playing. When both rooms play different music the Dining
-#     Room wins; long 2 and long 3 are how to choose the other.
-#   - Long 2 / long 3 name the room (Dining Room / Office). The Kitchen
-#     already in that room's group: the Kitchen leaves. Otherwise, when that
-#     room's group is playing, the Kitchen joins it, moving out of any group
-#     it was following.
+#     room in its trigger's `rooms` list (now just the Office) whose group is
+#     playing.
+#   - Long 3 names the room (Office). The Kitchen already in that room's
+#     group: the Kitchen leaves. Otherwise, when that room's group is
+#     playing, the Kitchen joins it, moving out of any group it was
+#     following. Long 2 did the same for the Dining Room until 2026-12-07.
 #   When the Kitchen leaves a group it was following, it goes quiet and the
 #   room it joined keeps playing. Leading is covered below.
 #   The coordinator the Kitchen joins can be a room off the dial (the Office
 #   following the Basement, say). The Kitchen follows; the dial still never
 #   joins, leaves or sets the volume of the Basement, the bedroom or the
-#   Roam. Group them from the Sonos app.
+#   Roam, or the Desk. Group them from the Sonos app.
 #   Leading is only possible when a room was added to the Kitchen from the
 #   Sonos app. Leaving, or joining another room, then moves only the Kitchen,
 #   and Sonos decides who coordinates the rest; the dial does not unjoin the
@@ -81,8 +87,9 @@
 #   with the Kitchen as coordinator) and the long 2 / long 3 toggles that
 #   pulled the Dining Room or Office into the Kitchen's group were retired
 #   with this scheme: they made the Kitchen lead, and the household groups
-#   those rooms from the rooms themselves. Long 2 and 3 keep their rooms but
-#   now point the other way: the Kitchen goes to the room.
+#   those rooms from the rooms themselves. Long 2 and 3 kept their rooms but
+#   pointed the other way: the Kitchen goes to the room. (Long 2's room, the
+#   Dining Room, lost its speaker on 2026-12-07; see the top of this file.)
 #
 #   Entity-id caveat (lentago/epigaea#544): `media_player.office_office` is the
 #   Office Playbar, a room the Kitchen can follow, and `media_player.office`
@@ -341,20 +348,20 @@ automation:
 
   # ───────────────────────── GROUPING ─────────────────────────
   - id: hue_tap_dial_grouping_kitchen_sonos
-    alias: 'Hue Tap Dial: long 1-3 and double 2-4 → Kitchen Sonos join / leave, group volume'
+    alias: 'Hue Tap Dial: long 1 and 3 and double 2-4 → Kitchen Sonos join / leave, group volume'
     description: >-
       Long presses are toggles that move only the Kitchen. Long 1: when the
-      Kitchen is grouped it leaves; on its own it joins the first playing
-      group among the nearby rooms (Dining Room, then Office). Long 2 / 3:
-      the Kitchen joins the Dining Room's / Office's playing group, or leaves
-      it when already there. Double on 2, 3 and 4 applies the 20 / 30 / 40%
-      preset to every first-floor room in the Kitchen's group. See the header
-      for the full table and the #544 entity-id caveat.
+      Kitchen is grouped it leaves; on its own it joins the Office's group if
+      it is playing. Long 3: the Kitchen joins the Office's playing group, or
+      leaves it when already there. Long 2 and long 4 are unassigned. Double
+      on 2, 3 and 4 applies the 20 / 30 / 40% preset to every first-floor
+      room in the Kitchen's group. See the header for the full table and the
+      #544 entity-id caveat.
     triggers:
-      # ── buttons 1-3 long: join / leave (long 4 is unassigned) ──
+      # ── buttons 1 and 3 long: join / leave (long 2 and 4 are unassigned) ──
       # rooms: where to look for playing music, in priority order.
       # any_group: leave whenever the Kitchen is grouped (long 1), rather
-      # than only when it is in the named room's group (long 2 / 3).
+      # than only when it is in the named room's group (long 3).
       - trigger: event
         id: join_leave
         event_type: zha_event
@@ -364,19 +371,8 @@ automation:
         variables:
           # media_player.office_office IS the Office Playbar (#544).
           rooms:
-            - media_player.dining_room
             - media_player.office_office
           any_group: true
-      - trigger: event
-        id: join_leave
-        event_type: zha_event
-        event_data:
-          device_ieee: '00:17:88:01:0d:35:c4:85'
-          command: button_2_long_release
-        variables:
-          rooms:
-            - media_player.dining_room
-          any_group: false
       - trigger: event
         id: join_leave
         event_type: zha_event
@@ -423,10 +419,11 @@ automation:
     variables:
       kitchen: media_player.kitchen
       # The rooms a group volume preset may touch. Off-floor rooms in the
-      # Kitchen's group (the Basement, the bedroom, the Roam) keep theirs.
+      # Kitchen's group (the Basement, the bedroom, the Roam) keep theirs,
+      # and so does the Desk: it is the office Play:5 on line-in from the
+      # computer monitor, and the dial leaves that audio level alone.
       first_floor:
         - media_player.kitchen
-        - media_player.dining_room
         - media_player.office_office
     actions:
       # Read the group when the run actually starts, not when it was queued,

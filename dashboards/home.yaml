@@ -684,8 +684,8 @@ views:
                 entity: media_player.kitchen
                 name: Kitchen
               - <<: *media_tile
-                entity: media_player.dining_room
-                name: Dining Room
+                entity: media_player.desk
+                name: Desk
               - <<: *media_tile
                 entity: media_player.roam_2
                 name: Roam 2
