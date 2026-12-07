@@ -419,11 +419,11 @@ automation:
     variables:
       kitchen: media_player.kitchen
       # The rooms a group volume preset may touch. Off-floor rooms in the
-      # Kitchen's group (the Basement, the bedroom, the Roam) keep theirs.
-      # The Desk (the office Play:5 on line-in) is on this floor too.
+      # Kitchen's group (the Basement, the bedroom, the Roam) keep theirs,
+      # and so does the Desk: it is the office Play:5 on line-in from the
+      # computer monitor, and the dial leaves that audio level alone.
       first_floor:
         - media_player.kitchen
-        - media_player.desk
         - media_player.office_office
     actions:
       # Read the group when the run actually starts, not when it was queued,
