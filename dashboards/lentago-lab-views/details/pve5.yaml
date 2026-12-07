@@ -11,7 +11,7 @@ cards:
         secondary: >
           {% if is_state('binary_sensor.pve5_status', 'on') %}
             Dell OptiPlex 7060 · i5-8500T · 32 GiB · 238 GB NVMe ·
-            hosts xubuntu-ws (VM 102) + fedora-ws (VM 104)
+            hosts xubuntu-ws (VM 102)
           {% else %}DOWN{% endif %}
         icon: mdi:server
         icon_color: >
@@ -45,33 +45,18 @@ cards:
             needle: true
             severity: { green: 0, yellow: 60, red: 80 }
 
-      # Workstation VMs pinned here
-      - type: grid
-        columns: 2
-        square: false
-        cards:
-          - type: custom:mushroom-template-card
-            primary: xubuntu-ws
-            secondary: >
-              {% if is_state('binary_sensor.xubuntu_ws_status', 'on') %}
-                VM 102 · Ubuntu 26.04 KDE · 192.168.139.81
-              {% else %}VM 102 · off{% endif %}
-            icon: mdi:ubuntu
-            icon_color: >
-              {% if is_state('binary_sensor.xubuntu_ws_status', 'on') %}green{% else %}disabled{% endif %}
-            entity: binary_sensor.xubuntu_ws_status
-            tap_action: { action: more-info }
-          - type: custom:mushroom-template-card
-            primary: fedora-ws
-            secondary: >
-              {% if is_state('binary_sensor.fedora_ws_status', 'on') %}
-                VM 104 · Fedora 43 KDE · 192.168.139.168
-              {% else %}VM 104 · off{% endif %}
-            icon: mdi:fedora
-            icon_color: >
-              {% if is_state('binary_sensor.fedora_ws_status', 'on') %}green{% else %}disabled{% endif %}
-            entity: binary_sensor.fedora_ws_status
-            tap_action: { action: more-info }
+      # Workstation VM pinned here
+      - type: custom:mushroom-template-card
+        primary: xubuntu-ws
+        secondary: >
+          {% if is_state('binary_sensor.xubuntu_ws_status', 'on') %}
+            VM 102 · Ubuntu 26.04 KDE · 192.168.139.81
+          {% else %}VM 102 · off{% endif %}
+        icon: mdi:ubuntu
+        icon_color: >
+          {% if is_state('binary_sensor.xubuntu_ws_status', 'on') %}green{% else %}disabled{% endif %}
+        entity: binary_sensor.xubuntu_ws_status
+        tap_action: { action: more-info }
 
       - type: grid
         columns: 2
