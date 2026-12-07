@@ -177,7 +177,7 @@
   },
   {
     "entity_id": "automation.hue_tap_dial_long_and_multi_presses_kitchen_sonos_grouping",
-    "friendly_name": "Hue Tap Dial: long 1-3 and double 2-4 → Kitchen Sonos join / leave, group volume",
+    "friendly_name": "Hue Tap Dial: long 1 and 3 and double 2-4 → Kitchen Sonos join / leave, group volume",
     "area_id": null,
     "device_id": null,
     "platform": "automation",
