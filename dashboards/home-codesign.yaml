@@ -77,9 +77,6 @@
 # =================================================================
 
 kiosk_mode:
-  non_admin_settings:
-    hide_header: true
-    hide_sidebar: true
   user_settings:
     - users:
         - "Kiosk"

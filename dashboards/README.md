@@ -136,7 +136,9 @@ Mobile-first control interface. Design principle: show only what's active.
 
 ### kiosk-mode (third-party HACS card)
 
-The `kiosk_mode` block at the top of `home.yaml` hides header and sidebar **only for the `Kiosk` non-admin user**. The pve2 wall display that used the Kiosk account was retired 2026-06-23; the block remains in place so it takes effect if a kiosk user is ever re-added. Normal admin sessions see the sidebar and header as usual.
+The `kiosk_mode` block at the top of `home.yaml` (and `portrait.yaml`) hides header and sidebar **only for the `Kiosk` non-admin user**, through `user_settings`. The pve2 wall display that used the Kiosk account was retired 2026-06-23; the block remains in place so it takes effect if a kiosk user is ever re-added. Every other account, admin or not, sees the sidebar and header as usual.
+
+Don't add a `non_admin_settings` block. It applies to every non-admin account, not just Kiosk: until 2026-12-06 one hid the sidebar from Rachel's phone, which left her no way to reach the Companion app settings (and so no way to turn on location reporting).
 
 ## `lentago-lab-status.yaml` — Lentago Lab Status (mental-map fleet view)
 
