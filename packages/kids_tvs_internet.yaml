@@ -30,6 +30,13 @@ script:
     alias: 'Kids TVs: block or unblock internet'
     mode: single
     sequence:
+      # Sync first, so the toggle inverts the box's real state and not a
+      # reading up to two minutes old (the rule can be changed in the
+      # Firewalla app too).
+      - action: button.press
+        target:
+          entity_id: button.firewalla_sync_runtime
+      - delay: '00:00:02'
       - action: switch.toggle
         target:
           entity_id: switch.office_firewalla_block_internet_for_kids_tvs

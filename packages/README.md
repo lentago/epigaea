@@ -126,7 +126,9 @@ The Local To-do list **`todo.homework`** ("Homework", made in the UI on 2026-12-
 
 ## `kids_tvs_internet.yaml` — Kids TVs internet block
 
-**`script.kids_tvs_internet_toggle`** flips `switch.office_firewalla_block_internet_for_kids_tvs` (Firewalla rule 758, scope Kids-TVs, both directions) and, two seconds later, presses `button.firewalla_sync_runtime` so the switch shows the box's real state without waiting for the 2-minute poll. `on` means the TVs have no internet; `off` means they do. LAN stays open. The Home dashboard tile calls the script.
+Chris directs and reviews this package; Claude writes the code.
+
+**`script.kids_tvs_internet_toggle`** syncs the integration, flips `switch.office_firewalla_block_internet_for_kids_tvs` (Firewalla rule 758, scope Kids-TVs, both directions) so the flip acts on the box's real state, and then presses `button.firewalla_sync_runtime` so the switch shows the box's real state without waiting for the 2-minute poll. `on` means the TVs have no internet; `off` means they do. LAN stays open. The Home dashboard tile calls the script.
 
 The switch is deliberately not exposed to Alexa or Assist, since voice is unauthenticated. That is live registry state, not in git. If the switch goes unavailable, the rule's pid has probably changed: re-select the rule in the `firewalla_local` options.
 
