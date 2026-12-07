@@ -13,3 +13,6 @@
 
 # --- Valid but unregistered (no unique_id) ---
 alarm_control_panel.home_alarm   # YAML-defined manual alarm panel (configuration.yaml)
+
+# --- Pending rename (remove once the snapshot has the new id) ---
+media_player.desk   # pending rename: the Play:5, media_player.kitchen until 2026-12-07 (now on the office desk)

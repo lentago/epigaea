@@ -192,13 +192,6 @@ template:
              and state_attr('media_player.kitchen', 'group_members') is not none
              and state_attr('media_player.kitchen', 'group_members')[0] == 'media_player.kitchen' }}
 
-      - name: "Sonos Dining Room Leader"
-        unique_id: sonos_dining_room_leader
-        state: >
-          {{ is_state('media_player.dining_room', 'playing')
-             and state_attr('media_player.dining_room', 'group_members') is not none
-             and state_attr('media_player.dining_room', 'group_members')[0] == 'media_player.dining_room' }}
-
       - name: "Sonos Master Bedroom Leader"
         unique_id: sonos_master_bedroom_leader
         state: >
