@@ -4,9 +4,10 @@
 #
 # Target: Fire Max 11 in portrait mode (1200×2000 @ 213 dpi),
 # handheld use in the kitchen/family area. Pinned in the HA
-# Companion app with Android screen-pinning on, so the Companion's
-# own chrome is the only navigation surface and this dashboard
-# hides HA's header/sidebar via kiosk_mode.
+# Companion app with Android screen-pinning on. kiosk_mode hides
+# HA's header/sidebar only for the "Kiosk" user; every other
+# account (the tablet's admin login, Rachel's non-admin phone) keeps
+# its sidebar so it can still reach the Companion app settings.
 #
 # Layout: single scrolling view, type: sections, max_columns: 2.
 # Each column caps at ~500px, two fills the viewport cleanly with
@@ -34,9 +35,6 @@
 # =================================================================
 
 kiosk_mode:
-  non_admin_settings:
-    hide_header: true
-    hide_sidebar: true
   user_settings:
     - users:
         - "Kiosk"
