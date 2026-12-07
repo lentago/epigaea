@@ -18,17 +18,21 @@
 #                                        alarm state + presence
 #   2. Media    (span 2) — Sonos coordinator strips; only while playing
 #   3. Climate  (span 2) — Upstairs | Downstairs thermostat dials
-#   4. Openings (span 2) — doors/garage/motion; only while one is open
-#   5. Lights   (span 2) — per-room; only while a room is lit
+#   4. Openings (span 2) — doors/garage/motion; always shown
+#   5. Lights   (span 2) — per-room; always shown
 #
-# Show only what's active, at two levels:
-#   - Every media player, opening, and light card wraps in
-#     `type: conditional` on its own entity, so only the active ones
-#     render.
-#   - The Media, Openings, and Lights sections carry a `visibility`
-#     block that ORs the same conditions, so a section with nothing
-#     to show disappears, heading and all. Keep the two lists in step
-#     when adding or removing a card.
+# Items stay put, lit by status. Every opening and light card is
+# always on the page; mushroom cards color their icon only while the
+# entity is active (door open, motion seen, light on) and grey it out
+# otherwise. A control never disappears out from under the finger
+# that just switched it off. (v2 hid inactive cards; turning the
+# Entry lights off made the Entry control vanish, 2026-12-07.)
+#
+# Media is the exception: one card per playing Sonos group, not one
+# per item. Each player wraps in `type: conditional`, and the section
+# carries a `visibility` block that ORs the same conditions, so it
+# disappears, heading and all, when nothing plays. Keep the two lists
+# in step when adding or removing a player.
 #
 # Card widths: in a sections view a card takes its own recommended
 # width, which for several cards here is half the section.
@@ -250,39 +254,13 @@ views:
                       - eco
 
       # ================= Openings (span 2) =================
-      # Every tile is conditional on its state, and the section's
-      # visibility ORs the same eight conditions: a quiet house hides
-      # the whole section. Garage covers count only when open or
-      # moving, so an unavailable or unknown cover doesn't show.
+      # All eight always shown, lit by status: a door tile turns red
+      # while open, a motion tile amber while motion is seen, a garage
+      # icon lights while the door is open; otherwise they sit grey.
+      # No `icon:` override on the binary sensors, so the icon follows
+      # the state (door closed / door open, motion / no motion).
       - type: grid
         column_span: 2
-        visibility:
-          - condition: or
-            conditions:
-              - condition: state
-                entity: binary_sensor.main_panel_front_door
-                state: "on"
-              - condition: state
-                entity: binary_sensor.main_panel_sliding_door
-                state: "on"
-              - condition: state
-                entity: binary_sensor.main_panel_basement_door
-                state: "on"
-              - condition: state
-                entity: binary_sensor.main_panel_garage_door
-                state: "on"
-              - condition: state
-                entity: cover.garage_door_1_door
-                state: ["open", "opening", "closing"]
-              - condition: state
-                entity: cover.garage_door_2_door
-                state: ["open", "opening", "closing"]
-              - condition: state
-                entity: binary_sensor.main_panel_family_room_motion
-                state: "on"
-              - condition: state
-                entity: binary_sensor.main_panel_office_motion
-                state: "on"
         cards:
           - type: heading
             heading: Openings
@@ -293,217 +271,101 @@ views:
             grid_options:
               columns: full
             cards:
-              - type: conditional
-                conditions:
-                  - condition: state
-                    entity: binary_sensor.main_panel_front_door
-                    state: "on"
-                card:
-                  type: custom:mushroom-entity-card
-                  entity: binary_sensor.main_panel_front_door
-                  name: Front Door
-                  icon: mdi:door-open
-                  icon_color: red
-                  fill_container: true
-              - type: conditional
-                conditions:
-                  - condition: state
-                    entity: binary_sensor.main_panel_sliding_door
-                    state: "on"
-                card:
-                  type: custom:mushroom-entity-card
-                  entity: binary_sensor.main_panel_sliding_door
-                  name: Sliding
-                  icon: mdi:door-sliding-open
-                  icon_color: red
-                  fill_container: true
-              - type: conditional
-                conditions:
-                  - condition: state
-                    entity: binary_sensor.main_panel_basement_door
-                    state: "on"
-                card:
-                  type: custom:mushroom-entity-card
-                  entity: binary_sensor.main_panel_basement_door
-                  name: Basement
-                  icon: mdi:door-open
-                  icon_color: red
-                  fill_container: true
-              - type: conditional
-                conditions:
-                  - condition: state
-                    entity: binary_sensor.main_panel_garage_door
-                    state: "on"
-                card:
-                  type: custom:mushroom-entity-card
-                  entity: binary_sensor.main_panel_garage_door
-                  name: Garage Entry
-                  icon: mdi:door-open
-                  icon_color: red
-                  fill_container: true
-              - type: conditional
-                conditions:
-                  - condition: state
-                    entity: cover.garage_door_1_door
-                    state: ["open", "opening", "closing"]
-                card:
-                  type: custom:mushroom-cover-card
-                  entity: cover.garage_door_1_door
-                  name: Garage 1
-                  show_buttons_control: true
-                  fill_container: true
-              - type: conditional
-                conditions:
-                  - condition: state
-                    entity: cover.garage_door_2_door
-                    state: ["open", "opening", "closing"]
-                card:
-                  type: custom:mushroom-cover-card
-                  entity: cover.garage_door_2_door
-                  name: Garage 2
-                  show_buttons_control: true
-                  fill_container: true
-              - type: conditional
-                conditions:
-                  - condition: state
-                    entity: binary_sensor.main_panel_family_room_motion
-                    state: "on"
-                card:
-                  type: custom:mushroom-entity-card
-                  entity: binary_sensor.main_panel_family_room_motion
-                  name: Family Motion
-                  icon: mdi:motion-sensor
-                  icon_color: amber
-                  fill_container: true
-              - type: conditional
-                conditions:
-                  - condition: state
-                    entity: binary_sensor.main_panel_office_motion
-                    state: "on"
-                card:
-                  type: custom:mushroom-entity-card
-                  entity: binary_sensor.main_panel_office_motion
-                  name: Office Motion
-                  icon: mdi:motion-sensor
-                  icon_color: amber
-                  fill_container: true
+              - type: custom:mushroom-entity-card
+                entity: binary_sensor.main_panel_front_door
+                name: Front Door
+                icon_color: red
+                fill_container: true
+              - type: custom:mushroom-entity-card
+                entity: binary_sensor.main_panel_sliding_door
+                name: Sliding
+                icon_color: red
+                fill_container: true
+              - type: custom:mushroom-entity-card
+                entity: binary_sensor.main_panel_basement_door
+                name: Basement
+                icon_color: red
+                fill_container: true
+              - type: custom:mushroom-entity-card
+                entity: binary_sensor.main_panel_garage_door
+                name: Garage Entry
+                icon_color: red
+                fill_container: true
+              - type: custom:mushroom-cover-card
+                entity: cover.garage_door_1_door
+                name: Garage 1
+                show_buttons_control: true
+                fill_container: true
+              - type: custom:mushroom-cover-card
+                entity: cover.garage_door_2_door
+                name: Garage 2
+                show_buttons_control: true
+                fill_container: true
+              - type: custom:mushroom-entity-card
+                entity: binary_sensor.main_panel_family_room_motion
+                name: Family Motion
+                icon_color: amber
+                fill_container: true
+              - type: custom:mushroom-entity-card
+                entity: binary_sensor.main_panel_office_motion
+                name: Office Motion
+                icon_color: amber
+                fill_container: true
 
       # ================= Lights (span 2) =================
-      # One mushroom-light-card per room light group, each conditional
-      # on that same light being on: a card is shown exactly when the
-      # light it controls is lit. (Don't gate on the
-      # binary_sensor.<room>_lights_on template sensors: Entry's also
-      # counts the upstairs hallway and meeting light, Outdoor's the
-      # back-porch switch, and Office's skips the corner lamp while the
-      # meeting light is on, so they can disagree with the light.)
-      # Every light those sensors count is still covered: the upstairs
-      # hallway is in light.family_room, every office lamp is in
-      # light.office_lights, and switch.back_porch has its own card.
-      # The one exception is light.meeting_light, the meeting
-      # indicator (packages/meeting_indicator.yaml), which is a signal
-      # rather than a room light and is left out on purpose. The
-      # section's visibility ORs all six, so an all-off house hides it.
+      # One card per room light group plus the back-porch switch, all
+      # always shown, lit by status: on is colored, off is grey. Tap
+      # toggles; the brightness slider stays visible while off
+      # (mushroom's collapsible_controls is off by default), so
+      # dragging it turns the light back on.
+      # Coverage: the upstairs hallway is in light.family_room and
+      # every office lamp is in light.office_lights. light.meeting_light,
+      # the meeting indicator (packages/meeting_indicator.yaml), is a
+      # signal rather than a room light and is left out on purpose.
       # Horizontal layout so the brightness slider fits the card width.
       - type: grid
         column_span: 2
-        visibility:
-          - condition: or
-            conditions:
-              - condition: state
-                entity: light.kitchen
-                state: "on"
-              - condition: state
-                entity: light.family_room
-                state: "on"
-              - condition: state
-                entity: light.office_lights
-                state: "on"
-              - condition: state
-                entity: light.downstairs_hallway
-                state: "on"
-              - condition: state
-                entity: light.outdoor
-                state: "on"
-              - condition: state
-                entity: switch.back_porch
-                state: "on"
         cards:
           - type: heading
             heading: Lights
             heading_style: title
-          - type: conditional
-            conditions:
-              - condition: state
-                entity: light.kitchen
-                state: "on"
-            card:
-              type: custom:mushroom-light-card
-              entity: light.kitchen
-              name: Kitchen
-              show_brightness_control: true
-              show_color_temp_control: true
-              layout: horizontal
-              fill_container: true
-          - type: conditional
-            conditions:
-              - condition: state
-                entity: light.family_room
-                state: "on"
-            card:
-              type: custom:mushroom-light-card
-              entity: light.family_room
-              name: Family Room
-              show_brightness_control: true
-              layout: horizontal
-              fill_container: true
-          - type: conditional
-            conditions:
-              - condition: state
-                entity: light.office_lights
-                state: "on"
-            card:
-              type: custom:mushroom-light-card
-              entity: light.office_lights
-              name: Office
-              show_brightness_control: true
-              layout: horizontal
-              fill_container: true
-          - type: conditional
-            conditions:
-              - condition: state
-                entity: light.downstairs_hallway
-                state: "on"
-            card:
-              type: custom:mushroom-light-card
-              entity: light.downstairs_hallway
-              name: Entry
-              show_brightness_control: true
-              layout: horizontal
-              fill_container: true
-          - type: conditional
-            conditions:
-              - condition: state
-                entity: light.outdoor
-                state: "on"
-            card:
-              type: custom:mushroom-light-card
-              entity: light.outdoor
-              name: Outdoor
-              show_brightness_control: true
-              layout: horizontal
-              fill_container: true
-          - type: conditional
-            conditions:
-              - condition: state
-                entity: switch.back_porch
-                state: "on"
-            card:
-              type: custom:mushroom-entity-card
-              entity: switch.back_porch
-              name: Back Porch
-              icon: mdi:outdoor-lamp
-              icon_color: amber
-              layout: horizontal
-              tap_action:
-                action: toggle
-              fill_container: true
+          - type: custom:mushroom-light-card
+            entity: light.kitchen
+            name: Kitchen
+            show_brightness_control: true
+            show_color_temp_control: true
+            layout: horizontal
+            fill_container: true
+          - type: custom:mushroom-light-card
+            entity: light.family_room
+            name: Family Room
+            show_brightness_control: true
+            layout: horizontal
+            fill_container: true
+          - type: custom:mushroom-light-card
+            entity: light.office_lights
+            name: Office
+            show_brightness_control: true
+            layout: horizontal
+            fill_container: true
+          - type: custom:mushroom-light-card
+            entity: light.downstairs_hallway
+            name: Entry
+            show_brightness_control: true
+            layout: horizontal
+            fill_container: true
+          - type: custom:mushroom-light-card
+            entity: light.outdoor
+            name: Outdoor
+            show_brightness_control: true
+            layout: horizontal
+            fill_container: true
+          - type: custom:mushroom-entity-card
+            entity: switch.back_porch
+            name: Back Porch
+            icon: mdi:outdoor-lamp
+            icon_color: amber
+            layout: horizontal
+            tap_action:
+              action: toggle
+            fill_container: true
