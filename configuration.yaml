@@ -64,6 +64,15 @@ lovelace:
       title: Lentago Lab Status
       icon: mdi:server-network
       show_in_sidebar: true
+    # Portrait dashboard for the Fire Max 11 "Lentago homelab ops console"
+    # tablet — handheld-first, single-scroll, 1200×2000 portrait viewport.
+    # See dashboards/portrait.yaml for layout; URL /dashboard-portrait/home.
+    dashboard-portrait:
+      mode: yaml
+      filename: dashboards/portrait.yaml
+      title: Portrait
+      icon: mdi:cellphone
+      show_in_sidebar: true
     # Co-design sandbox copy — same content as dashboard-home, used as
     # an iteration target so changes don't disturb the live dashboard.
     dashboard-home-codesign:
