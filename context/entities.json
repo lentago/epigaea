@@ -3577,7 +3577,7 @@
   },
   {
     "entity_id": "device_tracker.ha_dedicated",
-    "friendly_name": "HA dedicated",
+    "friendly_name": "ha tab",
     "area_id": null,
     "device_id": "f5ca3db18a2a936ee8e5332d13d8ed8b",
     "platform": "mobile_app",
