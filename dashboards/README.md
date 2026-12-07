@@ -1,6 +1,6 @@
 # dashboards/
 
-YAML-managed Lovelace dashboards. The git-tracked dashboards — `home.yaml`, `home-codesign.yaml`, and `lentago-lab-status.yaml` — are registered in `configuration.yaml` under `lovelace.dashboards` in `mode: yaml` and deploy automatically via the GitOps pipeline. Git is their source of truth; no UI editor involvement.
+YAML-managed Lovelace dashboards. The git-tracked dashboards — `home.yaml`, `home-codesign.yaml`, `portrait.yaml`, and `lentago-lab-status.yaml` — are registered in `configuration.yaml` under `lovelace.dashboards` in `mode: yaml` and deploy automatically via the GitOps pipeline. Git is their source of truth; no UI editor involvement.
 
 ## The Home dashboard family — one master, two clones
 
@@ -140,6 +140,25 @@ The `kiosk_mode` block at the top of `home.yaml` (and `portrait.yaml`) hides hea
 
 Don't add a `non_admin_settings` block. It applies to every non-admin account, not just Kiosk: until 2026-12-06 one hid the sidebar from Rachel's phone, which left her no way to reach the Companion app settings (and so no way to turn on location reporting).
 
+## `portrait.yaml` — Portrait (`/dashboard-portrait/home`)
+
+A one-view dashboard for the Fire Max 11 tablet held in portrait (1200×2000 at 213 dpi) in the kitchen and family area. It is a standalone file, not a clone of `home.yaml`: the sync script and the co-design mirror don't touch it. Same design language as Home: Home Polish theme, `clock-weather-card`, `mushroom-*` cards, `mini-media-player`, native `thermostat` dials.
+
+- **Native `sections` view, `max_columns: 2`** — one scrolling page, no tabs. Two columns fill the tablet's width.
+- **Shows only what's active, at two levels.** Each media player, opening and light card is a `conditional` on its own entity. The Media, Openings and Lights sections also carry a section-level `visibility` block that ORs the same conditions, so a section with nothing to show disappears, heading and all. When you add or remove a card, change both lists.
+- **Card widths.** In a sections view a card takes its recommended width, which for several cards here (the weather card, the alarm card, nested `grid` cards) is half the section. `grid_options: columns: full` makes them fill it.
+
+| Section | Span | Contents |
+|------|------|----------|
+| Weather | 1 | `clock-weather-card`: clock, current conditions, hourly and 5-day forecast |
+| Status | 1 | Alarm (`mushroom-alarm-control-panel-card`, Blink) and Who's home (two `mushroom-person-card`s), beside Weather |
+| Media | 2 | `mini-media-player` for the Arc and each Sonos group coordinator (`binary_sensor.sonos_*_leader`); shown only while something plays |
+| Climate | 2 | Upstairs and Downstairs `thermostat` dials, each with a preset dropdown (`none`, `eco`, the two presets the thermostats offer) |
+| Openings | 2 | Doors, garage covers and the two motion sensors, each shown only while open or active; the section hides when the house is quiet |
+| Lights | 2 | One `mushroom-light-card` per room light group (Kitchen, Family Room, Office, Entry, Outdoor), each shown only while that light is on |
+
+The light cards are gated on the light each one controls, not on the `binary_sensor.<room>_lights_on` template sensors. Those count different members for some rooms (Entry adds the upstairs hallway and meeting light, Outdoor adds the back-porch switch, Office skips the corner lamp while the meeting light is on), so they can disagree with the light.
+
 ## `lentago-lab-status.yaml` — Lentago Lab Status (mental-map fleet view)
 
 Multi-tab dashboard at `/dashboard-lentago-lab-status/`. Built as a **manifest of `!include`d view files** so each "lens" lives in its own file and can be evolved, added, or retired independently.
@@ -181,11 +200,11 @@ Edit any `lentago-lab-views/**` file and push. The GitOps loop deploys within 5 
 
 | Card | Used by |
 |------|---------|
-| [Mushroom](https://github.com/piitaya/lovelace-mushroom) | Home view light/entity/alarm cards; `mushroom-light-card` per light on home dashboard |
-| [mini-media-player](https://github.com/kalkih/mini-media-player) | Sonos cards on Home view; home dashboard media cells with `artwork: full-cover-fit` |
+| [Mushroom](https://github.com/piitaya/lovelace-mushroom) | Home view light/entity/alarm cards; `mushroom-light-card` per light on home dashboard; portrait dashboard alarm, people, openings and lights |
+| [mini-media-player](https://github.com/kalkih/mini-media-player) | Sonos cards on Home view; home dashboard media cells with `artwork: full-cover-fit`; portrait dashboard Media section |
 | [layout-card](https://github.com/thomasloven/lovelace-layout-card) | No longer used by the home dashboard (it moved to native `type: sections` 2026-06-11); retained as a HACS dep for other views |
 | [card-mod](https://github.com/thomasloven/lovelace-card-mod) | Theme-level CSS (`card-mod-root`) + per-card `card_mod` (e.g. the home media-tile group-dimming) |
 | [button-card](https://github.com/custom-cards/button-card) | Sensor tiles, alarm hero, heater, TVs row in home view |
 | [better-thermostat-ui-card](https://github.com/KartoffelToby/better-thermostat-ui-card) | No longer used by the home dashboard (native `thermostat` dial since #354); retained as a HACS dep |
 | [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) | Sidebar/header hiding for the Kiosk non-admin user |
-| [clock-weather-card](https://github.com/pkissling/clock-weather-card) | Combined clock + 4-day forecast on home dashboard top strip |
+| [clock-weather-card](https://github.com/pkissling/clock-weather-card) | Combined clock + 4-day forecast on home dashboard top strip and the portrait dashboard |
