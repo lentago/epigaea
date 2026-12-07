@@ -147,7 +147,8 @@ Co-authored with Claude: Chris directs and reviews this dashboard; Claude wrote 
 A one-view dashboard for the Fire Max 11 tablet held in portrait (1200×2000 at 213 dpi) in the kitchen and family area. It is a standalone file, not a clone of `home.yaml`: the sync script and the co-design mirror don't touch it. Same design language as Home: Home Polish theme, `clock-weather-card`, `mushroom-*` cards, `mini-media-player`, native `thermostat` dials.
 
 - **Native `sections` view, `max_columns: 2`** — one scrolling page, no tabs. Two columns fill the tablet's width.
-- **Shows only what's active, at two levels.** Each media player, opening and light card is a `conditional` on its own entity. The Media, Openings and Lights sections also carry a section-level `visibility` block that ORs the same conditions, so a section with nothing to show disappears, heading and all. When you add or remove a card, change both lists.
+- **Items stay put, lit by status.** Every opening and light card is always on the page. Mushroom cards color their icon only while the entity is active (door open, motion seen, light on) and grey it out otherwise, so a control never disappears right after you switch it off. An earlier version hid inactive cards, and turning off the Entry lights made the Entry control vanish (2026-12-07).
+- **Media is the exception.** It holds one card per playing Sonos group, not one per item. Each player is a `conditional`, and the section carries a section-level `visibility` block that ORs the same conditions, so it disappears, heading and all, when nothing plays. When you add or remove a player, change both lists.
 - **Card widths.** In a sections view a card takes its recommended width, which for several cards here (the weather card, the alarm card, nested `grid` cards) is half the section. `grid_options: columns: full` makes them fill it.
 
 | Section | Span | Contents |
@@ -156,10 +157,10 @@ A one-view dashboard for the Fire Max 11 tablet held in portrait (1200×2000 at 
 | Status | 1 | Alarm (`mushroom-alarm-control-panel-card`, Blink) and Who's home (two `mushroom-person-card`s), beside Weather |
 | Media | 2 | `mini-media-player` for the Arc and each Sonos group coordinator (`binary_sensor.sonos_*_leader`); shown only while something plays |
 | Climate | 2 | Upstairs and Downstairs `thermostat` dials, each with a preset dropdown (`none`, `eco`, the two presets the thermostats offer) |
-| Openings | 2 | Doors, garage covers and the two motion sensors, each shown only while open or active (a garage cover counts when open, opening or closing, not when unavailable); the section hides when the house is quiet |
-| Lights | 2 | One `mushroom-light-card` per room light group (Kitchen, Family Room, Office, Entry, Outdoor) plus a Back Porch card for `switch.back_porch`, each shown only while that light is on |
+| Openings | 2 | Four doors, two garage covers (with open/stop/close buttons) and two motion sensors, always shown; a door lights red while open, motion amber while seen |
+| Lights | 2 | One `mushroom-light-card` per room light group (Kitchen, Family Room, Office, Entry, Outdoor) plus a Back Porch card for `switch.back_porch`, always shown; colored while on, grey while off, tap to toggle |
 
-The light cards are gated on the light each one controls, not on the `binary_sensor.<room>_lights_on` template sensors. Those count different members for some rooms (Entry adds the upstairs hallway and meeting light, Outdoor adds the back-porch switch, Office skips the corner lamp while the meeting light is on), so they can disagree with the light. Every light they count is still on the page: the upstairs hallway is in `light.family_room`, every office lamp is in `light.office_lights`, and the back-porch switch has its own card. The exception is `light.meeting_light`, the meeting indicator, which is a signal rather than a room light and is left out on purpose.
+Light coverage: the upstairs hallway is in `light.family_room`, every office lamp is in `light.office_lights`, and the back-porch switch has its own card. `light.meeting_light`, the meeting indicator, is a signal rather than a room light and is left out on purpose.
 
 ## `lentago-lab-status.yaml` — Lentago Lab Status (mental-map fleet view)
 
