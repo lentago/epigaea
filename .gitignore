@@ -16,6 +16,13 @@ secrets.yaml
 # SSH keys HA uses to reach other hosts (packages/desk_monitors.yaml)
 .ssh/
 
+# Live-box credentials, runtime markers and hand-made backups that sit in
+# /config untracked — ignored so a stray `git add -A` can't publish them
+.ha_token
+.mcp_proxy_*
+.HA_VERSION
+*.bak-*
+
 # Python dependency cache — auto-managed by HA
 deps/
 
