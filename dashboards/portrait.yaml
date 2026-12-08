@@ -30,9 +30,13 @@
 #
 # Media is the exception: one card per playing Sonos group, not one
 # per item. Each player wraps in `type: conditional`, and the section
-# carries a `visibility` block that ORs the same conditions, so it
-# disappears, heading and all, when nothing plays. Keep the two lists
+# carries a `visibility` block that ORs the same conditions, so the
+# whole section disappears when nothing plays. Keep the two lists
 # in step when adding or removing a player.
+#
+# No section headings. Sections carry no `heading` cards on purpose
+# (dropped 2026-12-07): the cards are self-explanatory and the
+# headings cost vertical space on the tablet.
 #
 # Card widths: in a sections view a card takes its own recommended
 # width, which for several cards here is half the section.
@@ -91,13 +95,9 @@ views:
                         date_pattern: "EEEE, MMM d"
 
       # ================= Status (span 1) =================
-      # Alarm and presence share the column beside Weather; together
-      # they run about as tall as the weather card.
+      # Alarm and presence share the column beside Weather.
       - type: grid
         cards:
-          - type: heading
-            heading: Alarm
-            heading_style: title
           - type: custom:mushroom-alarm-control-panel-card
             entity: alarm_control_panel.blink_home
             show_keypad: false
@@ -108,9 +108,6 @@ views:
             fill_container: true
             grid_options:
               columns: full
-          - type: heading
-            heading: Who's home
-            heading_style: title
           - type: custom:mushroom-person-card
             entity: person.christopher_pitzi
             layout: horizontal
@@ -148,9 +145,6 @@ views:
                 entity: binary_sensor.sonos_office_leader
                 state: "on"
         cards:
-          - type: heading
-            heading: Media
-            heading_style: title
           - type: conditional
             conditions:
               - condition: state
@@ -209,9 +203,6 @@ views:
       - type: grid
         column_span: 2
         cards:
-          - type: heading
-            heading: Climate
-            heading_style: title
           - type: grid
             columns: 2
             square: false
@@ -246,9 +237,6 @@ views:
       - type: grid
         column_span: 2
         cards:
-          - type: heading
-            heading: Openings
-            heading_style: title
           - type: grid
             columns: 2
             square: false
@@ -310,9 +298,6 @@ views:
       - type: grid
         column_span: 2
         cards:
-          - type: heading
-            heading: Lights
-            heading_style: title
           - type: custom:mushroom-light-card
             entity: light.kitchen
             name: Kitchen

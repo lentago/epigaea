@@ -130,6 +130,26 @@
     ]
   },
   {
+    "device_id": "74d082eda67f60564fb1ae15136de8e9",
+    "name": "Christopher's S13",
+    "manufacturer": "Sonos, Inc.",
+    "model": "Alexa Voice Service",
+    "area_id": null,
+    "integrations": [
+      "alexa_devices"
+    ]
+  },
+  {
+    "device_id": "f8e6628907bd47e391a1cc9f0b0cb31d",
+    "name": "Christopher's S17",
+    "manufacturer": "Sonos, Inc.",
+    "model": "Sonos Move",
+    "area_id": null,
+    "integrations": [
+      "alexa_devices"
+    ]
+  },
+  {
     "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
     "name": "Christopher's Sonos Arc",
     "manufacturer": "Sonos, Inc.",

@@ -149,7 +149,8 @@ A one-view dashboard for the Fire Max 11 tablet held in portrait (1200×2000 at 
 
 - **Native `sections` view, `max_columns: 2`** — one scrolling page, no tabs. Two columns fill the tablet's width.
 - **Items stay put, lit by status.** Every opening and light card is always on the page. Mushroom cards color their icon only while the entity is active (door open, motion seen, light on) and grey it out otherwise, so a control never disappears right after you switch it off. An earlier version hid inactive cards, and turning off the Entry lights made the Entry control vanish (2026-12-07).
-- **Media is the exception.** It holds one card per playing Sonos group, not one per item. Each player is a `conditional`, and the section carries a section-level `visibility` block that ORs the same conditions, so it disappears, heading and all, when nothing plays. When you add or remove a player, change both lists.
+- **Media is the exception.** It holds one card per playing Sonos group, not one per item. Each player is a `conditional`, and the section carries a section-level `visibility` block that ORs the same conditions, so the whole section disappears when nothing plays. When you add or remove a player, change both lists.
+- **No section headings.** The sections carry no `heading` cards (dropped 2026-12-07). The cards explain themselves, and on the tablet the headings cost vertical space. The section names in the table below are labels for this README only.
 - **Card widths.** In a sections view a card takes its recommended width, which for several cards here (the weather card, the alarm card, nested `grid` cards) is half the section. `grid_options: columns: full` makes them fill it.
 
 | Section | Span | Contents |
