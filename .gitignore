@@ -69,3 +69,6 @@ __pycache__/
 /kiosk-*.png
 /ha-login-*.png
 /screen-time-render.png
+
+# Legacy device_tracker runtime state — MACs and opt-in flags (synology_srm)
+known_devices.yaml

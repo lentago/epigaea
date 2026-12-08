@@ -118,6 +118,24 @@ recorder:
       - sensor.sms_inbox
       - sensor.sms_answered
 
+# Synology Wi-Fi mesh presence — legacy `synology_srm` device tracker.
+# Points at the RT6600ax primary ("Office-AP"); only its API serves clients
+# from both it and the WRX560 satellite ("Upstairs-AP", no LAN address).
+# `monitor` is an SRM admin account made for monitoring; drosera's
+# srm-exporter logs in with the same account (separate sessions are fine).
+# `track_new_devices: false` — nothing is tracked until a device is opted in
+# with `track: true` in /config/known_devices.yaml (written by HA on first
+# sight; the file is runtime state, not in git).
+device_tracker:
+  - platform: synology_srm
+    host: 192.168.139.4
+    port: 8001
+    ssl: true
+    verify_ssl: false
+    username: monitor
+    password: !secret synology_srm_password
+    track_new_devices: false
+
 # Light groups — referenced by Sonoff button automations and dashboards.
 # `switch.back_porch` is outdoor lighting too but lives in a separate action
 # in `automations/sonoff_button_outdoor.yaml` because light groups can't hold
