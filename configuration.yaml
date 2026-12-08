@@ -95,7 +95,6 @@ prometheus:
       - sensor.*_active_notification_count
     exclude_entities:
       - sensor.sms_inbox
-      - sensor.sms_answered
 
 # Recorder — keep the UGREEN NAS out of HA's history/statistics.
 # The `ugreen` integration ships 137 metric sensors (sensor.ugreen_nas_*)
@@ -116,7 +115,6 @@ recorder:
       - sensor.*_active_notification_count
     entities:
       - sensor.sms_inbox
-      - sensor.sms_answered
 
 # Synology Wi-Fi mesh presence — legacy `synology_srm` device tracker.
 # Points at the RT6600ax primary ("Office-AP"); only its API serves clients
