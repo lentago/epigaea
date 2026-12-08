@@ -237,7 +237,7 @@ write_prior_export() {
 
 @test "the script no longer uses the Supervisor token or proxy" {
   # Non-comment lines only: no Supervisor token, host or /core/api proxy path.
-  ! grep -inE 'supervisor|/core/api' "$SCRIPT" | grep -vE '^[^:]*:[0-9]+:[[:space:]]*#'
+  ! grep -inE 'supervisor|/core/api' "$SCRIPT" | grep -vE '^[0-9]+:[[:space:]]*#'
 }
 
 @test "ha_token in secrets.yaml may be double-quoted, single-quoted or bare, with a comment" {
