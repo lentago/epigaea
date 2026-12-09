@@ -1220,16 +1220,6 @@
     ]
   },
   {
-    "device_id": "8d35b22f1fc820f9c109c1a03a1db13e",
-    "name": "Storage (vmdata)",
-    "manufacturer": null,
-    "model": "Storage",
-    "area_id": null,
-    "integrations": [
-      "proxmoxve"
-    ]
-  },
-  {
     "device_id": "f8a2cc27737db0221c3c7f56d78da5cd",
     "name": "Sun",
     "manufacturer": null,
@@ -1910,26 +1900,6 @@
     ]
   },
   {
-    "device_id": "0ce09a9250569223715a200bee90df6f",
-    "name": "pve",
-    "manufacturer": null,
-    "model": "Node",
-    "area_id": null,
-    "integrations": [
-      "proxmoxve"
-    ]
-  },
-  {
-    "device_id": "a56600989af7a6db18277c5f5378ff34",
-    "name": "pve2",
-    "manufacturer": null,
-    "model": "Node",
-    "area_id": null,
-    "integrations": [
-      "proxmoxve"
-    ]
-  },
-  {
     "device_id": "2bacafc26157443002277ff37e7fb616",
     "name": "pve3",
     "manufacturer": null,
@@ -2011,7 +1981,7 @@
   },
   {
     "device_id": "915775ccecd22835605a71e047e57aea",
-    "name": "xubuntu-ws",
+    "name": "xws",
     "manufacturer": null,
     "model": "VM",
     "area_id": null,
