@@ -173,6 +173,13 @@ bats tests/
   reconciling the snapshot (dump button), plus that the CLI refuses to run
   without `SUPERVISOR_TOKEN`.
 
+- **`lab_status_pipelines.bats`** (co-authored with Claude) — tests `scripts/lab-status-pipelines.sh`,
+  the read-only probe behind `sensor.gitops_sync` on Lens 5 of the Lentago Lab
+  Status dashboard. Builds a throwaway `/config` (a git repo plus the two logs)
+  and checks the JSON: deploy outcomes (noop, rolled back, error), the rotated
+  log read first, context-dump outcomes, the 7-day saved-copy window, version pin, and
+  that missing logs give nulls rather than a failure.
+
 ## Play Room lights simulation (`playroom_sim/`)
 
 Not part of the `Tests` workflow. It needs Docker and takes about 8 minutes, so

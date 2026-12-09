@@ -473,3 +473,10 @@ an authenticated operation that the public-anonymous path can't satisfy:
 - A clone of a private repo
 
 Don't conclude auth works just because `ls-remote` returns a SHA.
+
+## `lab-status-pipelines.sh`
+
+Co-authored with Claude: Chris directs and reviews; Claude wrote the script and its tests.
+
+Read-only health probe behind `sensor.gitops_sync` (`packages/lab_status_automations.yaml`, Lens 5 of the Lentago Lab Status dashboard, #674). It reads `/config/gitops-sync.log` and `/config/ha-context-dump.log` (and their `.1` rotations) once per run, counts the directories under `/config/.gitops-sync-saved/` stamped in the last 7 days and dates the newest, asks git for the deployed SHA and the last `context/` commit, and reads `/config/.ha-version`. It prints one JSON object, documented in the script header. It writes nothing and needs no token. Tests: `tests/lab_status_pipelines.bats`.
+

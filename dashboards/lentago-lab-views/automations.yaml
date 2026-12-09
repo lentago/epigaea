@@ -1,7 +1,391 @@
 title: Automations
 path: automations
 icon: mdi:robot
-type: masonry
-cards:
-  - type: markdown
-    content: "## Lens 5 · Automations health (placeholder)"
+type: sections
+max_columns: 3
+sections:
+
+  # Hero: what is failing silently right now
+  - type: grid
+    column_span: 3
+    cards:
+      - type: heading
+        heading: Lens 5 · Automations
+        heading_style: title
+        icon: mdi:robot
+
+      - type: markdown
+        text_only: true
+        content: >
+          Is anything failing silently? The deploy loop and the context
+          snapshot, CI on `main`, Home Assistant's own error log, automations
+          that are off or broken, and config that points at entities that no
+          longer exist. Known pipeline gaps:
+          [#634](https://github.com/lentago/epigaea/issues/634),
+          [#621](https://github.com/lentago/epigaea/issues/621),
+          [#619](https://github.com/lentago/epigaea/issues/619).
+          Sensors: `packages/lab_status_automations.yaml`.
+
+      - type: markdown
+        grid_options: { columns: full }
+        # Literal block: a folded (>) block would join the list items onto one line.
+        content: |
+          {%- set g = 'sensor.gitops_sync' -%}
+          {%- set ns = namespace(items=[]) -%}
+          {%- if not has_value(g) -%}
+            {%- set ns.items = ns.items + ['🔴 The pipeline probe (`sensor.gitops_sync`) is not reporting'] -%}
+          {%- else -%}
+            {%- set run = as_datetime(state_attr(g, 'gitops_last_run'), none) -%}
+            {%- if is_state('automation.gitops_poll_and_deploy', 'off') -%}
+              {%- set ns.items = ns.items + ['🔴 The deploy loop automation is **off**'] -%}
+            {%- elif run is none or (now() - run).total_seconds() > 900 -%}
+              {%- set ns.items = ns.items + ['🔴 The deploy loop has not polled since ' ~ (relative_time(run) ~ ' ago' if run else 'the log began')] -%}
+            {%- endif -%}
+            {%- if states(g) == 'rolled_back' -%}
+              {%- set ns.items = ns.items + ['🔴 The last deploy failed its config check and was rolled back (see `/config/gitops-sync.log`)'] -%}
+            {%- elif states(g) == 'error' -%}
+              {%- set ns.items = ns.items + ['🔴 The deploy loop is erroring (see `/config/gitops-sync.log`)'] -%}
+            {%- endif -%}
+            {%- set dump = as_datetime(state_attr(g, 'context_dump_last_run'), none) -%}
+            {%- if state_attr(g, 'context_dump_outcome') == 'error' -%}
+              {%- set ns.items = ns.items + ['🔴 The last context dump failed (see `/config/ha-context-dump.log`)'] -%}
+            {%- elif dump is none or (now() - dump).total_seconds() > 7 * 3600 -%}
+              {%- set ns.items = ns.items + ['🟠 No context dump has started in over 7 hours (they run every 6)'] -%}
+            {%- endif -%}
+            {%- set saved = state_attr(g, 'saved_copies_7d') | int(0) -%}
+            {%- if saved > 0 -%}
+              {%- set last = as_datetime(state_attr(g, 'last_saved_copy'), none) -%}
+              {%- set ns.items = ns.items + ['🟠 ' ~ saved ~ ' deploy(s) in 7 days reset UI edits, saved under `/config/.gitops-sync-saved/`' ~ (', the last ' ~ relative_time(last) ~ ' ago' if last else '') ~ ' (#619)'] -%}
+            {%- endif -%}
+            {%- set pin = state_attr(g, 'pinned_ha_version') -%}
+            {%- set inst = state_attr('update.home_assistant_core_update', 'installed_version') -%}
+            {%- if pin and inst and pin != inst -%}
+              {%- set ns.items = ns.items + ['🟠 `.ha-version` pins ' ~ pin ~ ' but HA runs ' ~ inst ~ ': the version sync is behind'] -%}
+            {%- endif -%}
+          {%- endif -%}
+          {%- if is_state('binary_sensor.gitops_behind_main', 'on') -%}
+            {%- set ns.items = ns.items + ['🟠 Live config (' ~ state_attr(g, 'deployed_sha') ~ ') has been behind `main` (' ~ states('sensor.epigaea_main_head') ~ ') for over 15 minutes'] -%}
+          {%- endif -%}
+          {%- if (states('sensor.epigaea_ci_failures_7d') | int(0)) > 0 -%}
+            {%- set ns.items = ns.items + ['🟠 [' ~ states('sensor.epigaea_ci_failures_7d') ~ ' failed CI runs on `main` in 7 days](https://github.com/lentago/epigaea/actions?query=branch%3Amain+is%3Afailure)'] -%}
+          {%- endif -%}
+          {%- set errs = states('sensor.ha_errors_today') | int(0) -%}
+          {%- if errs > 0 -%}
+            {%- set src = (state_attr('sensor.ha_errors_today', 'recent') or []) | reverse | map(attribute='source') | unique | list -%}
+            {%- set ns.items = ns.items + ['🟠 ' ~ errs ~ ' error(s) in the HA log today' ~ (', most recently from `' ~ src[:3] | join('`, `') ~ '`' if src else '')] -%}
+          {%- endif -%}
+          {#- An automation removed from config stays in the entity registry as an
+              unavailable entity with `restored: true`: an orphan, not a load failure. -#}
+          {%- set au = namespace(broken=[], orphan=[], off=[]) -%}
+          {%- for a in states.automation -%}
+            {%- if a.state in ['unavailable', 'unknown'] -%}
+              {%- if a.attributes.get('restored') -%}{%- set au.orphan = au.orphan + [a.name] -%}{%- else -%}{%- set au.broken = au.broken + [a.name] -%}{%- endif -%}
+            {%- elif a.state == 'off' -%}{%- set au.off = au.off + [a.name] -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if au.broken -%}{%- set ns.items = ns.items + ['🔴 Automation(s) failed to load: ' ~ au.broken | join(', ')] -%}{%- endif -%}
+          {%- if au.off -%}{%- set ns.items = ns.items + ['🟠 Automation(s) turned off: ' ~ au.off | join(', ')] -%}{%- endif -%}
+          {%- if au.orphan -%}
+            {%- set ns.items = ns.items + ['🟡 ' ~ au.orphan | count ~ ' automation(s) gone from config but still in the entity registry; remove them under Settings → Entities: ' ~ au.orphan | join(', ')] -%}
+          {%- endif -%}
+          {%- set missing = state_attr('sensor.watchman_missing_entities', 'entities') or [] -%}
+          {%- if missing -%}
+            {%- set ns.items = ns.items + ['🟠 Config references ' ~ missing | count ~ ' missing or unavailable entit' ~ ('y' if missing | count == 1 else 'ies') ~ ': `' ~ missing | map(attribute='id') | join('`, `') ~ '`'] -%}
+          {%- endif -%}
+          {%- if (states('sensor.watchman_missing_actions') | int(0)) > 0 -%}
+            {%- set ns.items = ns.items + ['🔴 Config calls ' ~ states('sensor.watchman_missing_actions') ~ ' action(s) that do not exist'] -%}
+          {%- endif -%}
+          {%- if (states('sensor.active_issues') | int(0)) > 0 -%}
+            {%- set ns.items = ns.items + ['🟡 [' ~ states('sensor.active_issues') ~ ' open repair(s)](/config/repairs)'] -%}
+          {%- endif -%}
+          **Needs attention**
+
+          {% if ns.items | count == 0 -%}
+          🟢 Nothing: the deploy loop and the snapshot are current, CI on `main` is green, no errors logged today.
+          {%- else -%}
+          - {{ ns.items | join('\n- ') }}
+          {%- endif %}
+
+      - type: heading
+        heading: Pipelines
+        heading_style: subtitle
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Deploy loop
+        secondary: >
+          {% set g = 'sensor.gitops_sync' %}{% set run = as_datetime(state_attr(g, 'gitops_last_run'), none) %}
+          {% if not has_value(g) %}no data
+          {% else %}{{ {'noop': 'in step', 'deployed': 'deployed', 'rolled_back': 'ROLLED BACK', 'error': 'ERROR'}.get(states(g), states(g)) }}
+          · polled {{ relative_time(run) ~ ' ago' if run else 'never' }}{% endif %}
+        icon: mdi:source-branch-sync
+        icon_color: >
+          {% set g = 'sensor.gitops_sync' %}{% set run = as_datetime(state_attr(g, 'gitops_last_run'), none) %}
+          {% if not has_value(g) %}disabled
+          {% elif states(g) in ['rolled_back', 'error'] or run is none or (now() - run).total_seconds() > 900
+             or is_state('automation.gitops_poll_and_deploy', 'off') %}red
+          {% else %}green{% endif %}
+        entity: sensor.gitops_sync
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Live vs main
+        secondary: >
+          {% set live = state_attr('sensor.gitops_sync', 'deployed_sha') %}{% set main = states('sensor.epigaea_main_head') %}
+          {% if not has_value('binary_sensor.gitops_behind_main') %}no data
+          {% elif live == main %}in step at {{ live }}
+          {% else %}live {{ live }} · main {{ main }}{% endif %}
+        icon: mdi:source-commit
+        icon_color: >
+          {% set live = state_attr('sensor.gitops_sync', 'deployed_sha') %}{% set main = states('sensor.epigaea_main_head') %}
+          {% if not has_value('binary_sensor.gitops_behind_main') %}disabled
+          {% elif is_state('binary_sensor.gitops_behind_main', 'on') %}amber
+          {% elif live != main %}blue{% else %}green{% endif %}
+        entity: binary_sensor.gitops_behind_main
+        tap_action: { action: url, url_path: "https://github.com/lentago/epigaea/commits/main" }
+        hold_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Last deploy
+        secondary: >
+          {% set d = as_datetime(state_attr('sensor.gitops_sync', 'gitops_last_deploy'), none) %}
+          {{ state_attr('sensor.gitops_sync', 'deployed_sha') or '—' }} · {{ relative_time(d) ~ ' ago' if d else 'none in the log' }}
+        icon: mdi:rocket-launch-outline
+        icon_color: blue
+        entity: sensor.gitops_sync
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Context snapshot
+        secondary: >
+          {% set g = 'sensor.gitops_sync' %}{% set d = as_datetime(state_attr(g, 'context_dump_last_run'), none) %}{% set s = as_datetime(state_attr(g, 'context_snapshot_at'), none) %}
+          {{ state_attr(g, 'context_dump_outcome') or 'no data' }} {{ relative_time(d) ~ ' ago' if d else '' }}
+          · merged {{ relative_time(s) ~ ' ago' if s else 'never' }}
+        icon: mdi:camera-timer
+        icon_color: >
+          {% set g = 'sensor.gitops_sync' %}{% set d = as_datetime(state_attr(g, 'context_dump_last_run'), none) %}
+          {% if not has_value(g) %}disabled
+          {% elif state_attr(g, 'context_dump_outcome') == 'error' %}red
+          {% elif d is none or (now() - d).total_seconds() > 7 * 3600 %}amber{% else %}green{% endif %}
+        entity: sensor.gitops_sync
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: CI on main
+        secondary: >
+          {% set n = states('sensor.epigaea_ci_failures_7d') %}
+          {% if not is_number(n) %}no data{% elif n | int == 0 %}green for 7 days{% else %}{{ n }} failed run{{ 's' if n | int > 1 }}, 7 days{% endif %}
+        icon: mdi:github
+        icon_color: >
+          {% set n = states('sensor.epigaea_ci_failures_7d') %}
+          {% if not is_number(n) %}disabled{% elif n | int == 0 %}green{% else %}amber{% endif %}
+        entity: sensor.epigaea_ci_failures_7d
+        tap_action: { action: url, url_path: "https://github.com/lentago/epigaea/actions?query=branch%3Amain+is%3Afailure" }
+        hold_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Version pin
+        secondary: >
+          {% set pin = state_attr('sensor.gitops_sync', 'pinned_ha_version') %}
+          {% set inst = state_attr('update.home_assistant_core_update', 'installed_version') %}
+          {% if not pin or not inst %}no data{% elif pin == inst %}{{ inst }} matches{% else %}pin {{ pin }} · runs {{ inst }}{% endif %}
+        icon: mdi:tag-check-outline
+        icon_color: >
+          {% set pin = state_attr('sensor.gitops_sync', 'pinned_ha_version') %}
+          {% set inst = state_attr('update.home_assistant_core_update', 'installed_version') %}
+          {% if not pin or not inst %}disabled{% elif pin == inst %}green{% else %}amber{% endif %}
+        entity: update.home_assistant_core_update
+        tap_action: { action: more-info }
+
+      - type: heading
+        heading: Home Assistant
+        heading_style: subtitle
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Errors today
+        secondary: >
+          {% set n = states('sensor.ha_errors_today') %}
+          {% if not is_number(n) %}none counted yet{% elif n | int == 0 %}none{% else %}{{ n }} logged{% endif %}
+        icon: mdi:alert-octagon-outline
+        icon_color: >
+          {% set n = states('sensor.ha_errors_today') | int(0) %}
+          {% if n == 0 %}green{% elif n > 100 %}red{% else %}amber{% endif %}
+        entity: sensor.ha_errors_today
+        tap_action: { action: navigate, navigation_path: /config/logs }
+        hold_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Automations
+        secondary: >
+          {%- set au = namespace(on=0, off=0, broken=0, orphan=0) -%}
+          {%- for a in states.automation -%}
+            {%- if a.state in ['unavailable', 'unknown'] -%}
+              {%- if a.attributes.get('restored') -%}{%- set au.orphan = au.orphan + 1 -%}{%- else -%}{%- set au.broken = au.broken + 1 -%}{%- endif -%}
+            {%- elif a.state == 'off' -%}{%- set au.off = au.off + 1 -%}{%- else -%}{%- set au.on = au.on + 1 -%}{%- endif -%}
+          {%- endfor -%}
+          {{ au.on }} on{% if au.off %} · {{ au.off }} off{% endif %}{% if au.broken %} · {{ au.broken }} broken{% endif %}{% if au.orphan %} · {{ au.orphan }} orphaned{% endif %}
+        icon: mdi:robot-outline
+        icon_color: >
+          {%- set au = namespace(off=0, broken=0, orphan=0) -%}
+          {%- for a in states.automation -%}
+            {%- if a.state in ['unavailable', 'unknown'] -%}
+              {%- if a.attributes.get('restored') -%}{%- set au.orphan = au.orphan + 1 -%}{%- else -%}{%- set au.broken = au.broken + 1 -%}{%- endif -%}
+            {%- elif a.state == 'off' -%}{%- set au.off = au.off + 1 -%}{%- endif -%}
+          {%- endfor -%}
+          {% if au.broken %}red{% elif au.off %}amber{% elif au.orphan %}yellow{% else %}green{% endif %}
+        tap_action: { action: navigate, navigation_path: /config/automation/dashboard }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Missing references
+        secondary: >
+          {{ states('sensor.watchman_missing_entities') }} entities · {{ states('sensor.watchman_missing_actions') }} actions
+        icon: mdi:link-variant-off
+        icon_color: >
+          {% if states('sensor.watchman_missing_actions') | int(0) > 0 %}red
+          {% elif states('sensor.watchman_missing_entities') | int(0) > 0 %}amber{% else %}green{% endif %}
+        entity: sensor.watchman_missing_entities
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Repairs
+        secondary: >
+          {% set n = states('sensor.active_issues') | int(0) %}{{ 'none open' if n == 0 else n ~ ' open' }}
+        icon: mdi:wrench-check
+        icon_color: "{{ 'green' if states('sensor.active_issues') | int(0) == 0 else 'yellow' }}"
+        entity: sensor.active_issues
+        tap_action: { action: navigate, navigation_path: /config/repairs }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Discarded UI edits
+        secondary: >
+          {% set n = state_attr('sensor.gitops_sync', 'saved_copies_7d') %}
+          {% set last = as_datetime(state_attr('sensor.gitops_sync', 'last_saved_copy'), none) %}
+          {% if n is none %}no data{% elif n | int == 0 %}none in 7 days{% else %}{{ n }} in 7 days{% endif %}{% if last %} · last {{ relative_time(last) }} ago{% endif %}
+        icon: mdi:content-save-alert-outline
+        icon_color: >
+          {% set n = state_attr('sensor.gitops_sync', 'saved_copies_7d') %}
+          {% if n is none %}disabled{% elif n | int == 0 %}green{% else %}amber{% endif %}
+        entity: sensor.gitops_sync
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Last pipeline failure
+        secondary: >
+          {% set f = as_datetime(state_attr('sensor.gitops_sync', 'gitops_last_failure'), none) %}
+          {% set c = as_datetime(state_attr('sensor.gitops_sync', 'context_dump_last_failure'), none) %}
+          deploy {{ relative_time(f) ~ ' ago' if f else 'none' }} · dump {{ relative_time(c) ~ ' ago' if c else 'none' }}
+        icon: mdi:history
+        icon_color: >
+          {% set f = as_datetime(state_attr('sensor.gitops_sync', 'gitops_last_failure'), none) %}
+          {% set c = as_datetime(state_attr('sensor.gitops_sync', 'context_dump_last_failure'), none) %}
+          {% set recent = [f, c] | reject('none') | select('gt', now() - timedelta(days=1)) | list %}
+          {{ 'amber' if recent else 'green' }}
+        entity: sensor.gitops_sync
+        tap_action: { action: more-info }
+
+  # Over time
+  - type: grid
+    cards:
+      - type: heading
+        heading: HA errors per day, last 7 days
+        heading_style: subtitle
+        icon: mdi:alert-octagon-outline
+      - type: custom:apexcharts-card
+        grid_options: { columns: full }
+        graph_span: 7d
+        span: { end: day }
+        header: { show: true, show_states: true, colorize_states: true }
+        apex_config:
+          chart: { height: 220 }
+          legend: { show: false }
+          yaxis: { min: 0, forceNiceScale: true, decimalsInFloat: 0 }
+        series:
+          - entity: sensor.ha_errors_today
+            name: Today
+            type: column
+            color: "#ff9800"
+            float_precision: 0
+            group_by: { func: max, duration: 1d }
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Problem counts, last 7 days
+        heading_style: subtitle
+        icon: mdi:chart-timeline-variant
+      - type: custom:apexcharts-card
+        grid_options: { columns: full }
+        graph_span: 7d
+        update_delay: 3s
+        header: { show: true, show_states: true, colorize_states: true }
+        apex_config:
+          chart: { height: 220 }
+          legend: { show: false }
+          yaxis: { min: 0, forceNiceScale: true, decimalsInFloat: 0 }
+        all_series_config:
+          type: line
+          curve: stepline
+          stroke_width: 2
+          float_precision: 0
+          group_by: { func: max, duration: 1h }
+        series:
+          - entity: sensor.watchman_missing_entities
+            name: Missing refs
+          - entity: sensor.active_issues
+            name: Repairs
+          - entity: sensor.epigaea_ci_failures_7d
+            name: CI failures
+          - entity: sensor.gitops_sync
+            attribute: saved_copies_7d
+            name: Saved edits, 7 days
+            unit: ""
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Deploy loop, last 7 days
+        heading_style: subtitle
+        icon: mdi:source-branch-sync
+      - type: history-graph
+        hours_to_show: 168
+        grid_options: { columns: full }
+        entities:
+          - entity: sensor.gitops_sync
+            name: Outcome
+          - entity: binary_sensor.gitops_behind_main
+            name: Behind main
+
+  - type: grid
+    column_span: 3
+    cards:
+      - type: heading
+        heading: Automations, quietest first
+        heading_style: subtitle
+        icon: mdi:sleep
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          An automation that should have fired and has not is the commonest silent failure. Alarm and leak
+          automations are quiet by design; the rest should have a recent run.
+
+          | Automation | State | Last run |
+          |---|---|---|
+          {%- set t = namespace(never=[], ran=[]) -%}
+          {%- for a in states.automation -%}
+            {%- if a.attributes.get('restored') -%}
+            {%- elif a.attributes.get('last_triggered') -%}{%- set t.ran = t.ran + [a] -%}{%- else -%}{%- set t.never = t.never + [a] -%}{%- endif -%}
+          {%- endfor -%}
+          {%- for a in (t.never + (t.ran | sort(attribute='attributes.last_triggered')))[:15] %}
+          | {{ a.name }} | {{ a.state }} | {{ relative_time(a.attributes.last_triggered) ~ ' ago' if a.attributes.get('last_triggered') else 'never' }} |
+          {%- endfor %}

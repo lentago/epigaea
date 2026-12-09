@@ -1,0 +1,124 @@
+# Automation-health sensors for the Lentago Lab Status dashboard
+# (Lens 5 · Automations, dashboards/lentago-lab-views/automations.yaml). Part of #674.
+#
+# Lens 5 looks for silent failures: the kind where nothing alerts and the
+# house just stops doing something. These sensors give it the signals HA did
+# not have.
+#
+# - `sensor.gitops_sync` (command_line, every 2 min): the deploy loop's last
+#   outcome and heartbeat, the deployed SHA, how many deploys discarded UI
+#   edits (#619), and the context-dump pipeline's last run and outcome. Read
+#   from the logs and git by scripts/lab-status-pipelines.sh, which changes
+#   nothing.
+# - `sensor.epigaea_main_head` (REST, every 5 min): the SHA of `main` on
+#   GitHub, so the lens can tell when live config is behind the repo.
+#   `binary_sensor.gitops_behind_main` turns on when the two differ for 15
+#   minutes, three missed polls.
+# - `sensor.epigaea_ci_failures_7d` (REST, every 15 min): failed workflow runs
+#   on `main` in the last 7 days. The context-sync and version-sync pipelines
+#   run there, and #546 was two months of silence in exactly those.
+# - `sensor.ha_errors_today` (trigger template): ERROR records written to the
+#   HA log since midnight, with the logger names of the last ten. Needs
+#   `system_log: fire_event`, set below; configuration.yaml keeps those events
+#   out of the recorder.
+#
+# The REST sensors reuse `github_lab_status_auth`, the read-only token
+# packages/github_activity.yaml already uses (public repos only). A response
+# without the expected field marks the sensor unavailable, never 0 or a stale
+# SHA.
+
+system_log:
+  fire_event: true
+
+command_line:
+  - sensor:
+      name: GitOps sync
+      unique_id: lab_gitops_sync
+      command: "bash /config/scripts/lab-status-pipelines.sh"
+      command_timeout: 20
+      scan_interval: 120
+      icon: mdi:source-branch-sync
+      value_template: "{{ value_json.gitops_outcome }}"
+      json_attributes:
+        - gitops_last_run
+        - gitops_last_deploy
+        - gitops_last_failure
+        - deployed_sha
+        - deployed_at
+        - saved_copies_7d
+        - last_saved_copy
+        - context_snapshot_at
+        - context_dump_outcome
+        - context_dump_last_run
+        - context_dump_last_failure
+        - pinned_ha_version
+
+rest:
+  - resource: "https://api.github.com/repos/lentago/epigaea/commits/main"
+    scan_interval: 300
+    timeout: 20
+    headers:
+      Authorization: !secret github_lab_status_auth
+      Accept: application/vnd.github.sha
+      X-GitHub-Api-Version: "2022-11-28"
+      User-Agent: epigaea-home-assistant
+    sensor:
+      - name: epigaea main head
+        unique_id: lab_epigaea_main_head
+        icon: mdi:source-commit
+        value_template: "{{ value[:7] }}"
+        availability: "{{ value is string and value is match('^[0-9a-f]{40}$') }}"
+
+  - resource_template: >-
+      https://api.github.com/repos/lentago/epigaea/actions/runs?branch=main&status=failure&per_page=1&created=%3E%3D{{ (now() - timedelta(days=7)).strftime('%Y-%m-%d') }}
+    scan_interval: 900
+    timeout: 20
+    headers:
+      Authorization: !secret github_lab_status_auth
+      Accept: application/vnd.github+json
+      X-GitHub-Api-Version: "2022-11-28"
+      User-Agent: epigaea-home-assistant
+    sensor:
+      - name: epigaea CI failures 7d
+        unique_id: lab_epigaea_ci_failures_7d
+        icon: mdi:github
+        value_template: "{{ value_json.total_count }}"
+        availability: "{{ value_json is defined and value_json.total_count is defined }}"
+        unit_of_measurement: runs
+        state_class: measurement
+
+template:
+  - binary_sensor:
+      - name: GitOps behind main
+        unique_id: lab_gitops_behind_main
+        device_class: problem
+        icon: mdi:source-branch-remove
+        delay_on: "00:15:00"
+        state: >
+          {{ states('sensor.epigaea_main_head') != state_attr('sensor.gitops_sync', 'deployed_sha') }}
+        availability: >
+          {{ has_value('sensor.epigaea_main_head')
+             and state_attr('sensor.gitops_sync', 'deployed_sha') is not none }}
+
+  - triggers:
+      - trigger: event
+        event_type: system_log_event
+        event_data:
+          level: ERROR
+        id: error
+      - trigger: time
+        at: "00:00:00"
+        id: midnight
+    sensor:
+      - name: HA errors today
+        unique_id: lab_ha_errors_today
+        icon: mdi:alert-octagon-outline
+        unit_of_measurement: errors
+        state_class: measurement
+        state: >
+          {{ 0 if trigger.id == 'midnight' else (this.state | int(0)) + 1 }}
+        attributes:
+          recent: >
+            {% if trigger.id == 'midnight' %}[]
+            {% else %}{{ ((this.attributes.get('recent') or []) + [{'at': now().isoformat(timespec='seconds'), 'source': trigger.event.data.name}])[-10:] }}
+            {% endif %}

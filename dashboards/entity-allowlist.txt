@@ -17,3 +17,10 @@ alarm_control_panel.home_alarm   # YAML-defined manual alarm panel (configuratio
 # --- Pending: packages/lab_status_smart_home.yaml (Lens 3 · Smart Home, #674) ---
 sensor.upstairs_heating_today
 sensor.downstairs_heating_today
+
+# --- Pending: packages/lab_status_automations.yaml (Lens 5 · Automations, #674) ---
+sensor.gitops_sync
+sensor.epigaea_main_head
+sensor.epigaea_ci_failures_7d
+sensor.ha_errors_today
+binary_sensor.gitops_behind_main
