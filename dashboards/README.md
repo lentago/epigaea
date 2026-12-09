@@ -174,7 +174,7 @@ dashboards/
 └── lentago-lab-views/
     ├── hardware.yaml            ← Lens 1: physical fleet
     ├── repos.yaml               ← Lens 2: lentago/* commit / PR / issue counts (packages/github_activity.yaml, #674)
-    ├── smart_home.yaml          ← Lens 3: rooms as objects, alarm hero
+    ├── smart_home.yaml          ← Lens 3: alarm, needs-attention list, rooms; 24 h doors and lights; 7 d temperature, humidity, furnace runtime (packages/lab_status_smart_home.yaml, #674)
     ├── networks.yaml            ← Lens 4: Zigbee / Z-Wave / WiFi / LAN meshes
     ├── automations.yaml         ← Lens 5: silent-failure detection
     ├── backups.yaml             ← Lens 6: PVE jobs, NAS scrub, HAOS backup
