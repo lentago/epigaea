@@ -520,6 +520,14 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.downstairs_heating",
+    "friendly_name": "Downstairs heating",
+    "area_id": null,
+    "device_id": null,
+    "platform": "template",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.entry_lights_on",
     "friendly_name": "Entry Lights On",
     "area_id": null,
@@ -741,6 +749,14 @@
     "area_id": null,
     "device_id": "73ee19bf4ca54d9e2d432fe25e60f7a7",
     "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.gitops_behind_main",
+    "friendly_name": "GitOps behind main",
+    "area_id": null,
+    "device_id": null,
+    "platform": "template",
     "hidden": false
   },
   {
@@ -1949,6 +1965,14 @@
     "area_id": null,
     "device_id": "8d35b22f1fc820f9c109c1a03a1db13e",
     "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.upstairs_heating",
+    "friendly_name": "Upstairs heating",
+    "area_id": null,
+    "device_id": null,
+    "platform": "template",
     "hidden": false
   },
   {
@@ -5632,6 +5656,14 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.bookcase_lamp_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "cb2f82f7e05c0c803d1a769aa47ab3cb",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.button_1_battery",
     "friendly_name": "Battery",
     "area_id": null,
@@ -5640,8 +5672,24 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.button_1_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "666ed2817145ee99844918d938e5bcc3",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.button_2_battery",
     "friendly_name": "Battery",
+    "area_id": null,
+    "device_id": "4d0a2da9e3905a44ae800c5b422fce2f",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.button_2_lqi",
+    "friendly_name": "LQI",
     "area_id": null,
     "device_id": "4d0a2da9e3905a44ae800c5b422fce2f",
     "platform": "zha",
@@ -6304,6 +6352,14 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.corner_lamp_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "3e452e168782a954bdfe68df7bdbcbb5",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.counters",
     "friendly_name": "Counters",
     "area_id": null,
@@ -6392,6 +6448,22 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.desk_lamp_2_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "a6a5ffeb8b561d98b1e53245835d391d",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.desk_lamp_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "42bfb736cf5e7d6fadc0a7beae30bd2c",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.device_trackers",
     "friendly_name": "Device trackers",
     "area_id": null,
@@ -6408,11 +6480,27 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.door_lamp_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "b864ce7e9feab3a8fadc0ecdfddf7f3c",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.downstairs_downstairs_fan_timer_timeout",
     "friendly_name": "Fan timer timeout",
     "area_id": null,
     "device_id": "1a1ee7279d9103a7ae2cd26290c013aa",
     "platform": "nest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.downstairs_heating_today",
+    "friendly_name": "Downstairs heating today",
+    "area_id": null,
+    "device_id": null,
+    "platform": "history_stats",
     "hidden": false
   },
   {
@@ -6477,6 +6565,22 @@
     "area_id": null,
     "device_id": "9631b6b4ce7273e2ea22fee521cbedd2",
     "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.epigaea_ci_failures_7d",
+    "friendly_name": "epigaea CI failures 7d",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.epigaea_main_head",
+    "friendly_name": "epigaea main head",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
     "hidden": false
   },
   {
@@ -6832,6 +6936,14 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.gitops_sync",
+    "friendly_name": "GitOps sync",
+    "area_id": null,
+    "device_id": null,
+    "platform": "command_line",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.grafana_stack_cpu_usage_2",
     "friendly_name": "CPU usage",
     "area_id": null,
@@ -6989,6 +7101,14 @@
     "area_id": null,
     "device_id": "f5ca3db18a2a936ee8e5332d13d8ed8b",
     "platform": "mobile_app",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.ha_errors_today",
+    "friendly_name": "HA errors today",
+    "area_id": null,
+    "device_id": null,
+    "platform": "template",
     "hidden": false
   },
   {
@@ -7176,6 +7296,14 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.hue_tap_dial_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "2d6cd400df2e3424cb883cc78bce43d7",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.humidifiers",
     "friendly_name": "Humidifiers",
     "area_id": null,
@@ -7186,6 +7314,14 @@
   {
     "entity_id": "sensor.hvac_pump_leak_battery",
     "friendly_name": "Battery",
+    "area_id": null,
+    "device_id": "0c1cf5187aae961f937de4a704ef1e97",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.hvac_pump_leak_lqi",
+    "friendly_name": "LQI",
     "area_id": null,
     "device_id": "0c1cf5187aae961f937de4a704ef1e97",
     "platform": "zha",
@@ -7400,6 +7536,14 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.kid_room_1_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "fd24e357ce92c31bd980dd7705fbb599",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.kid_room_1_temperature",
     "friendly_name": "Temperature",
     "area_id": null,
@@ -7410,6 +7554,14 @@
   {
     "entity_id": "sensor.kid_room_2_battery",
     "friendly_name": "Battery",
+    "area_id": null,
+    "device_id": "0a6647718a0292e693aab2afb449b75d",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.kid_room_2_lqi",
+    "friendly_name": "LQI",
     "area_id": null,
     "device_id": "0a6647718a0292e693aab2afb449b75d",
     "platform": "zha",
@@ -8616,6 +8768,14 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.meeting_light_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "03ebc1371a65dd35fbc10846dd9811ce",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.minecraft_lan_cpu_usage",
     "friendly_name": "CPU usage",
     "area_id": null,
@@ -8984,6 +9144,14 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.office_switch_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "0ca521afbbfd4474f24f6203d59ab398",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.office_switch_node_status",
     "friendly_name": "Node status",
     "area_id": null,
@@ -9053,6 +9221,38 @@
     "area_id": null,
     "device_id": "9631b6b4ce7273e2ea22fee521cbedd2",
     "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.playroom_1_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "50c1e6118dc36a57539f8fa843d1cf14",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.playroom_2_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "796088198fdc8b93c2810ada02809484",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.playroom_3_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "8a93d92e1ef5b0f7e39d20a7d9cfa603",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.playroom_4_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "2cf841bd422c4e20593540bf7eeb2f1b",
+    "platform": "zha",
     "hidden": false
   },
   {
@@ -9781,6 +9981,14 @@
     "area_id": null,
     "device_id": "9631b6b4ce7273e2ea22fee521cbedd2",
     "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.signify_netherlands_b_v_lca003_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "7f4822cd40071b7ee1042626c6ab00f0",
+    "platform": "zha",
     "hidden": false
   },
   {
@@ -10629,6 +10837,14 @@
     "area_id": null,
     "device_id": "9631b6b4ce7273e2ea22fee521cbedd2",
     "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.table_lamp_lqi",
+    "friendly_name": "LQI",
+    "area_id": null,
+    "device_id": "572144c6b5b3e480f73704f239f7355f",
+    "platform": "zha",
     "hidden": false
   },
   {
@@ -11856,6 +12072,14 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.upstairs_heating_today",
+    "friendly_name": "Upstairs heating today",
+    "area_id": null,
+    "device_id": null,
+    "platform": "history_stats",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.upstairs_humidity",
     "friendly_name": "Humidity",
     "area_id": null,
@@ -11954,6 +12178,14 @@
   {
     "entity_id": "sensor.water_heater_leak_battery",
     "friendly_name": "Battery",
+    "area_id": null,
+    "device_id": "71689f9f9308a5cdb3b13c266e6a6352",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.water_heater_leak_lqi",
+    "friendly_name": "LQI",
     "area_id": null,
     "device_id": "71689f9f9308a5cdb3b13c266e6a6352",
     "platform": "zha",
