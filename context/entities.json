@@ -6736,6 +6736,102 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.github_commits_7d",
+    "friendly_name": "GitHub commits 7d",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.github_issues_closed_7d",
+    "friendly_name": "GitHub issues closed 7d",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.github_issues_opened_7d",
+    "friendly_name": "GitHub issues opened 7d",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.github_open_bugs",
+    "friendly_name": "GitHub open bugs",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.github_open_debt",
+    "friendly_name": "GitHub open debt",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.github_open_features",
+    "friendly_name": "GitHub open features",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.github_open_issues",
+    "friendly_name": "GitHub open issues",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.github_open_pull_requests",
+    "friendly_name": "GitHub open pull requests",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.github_open_risks",
+    "friendly_name": "GitHub open risks",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.github_pull_requests_merged_7d",
+    "friendly_name": "GitHub pull requests merged 7d",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.github_stale_issues_14d",
+    "friendly_name": "GitHub stale issues 14d",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.github_untyped_issues",
+    "friendly_name": "GitHub untyped issues",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.grafana_stack_cpu_usage_2",
     "friendly_name": "CPU usage",
     "area_id": null,
@@ -7373,6 +7469,902 @@
     "area_id": null,
     "device_id": "12c8ae2c56930eed864c0da47972132b",
     "platform": "sonos",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_discussions",
+    "friendly_name": "Discussions",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_forks",
+    "friendly_name": "Forks",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_issues",
+    "friendly_name": "Issues",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_latest_commit",
+    "friendly_name": "Latest commit",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_latest_discussion",
+    "friendly_name": "Latest discussion",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_latest_issue",
+    "friendly_name": "Latest issue",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_latest_pull_request",
+    "friendly_name": "Latest pull request",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_latest_release",
+    "friendly_name": "Latest release",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_latest_release_downloads",
+    "friendly_name": "Latest release downloads",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_latest_tag",
+    "friendly_name": "Latest tag",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_merged_pull_requests",
+    "friendly_name": "Merged pull requests",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_pull_requests",
+    "friendly_name": "Pull requests",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_stars",
+    "friendly_name": "Stars",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_brasenia_watchers",
+    "friendly_name": "Watchers",
+    "area_id": null,
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_discussions",
+    "friendly_name": "Discussions",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_forks",
+    "friendly_name": "Forks",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_issues",
+    "friendly_name": "Issues",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_latest_commit",
+    "friendly_name": "Latest commit",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_latest_discussion",
+    "friendly_name": "Latest discussion",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_latest_issue",
+    "friendly_name": "Latest issue",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_latest_pull_request",
+    "friendly_name": "Latest pull request",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_latest_release",
+    "friendly_name": "Latest release",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_latest_release_downloads",
+    "friendly_name": "Latest release downloads",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_latest_tag",
+    "friendly_name": "Latest tag",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_merged_pull_requests",
+    "friendly_name": "Merged pull requests",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_pull_requests",
+    "friendly_name": "Pull requests",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_stars",
+    "friendly_name": "Stars",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_claytonia_watchers",
+    "friendly_name": "Watchers",
+    "area_id": null,
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_discussions",
+    "friendly_name": "Discussions",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_forks",
+    "friendly_name": "Forks",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_issues",
+    "friendly_name": "Issues",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_latest_commit",
+    "friendly_name": "Latest commit",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_latest_discussion",
+    "friendly_name": "Latest discussion",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_latest_issue",
+    "friendly_name": "Latest issue",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_latest_pull_request",
+    "friendly_name": "Latest pull request",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_latest_release",
+    "friendly_name": "Latest release",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_latest_release_downloads",
+    "friendly_name": "Latest release downloads",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_latest_tag",
+    "friendly_name": "Latest tag",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_merged_pull_requests",
+    "friendly_name": "Merged pull requests",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_pull_requests",
+    "friendly_name": "Pull requests",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_stars",
+    "friendly_name": "Stars",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_drosera_watchers",
+    "friendly_name": "Watchers",
+    "area_id": null,
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_discussions",
+    "friendly_name": "Discussions",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_forks",
+    "friendly_name": "Forks",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_issues",
+    "friendly_name": "Issues",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_latest_commit",
+    "friendly_name": "Latest commit",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_latest_discussion",
+    "friendly_name": "Latest discussion",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_latest_issue",
+    "friendly_name": "Latest issue",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_latest_pull_request",
+    "friendly_name": "Latest pull request",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_latest_release",
+    "friendly_name": "Latest release",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_latest_release_downloads",
+    "friendly_name": "Latest release downloads",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_latest_tag",
+    "friendly_name": "Latest tag",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_merged_pull_requests",
+    "friendly_name": "Merged pull requests",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_pull_requests",
+    "friendly_name": "Pull requests",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_stars",
+    "friendly_name": "Stars",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_epigaea_watchers",
+    "friendly_name": "Watchers",
+    "area_id": null,
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_discussions",
+    "friendly_name": "Discussions",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_forks",
+    "friendly_name": "Forks",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_issues",
+    "friendly_name": "Issues",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_latest_commit",
+    "friendly_name": "Latest commit",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_latest_discussion",
+    "friendly_name": "Latest discussion",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_latest_issue",
+    "friendly_name": "Latest issue",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_latest_pull_request",
+    "friendly_name": "Latest pull request",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_latest_release",
+    "friendly_name": "Latest release",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_latest_release_downloads",
+    "friendly_name": "Latest release downloads",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_latest_tag",
+    "friendly_name": "Latest tag",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_merged_pull_requests",
+    "friendly_name": "Merged pull requests",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_pull_requests",
+    "friendly_name": "Pull requests",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_stars",
+    "friendly_name": "Stars",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_github_watchers",
+    "friendly_name": "Watchers",
+    "area_id": null,
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_discussions",
+    "friendly_name": "Discussions",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_forks",
+    "friendly_name": "Forks",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_issues",
+    "friendly_name": "Issues",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_latest_commit",
+    "friendly_name": "Latest commit",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_latest_discussion",
+    "friendly_name": "Latest discussion",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_latest_issue",
+    "friendly_name": "Latest issue",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_latest_pull_request",
+    "friendly_name": "Latest pull request",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_latest_release",
+    "friendly_name": "Latest release",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_latest_release_downloads",
+    "friendly_name": "Latest release downloads",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_latest_tag",
+    "friendly_name": "Latest tag",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_merged_pull_requests",
+    "friendly_name": "Merged pull requests",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_pull_requests",
+    "friendly_name": "Pull requests",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_stars",
+    "friendly_name": "Stars",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_kalmia_watchers",
+    "friendly_name": "Watchers",
+    "area_id": null,
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_discussions",
+    "friendly_name": "Discussions",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_forks",
+    "friendly_name": "Forks",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_issues",
+    "friendly_name": "Issues",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_latest_commit",
+    "friendly_name": "Latest commit",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_latest_discussion",
+    "friendly_name": "Latest discussion",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_latest_issue",
+    "friendly_name": "Latest issue",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_latest_pull_request",
+    "friendly_name": "Latest pull request",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_latest_release",
+    "friendly_name": "Latest release",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_latest_release_downloads",
+    "friendly_name": "Latest release downloads",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_latest_tag",
+    "friendly_name": "Latest tag",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_merged_pull_requests",
+    "friendly_name": "Merged pull requests",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_pull_requests",
+    "friendly_name": "Pull requests",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_stars",
+    "friendly_name": "Stars",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_shared_workflows_watchers",
+    "friendly_name": "Watchers",
+    "area_id": null,
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_discussions",
+    "friendly_name": "Discussions",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_forks",
+    "friendly_name": "Forks",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_issues",
+    "friendly_name": "Issues",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_latest_commit",
+    "friendly_name": "Latest commit",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_latest_discussion",
+    "friendly_name": "Latest discussion",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_latest_issue",
+    "friendly_name": "Latest issue",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_latest_pull_request",
+    "friendly_name": "Latest pull request",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_latest_release",
+    "friendly_name": "Latest release",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_latest_release_downloads",
+    "friendly_name": "Latest release downloads",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_latest_tag",
+    "friendly_name": "Latest tag",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_merged_pull_requests",
+    "friendly_name": "Merged pull requests",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_pull_requests",
+    "friendly_name": "Pull requests",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_stars",
+    "friendly_name": "Stars",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lentago_site_lentago_dev_watchers",
+    "friendly_name": "Watchers",
+    "area_id": null,
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "platform": "github",
     "hidden": false
   },
   {

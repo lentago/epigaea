@@ -1560,6 +1560,16 @@
     ]
   },
   {
+    "device_id": "b6c8c48475ee1d5082a2113e1070c63b",
+    "name": "cpitzi",
+    "manufacturer": "GitHub",
+    "model": null,
+    "area_id": null,
+    "integrations": [
+      "github"
+    ]
+  },
+  {
     "device_id": "c853c4e98d5f7aa5ab06776a212be60c",
     "name": "downstairs hallway",
     "manufacturer": "TP-Link",
@@ -1747,6 +1757,86 @@
     "area_id": null,
     "integrations": [
       "marketplace"
+    ]
+  },
+  {
+    "device_id": "987a5402d9b645942d52df3b60d4f8be",
+    "name": "lentago/.github",
+    "manufacturer": "GitHub",
+    "model": null,
+    "area_id": null,
+    "integrations": [
+      "github"
+    ]
+  },
+  {
+    "device_id": "983f40cd092f398543ab4a78078a6b8f",
+    "name": "lentago/brasenia",
+    "manufacturer": "GitHub",
+    "model": null,
+    "area_id": null,
+    "integrations": [
+      "github"
+    ]
+  },
+  {
+    "device_id": "e4ba38fa771c533fde90acdddea068d4",
+    "name": "lentago/claytonia",
+    "manufacturer": "GitHub",
+    "model": null,
+    "area_id": null,
+    "integrations": [
+      "github"
+    ]
+  },
+  {
+    "device_id": "417a840eb5d1c8c71b910a3852779f2c",
+    "name": "lentago/drosera",
+    "manufacturer": "GitHub",
+    "model": null,
+    "area_id": null,
+    "integrations": [
+      "github"
+    ]
+  },
+  {
+    "device_id": "d50198fa1a2f1c2f9d78cc884ae51af8",
+    "name": "lentago/epigaea",
+    "manufacturer": "GitHub",
+    "model": null,
+    "area_id": null,
+    "integrations": [
+      "github"
+    ]
+  },
+  {
+    "device_id": "74fce2d915df3f52fcf2b18b4f2c68b1",
+    "name": "lentago/kalmia",
+    "manufacturer": "GitHub",
+    "model": null,
+    "area_id": null,
+    "integrations": [
+      "github"
+    ]
+  },
+  {
+    "device_id": "09244fa24de2985163002517a25da75d",
+    "name": "lentago/shared-workflows",
+    "manufacturer": "GitHub",
+    "model": null,
+    "area_id": null,
+    "integrations": [
+      "github"
+    ]
+  },
+  {
+    "device_id": "58c6981e2356b60007346728e8ddb5d8",
+    "name": "lentago/site-lentago-dev",
+    "manufacturer": "GitHub",
+    "model": null,
+    "area_id": null,
+    "integrations": [
+      "github"
     ]
   },
   {
