@@ -1,0 +1,119 @@
+# GitHub activity — org-wide counts for the Lentago Lab Status dashboard
+# (Lens 2 · Repos, dashboards/lentago-lab-views/repos.yaml). Part of #674.
+#
+# Source
+# ------
+# GitHub's search API, one REST sensor per query, all scoped to `org:lentago`.
+# `per_page=1` because only `total_count` is read. Only public data is counted:
+# the token is a fine-grained, read-only PAT for the `lentago` owner with
+# "Public repositories" access and no extra permissions, so private repos and
+# the personal (`cpitzi`) repos are out of scope by construction.
+#
+# Secret
+# ------
+# `github_lab_status_auth` in secrets.yaml, stored as the full header value
+# ("Bearer github_pat_..."), the same convention as `github_pat` and
+# `ha_token`. It is a separate key from the read/write `github_pat`. Until the
+# value is placed the sensors read unavailable and log an auth error.
+#
+# Rate limit
+# ----------
+# The search API allows 30 requests a minute. Six queries every 300 s is about
+# 1.2 a minute. The rolling windows (last 7 days) are computed from now() each
+# poll; each window is a single day-granularity date, so counts shift at the
+# daily boundary and between polls.
+#
+# Privacy
+# -------
+# Counts only: no titles, authors or bodies are read or stored.
+#
+# A response without `total_count` (a 401 from a missing or wrong token, a 403
+# rate-limit body) marks the sensor unavailable rather than reading 0, so a
+# broken token never shows as a quiet, healthy org.
+
+rest:
+  - resource: "https://api.github.com/search/issues?per_page=1&q=org:lentago+is:pr+is:open"
+    scan_interval: 300
+    timeout: 20
+    headers: &github_headers
+      Authorization: !secret github_lab_status_auth
+      Accept: application/vnd.github+json
+      X-GitHub-Api-Version: "2022-11-28"
+      User-Agent: epigaea-home-assistant
+    sensor:
+      - name: GitHub open pull requests
+        unique_id: github_lab_open_prs
+        value_template: "{{ value_json.total_count }}"
+        availability: "{{ value_json.total_count is defined }}"
+        unit_of_measurement: PRs
+        state_class: measurement
+        icon: mdi:source-pull
+
+  - resource: "https://api.github.com/search/issues?per_page=1&q=org:lentago+is:issue+is:open"
+    scan_interval: 300
+    timeout: 20
+    headers: *github_headers
+    sensor:
+      - name: GitHub open issues
+        unique_id: github_lab_open_issues
+        value_template: "{{ value_json.total_count }}"
+        availability: "{{ value_json.total_count is defined }}"
+        unit_of_measurement: issues
+        state_class: measurement
+        icon: mdi:alert-circle-outline
+
+  - resource_template: >-
+      https://api.github.com/search/issues?per_page=1&q=org:lentago+is:pr+is:merged+merged:>={{ (now() - timedelta(days=7)).strftime('%Y-%m-%d') }}
+    scan_interval: 300
+    timeout: 20
+    headers: *github_headers
+    sensor:
+      - name: GitHub pull requests merged 7d
+        unique_id: github_lab_prs_merged_7d
+        value_template: "{{ value_json.total_count }}"
+        availability: "{{ value_json.total_count is defined }}"
+        unit_of_measurement: PRs
+        state_class: measurement
+        icon: mdi:source-merge
+
+  - resource_template: >-
+      https://api.github.com/search/issues?per_page=1&q=org:lentago+is:issue+created:>={{ (now() - timedelta(days=7)).strftime('%Y-%m-%d') }}
+    scan_interval: 300
+    timeout: 20
+    headers: *github_headers
+    sensor:
+      - name: GitHub issues opened 7d
+        unique_id: github_lab_issues_opened_7d
+        value_template: "{{ value_json.total_count }}"
+        availability: "{{ value_json.total_count is defined }}"
+        unit_of_measurement: issues
+        state_class: measurement
+        icon: mdi:plus-circle-outline
+
+  - resource_template: >-
+      https://api.github.com/search/issues?per_page=1&q=org:lentago+is:issue+is:closed+closed:>={{ (now() - timedelta(days=7)).strftime('%Y-%m-%d') }}
+    scan_interval: 300
+    timeout: 20
+    headers: *github_headers
+    sensor:
+      - name: GitHub issues closed 7d
+        unique_id: github_lab_issues_closed_7d
+        value_template: "{{ value_json.total_count }}"
+        availability: "{{ value_json.total_count is defined }}"
+        unit_of_measurement: issues
+        state_class: measurement
+        icon: mdi:check-circle-outline
+
+  - resource_template: >-
+      https://api.github.com/search/commits?per_page=1&q=org:lentago+committer-date:>={{ (now() - timedelta(days=7)).strftime('%Y-%m-%d') }}
+    scan_interval: 300
+    timeout: 20
+    headers: *github_headers
+    sensor:
+      - name: GitHub commits 7d
+        unique_id: github_lab_commits_7d
+        value_template: "{{ value_json.total_count }}"
+        availability: "{{ value_json.total_count is defined }}"
+        unit_of_measurement: commits
+        state_class: measurement
+        icon: mdi:source-commit

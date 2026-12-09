@@ -13,3 +13,11 @@
 
 # --- Valid but unregistered (no unique_id) ---
 alarm_control_panel.home_alarm   # YAML-defined manual alarm panel (configuration.yaml)
+
+# --- Pending: packages/github_activity.yaml (Lens 2, #674); enters the snapshot after the first dump ---
+sensor.github_open_pull_requests
+sensor.github_open_issues
+sensor.github_pull_requests_merged_7d
+sensor.github_issues_opened_7d
+sensor.github_issues_closed_7d
+sensor.github_commits_7d

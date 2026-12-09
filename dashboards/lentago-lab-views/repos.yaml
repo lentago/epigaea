@@ -1,7 +1,95 @@
 title: Repos
 path: repos
 icon: mdi:github
-type: masonry
+type: panel
 cards:
-  - type: markdown
-    content: "## Lens 2 · Repos (placeholder)"
+  - type: vertical-stack
+    cards:
+
+      # Header
+      - type: markdown
+        content: >
+          ## Lens 2 · Repos
+
+          Org-wide counts for [lentago](https://github.com/lentago), public
+          repositories only. Polled every 5 minutes from GitHub's search API
+          (`packages/github_activity.yaml`).
+
+      # Right now
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Open pull requests
+            secondary: >
+              {% if is_state('sensor.github_open_pull_requests', ['unavailable', 'unknown']) %}no data
+              {% else %}{{ states('sensor.github_open_pull_requests') }}{% endif %}
+            icon: mdi:source-pull
+            icon_color: >
+              {% if is_state('sensor.github_open_pull_requests', ['unavailable', 'unknown']) %}disabled
+              {% elif states('sensor.github_open_pull_requests') | int(0) > 10 %}amber
+              {% else %}green{% endif %}
+            entity: sensor.github_open_pull_requests
+            tap_action: { action: url, url_path: "https://github.com/pulls?q=is%3Aopen+is%3Apr+org%3Alentago" }
+            hold_action: { action: more-info }
+
+          - type: custom:mushroom-template-card
+            primary: Open issues
+            secondary: >
+              {% if is_state('sensor.github_open_issues', ['unavailable', 'unknown']) %}no data
+              {% else %}{{ states('sensor.github_open_issues') }}{% endif %}
+            icon: mdi:alert-circle-outline
+            icon_color: >
+              {% if is_state('sensor.github_open_issues', ['unavailable', 'unknown']) %}disabled{% else %}blue{% endif %}
+            entity: sensor.github_open_issues
+            tap_action: { action: url, url_path: "https://github.com/issues?q=is%3Aopen+is%3Aissue+org%3Alentago" }
+            hold_action: { action: more-info }
+
+      # Last 7 days
+      - type: grid
+        columns: 4
+        square: false
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Commits
+            secondary: >
+              {% if is_state('sensor.github_commits_7d', ['unavailable', 'unknown']) %}no data
+              {% else %}{{ states('sensor.github_commits_7d') }} · 7d{% endif %}
+            icon: mdi:source-commit
+            entity: sensor.github_commits_7d
+            tap_action: { action: more-info }
+          - type: custom:mushroom-template-card
+            primary: PRs merged
+            secondary: >
+              {% if is_state('sensor.github_pull_requests_merged_7d', ['unavailable', 'unknown']) %}no data
+              {% else %}{{ states('sensor.github_pull_requests_merged_7d') }} · 7d{% endif %}
+            icon: mdi:source-merge
+            entity: sensor.github_pull_requests_merged_7d
+            tap_action: { action: more-info }
+          - type: custom:mushroom-template-card
+            primary: Issues opened
+            secondary: >
+              {% if is_state('sensor.github_issues_opened_7d', ['unavailable', 'unknown']) %}no data
+              {% else %}{{ states('sensor.github_issues_opened_7d') }} · 7d{% endif %}
+            icon: mdi:plus-circle-outline
+            entity: sensor.github_issues_opened_7d
+            tap_action: { action: more-info }
+          - type: custom:mushroom-template-card
+            primary: Issues closed
+            secondary: >
+              {% if is_state('sensor.github_issues_closed_7d', ['unavailable', 'unknown']) %}no data
+              {% else %}{{ states('sensor.github_issues_closed_7d') }} · 7d{% endif %}
+            icon: mdi:check-circle-outline
+            entity: sensor.github_issues_closed_7d
+            tap_action: { action: more-info }
+
+      # Trend, 14 days
+      - type: history-graph
+        title: Open queue, last 14 days
+        hours_to_show: 336
+        entities:
+          - entity: sensor.github_open_pull_requests
+            name: Open PRs
+          - entity: sensor.github_open_issues
+            name: Open issues
