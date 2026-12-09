@@ -98,7 +98,8 @@ cards:
       # Failed CI checks, last 7 days (#699). Built in parallel with drosera's
       # "Failed checks" panels on Grafana's GitHub — Actions dashboard, with
       # the same counting: a check is an Actions job, failed means `failure`
-      # or `timed_out`, every attempt counts, by completion time.
+      # or `timed_out`, every attempt counts, by completion time, and
+      # `agent-pr-gate` approval holds are left out (#717).
       - type: markdown
         content: |
           {%- set f = 'sensor.ci_checks_feed' -%}
@@ -128,7 +129,9 @@ cards:
           {%- endif %}
 
           A check is an Actions job; failed means `failure` or `timed_out`, and a
-          failed re-run counts again. The same view from betula's feed is in
+          failed re-run counts again. `agent-pr-gate` is left out: it fails until
+          a person approves an agent's PR, so it is an approval hold, not a
+          broken build. The same view from betula's feed is in
           Grafana: [GitHub — Actions](https://lentago.grafana.net/d/github-actions).
 
       # One stacked series per repo with failures, built by auto-entities from

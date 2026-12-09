@@ -10,6 +10,10 @@ dashboard (drosera#349), so the two can be compared:
 - it failed when its conclusion is `failure` or `timed_out` (not cancelled,
   skipped, neutral or action_required);
 - every attempt counts, so a re-run that fails again counts again;
+- a job whose name starts with `agent-pr-gate` is left out. That gate fails
+  on every runner-App pull request event until a person approves the head, so
+  its failures are approval holds, not broken builds (#717; drosera#358 drops
+  them from its panels too). Failures already cached are dropped as well;
 - a job is dated by its `completed_at` and counted when that falls in the last
   7 days.
 
@@ -116,6 +120,7 @@ from pathlib import Path
 OWNER = "lentago"
 WINDOW_S = 7 * 86400
 FAILED = ("failure", "timed_out")
+HOLD_PREFIX = "agent-pr-gate"  # approval holds, not failed checks (#717)
 TOP_N = 15
 SECRET_KEY = "github_lab_status_auth"
 
@@ -274,13 +279,19 @@ def save_state(state):
     os.replace(tmp, STATE_PATH)
 
 
+def counted(name):
+    """False for an agent-pr-gate job: its failure is an approval hold."""
+    return not name.startswith(HOLD_PREFIX)
+
+
 def failed_jobs(jobs, run_updated):
     out = []
     for job in jobs:
-        if job.get("conclusion") not in FAILED:
+        name = job.get("name") or "?"
+        if job.get("conclusion") not in FAILED or not counted(name):
             continue
         ts = parse_ts(job.get("completed_at")) or run_updated
-        out.append([job.get("name") or "?", int(ts), job["conclusion"], job.get("html_url")])
+        out.append([name, int(ts), job["conclusion"], job.get("html_url")])
     return out
 
 
@@ -373,7 +384,8 @@ def summarise(state, gh, now, error):
     for key, run in state["runs"].items():
         repo = key.split("#")[0]
         for name, ts, _conclusion, url in run["f"]:
-            if not start < ts <= now:
+            # counted() here too: runs read before #717 still hold gate failures.
+            if not start < ts <= now or not counted(name):
                 continue
             by_repo[repo] = by_repo.get(repo, 0) + 1
             hour = int(ts // 3600 * 3600 + 1800) * 1000
