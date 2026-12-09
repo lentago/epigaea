@@ -67,6 +67,11 @@ sections:
                                ('binary_sensor.pve4_backup_status', 'pve4'), ('binary_sensor.pve5_backup_status', 'pve5')] -%}
             {%- if is_state(id, 'on') %}{% set ns.items = ns.items + ['🔴 ' ~ node ~ ' reports its last backup task failed'] %}{% endif -%}
           {%- endfor -%}
+          {#- "Excluded by design" holds only while guests-weekly (all + exclude) runs. -#}
+          {%- set weekly = vz.get('jobs', []) | selectattr('id', 'eq', 'guests-weekly') | selectattr('enabled') | list -%}
+          {%- if vz and not weekly -%}
+            {%- set ns.items = ns.items + ['🔴 The guests-weekly backup job is missing or disabled: guests outside the HAOS and workstation jobs are not being backed up'] -%}
+          {%- endif -%}
           {%- for g in guests -%}
             {%- set label = nm.d.get(g.vmid | string, 'guest ' ~ g.vmid) ~ ' (' ~ ('never' if g.age_hours is none else age(g.age_hours)) ~ ')' -%}
             {%- if g.vmid == 100 and g.vmid in stale -%}
@@ -169,9 +174,12 @@ sections:
         primary: Excluded by design
         secondary: >
           {% set n = states('sensor.guests_in_no_backup_job') %}
-          {% if is_number(n) %}{{ n }} guests · rebuilt from code{% else %}no data{% endif %}
+          {% set weekly = (state_attr('sensor.backup_status_feed', 'vzdump') or {}).get('jobs', []) | selectattr('id', 'eq', 'guests-weekly') | selectattr('enabled') | list %}
+          {% if not is_number(n) %}no data{% elif weekly %}{{ n }} guests · rebuilt from code{% else %}{{ n }} guests in no job · weekly job missing{% endif %}
         icon: mdi:shield-off-outline
-        icon_color: "{{ 'blue' if has_value('sensor.guests_in_no_backup_job') else 'disabled' }}"
+        icon_color: >
+          {% set weekly = (state_attr('sensor.backup_status_feed', 'vzdump') or {}).get('jobs', []) | selectattr('id', 'eq', 'guests-weekly') | selectattr('enabled') | list %}
+          {% if not has_value('sensor.guests_in_no_backup_job') %}disabled{% elif weekly %}blue{% else %}red{% endif %}
         entity: sensor.guests_in_no_backup_job
         tap_action: { action: more-info }
 
@@ -435,8 +443,9 @@ sections:
             {%- endfor -%}
           {%- endfor -%}
           {%- set rows = namespace(v=[]) -%}
+          {%- set weekly = vz.get('jobs', []) | selectattr('id', 'eq', 'guests-weekly') | selectattr('enabled') | list -%}
           {%- for g in vz.get('guests', []) -%}
-            {#- A guest outside every job is in guests-weekly's exclude list (all + exclude, kalmia#377). -#}
+            {#- With guests-weekly running (all + exclude, kalmia#377), a guest outside every job is on its exclude list. -#}
             {%- set rank = 0 if g.vmid in stale else (1 if g.covered else 2) -%}
             {%- set rows.v = rows.v + [dict(g, name=nm.d.get(g.vmid | string, '—'), rank=rank, neg=-(g.age_hours or 0))] -%}
           {%- endfor -%}
@@ -448,7 +457,7 @@ sections:
           | Guest | VMID | Job | Newest archive | Copies | Size |
           |---|---|---|---|---|---|
           {%- for r in rows.v | sort(attribute='rank,neg') %}
-          {%- set job = ['🟠 overdue', 'yes', 'excluded by design'][r.rank] -%}
+          {%- set job = ['🟠 overdue', 'yes', 'excluded by design' if weekly else '🔴 in no job'][r.rank] -%}
           {%- set newest = (as_timestamp(r.last_backup) | timestamp_custom('%b %-d, %H:%M') ~ ' · ' ~ relative_time(as_datetime(r.last_backup)) ~ ' ago') if r.last_backup else '—' %}
           | {{ r.name }} | {{ r.vmid }} | {{ job }} | {{ newest }} | {{ r.count }} | {{ (r.size_bytes / 1e9) | round(1) ~ ' GB' if r.size_bytes else '—' }} |
           {%- endfor %}
