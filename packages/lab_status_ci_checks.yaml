@@ -11,37 +11,44 @@
 # - every attempt counts, so a re-run that fails again counts again;
 # - the window is the last 7 days, by each job's completion time.
 #
-# Runs are listed by creation time, so a re-run of a run created more than 7
-# days ago is never read, even when it fails inside the window. betula's feed,
-# behind drosera's panels, has the same gap at 24 hours.
+# Runs are listed by creation time, once completed. A run that completes within
+# 6 hours of its creation shows up at the next poll; one that takes longer (a
+# long queue, a long job, a re-run) at the next daily full listing, up to a day
+# late; a re-run of a run created more than 7 days ago never, even when it
+# fails inside the window. betula's feed, behind drosera's panels, never sees a
+# run that completes or is re-run more than 24 hours after its creation.
 #
 # Source
 # ------
 # scripts/lab-status-ci-checks.py asks GitHub's REST API, with the read-only,
 # public-repos token `github_lab_status_auth` that packages/github_activity.yaml
-# already uses (it reads the value from secrets.yaml; no new credential). Each
-# poll lists the completed workflow runs of the last 7 days in every public,
-# non-archived lentago repo, reads the jobs of each run it has not seen (one
-# call per run, every attempt), and keeps only the failed ones in
+# already uses (it reads the value from secrets.yaml; no new credential). Once
+# a day it lists the completed workflow runs of the last 7 days in every
+# public, non-archived lentago repo; every other poll lists only the runs
+# created in the last 6 hours and merges them in, because a page of 100 runs
+# is about 1.25 MB (#702). It reads the jobs of each run it has not seen (one
+# call per run, every attempt) and keeps only the failed ones in
 # /config/.lab-status/ci-checks.json (gitignored). The script header documents
 # the output.
 #
 # Budget
 # ------
-# About 45 listing calls a poll plus one call per new run (about 12 an hour),
-# at four polls an hour: about 200 requests an hour, 4% of the token's 5,000.
-# The first fill after deploy reads about 2,000 runs, at most 200 a poll, so
-# it takes two and a half hours or so at about 1,000 requests an hour. The
-# script stops reading when the token's remaining rate drops below 1,000, so
-# the other Lens 2 and Lens 5 sensors keep their share.
+# A 6-hour poll makes about 27 calls and downloads about 1 MB; the daily full
+# listing about 45 calls and 25 MB; each new run costs one small jobs call,
+# about 12 an hour. At four polls an hour that is about 120 requests an hour,
+# under 3% of the token's 5,000, and about 120 MB a day. The first fill after
+# deploy reads about 2,000 runs, at most 200 a poll within a 35-second budget,
+# over about three hours. The script stops reading when the token's remaining
+# rate drops below 1,000, so the other Lens 2 and Lens 5 sensors keep their
+# share.
 #
 # Entities
 # --------
 # `sensor.ci_checks_feed` (command_line, every 15 min): its state is when the
 # last complete listing ran, and its attributes carry the per-hour
 # counts by repo (`hourly`), the totals by repo, the top 15 checks, and the
-# poll's own health (`pending_runs`, `unreadable_runs`, `requests`,
-# `rate_remaining`, `error`).
+# poll's own health (`listing`, `full_listing_at`, `pending_runs`,
+# `unreadable_runs`, `requests`, `rate_remaining`, `error`).
 # configuration.yaml keeps it out of the recorder: the attributes change every
 # poll. It is unavailable until a listing has succeeded, so a missing or wrong
 # token never reads as a quiet, healthy org. When GitHub fails, the poll serves
@@ -67,6 +74,8 @@ command_line:
            and value_json.generated_at is not none }}
       json_attributes:
         - checked_at
+        - full_listing_at
+        - listing
         - window_start
         - total
         - by_repo

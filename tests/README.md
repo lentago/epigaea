@@ -187,8 +187,11 @@ bats tests/
   fixed clock. Checks that only `failure` and `timed_out` jobs count, every
   attempt, by completion time, over 7 days; the ranking and the per-hour
   buckets; that archived repos and runs created before the window are never
-  read; that a run is read once and again on a new attempt; the split of a run
-  list over GitHub's cap; the per-poll read cap; the token read from
+  read; that a run is read once and again on a new attempt (at the next poll
+  for a recent run, at the daily full listing for an older one); that polls
+  between full listings ask only for the last 6 hours and merge them in; the
+  split of a run list over GitHub's cap and its later pages fetched by number;
+  the per-poll read cap; the token read from
   `secrets.yaml` and never printed; no data (not 0) before a listing succeeds;
   the cache kept through a later failure; the rate floor; a run whose jobs keep
   failing skipped and then set aside, while a 401 stops the poll; what a poll
