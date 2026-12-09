@@ -171,3 +171,14 @@ Silent-failure signals for Lens 5 (Automations) of the Lentago Lab Status dashbo
 
 The REST sensors reuse the read-only `github_lab_status_auth` token from `github_activity.yaml`. A response without the expected field makes them unavailable.
 
+## `lab_status_networks.yaml` — Networks lens sensors
+
+Co-authored with Claude: Chris directs and reviews this package; Claude wrote the sensors, the dashboard lens and this section.
+
+Sensors for Lens 4 (Networks) of the Lentago Lab Status dashboard (#674). The Firewalla, Zigbee and Z-Wave entities the lens also reads come from their integrations.
+
+- `sensor.lan_devices_online`, `sensor.lan_1_devices_online`, `sensor.iot_devices_online` and `sensor.lan_devices_new_in_24_hours` are REST sensors that read betula's LAN inventory (`http://pub.lan/status/lan-inventory.json`, betula#167) every 10 minutes. The feed holds counts per Firewalla segment and no device names or addresses. `sensor.lan_devices_online` also carries the feed's `generated_at`, totals and segments as attributes, and the lens flags the feed when it is over two hours old. A response that is not schema 1 makes the sensors unavailable rather than 0.
+- `sensor.devices_offline_over_a_day` counts devices whose every entity has been unavailable for more than 24 hours. It covers the integrations that reach hardware on the LAN or a mesh (ZHA, Z-Wave JS, ESPHome, TP-Link, Tuya, Hubspace, WeMo, Sonos, Roku, Nest, Blink, Rachio, IPP, NUT). It checks every 10 minutes. A restart resets every entity's `last_changed`, so the sensor keeps the time it first saw each device offline in its own `first_seen_offline` attribute, which HA restores at start. The list therefore fills 24 hours after the package first deploys. Phones, presence trackers, Alexa devices and Withings are left out on purpose: whether a person's device is reachable is presence, and the lens does not show presence.
+
+The 20 ZHA LQI sensors the lens reads were enabled in the entity registry for this lens on 2026-12-09. They are registry state, not YAML, and the RSSI sensors stay disabled. The Wi-Fi mesh feed (drosera#348) joins this package once it is published.
+

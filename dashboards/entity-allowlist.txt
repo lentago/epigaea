@@ -24,3 +24,10 @@ sensor.epigaea_main_head
 sensor.epigaea_ci_failures_7d
 sensor.ha_errors_today
 binary_sensor.gitops_behind_main
+
+# --- Pending: packages/lab_status_networks.yaml (Lens 4 · Networks, #674) ---
+sensor.lan_devices_online
+sensor.lan_1_devices_online
+sensor.iot_devices_online
+sensor.lan_devices_new_in_24_hours
+sensor.devices_offline_over_a_day

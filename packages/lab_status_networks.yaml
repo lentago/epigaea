@@ -1,0 +1,132 @@
+# Lab Status — Networks lens sensors (Lens 4 · Networks, networks.yaml). Part of #674.
+#
+# LAN inventory
+# -------------
+# betula's lan-inventory exporter (betula#167) writes counts per Firewalla
+# segment to http://pub.lan/status/lan-inventory.json every hour at :22. It
+# carries counts only, no device names or addresses. A device counts as online
+# when the Firewalla saw it in the last 15 minutes, and as new when it was
+# first seen in the last 24 hours. A segment with no devices is absent from
+# `segments`, so it reads 0 here. The feed carries `generated_at`; the lens
+# flags it when it is over two hours old. A response that is not schema 1
+# marks the sensors unavailable rather than reading 0.
+#
+# Offline devices
+# ---------------
+# `sensor.devices_offline_over_a_day` counts devices whose every entity has
+# been unavailable for more than 24 hours, across the integrations that talk
+# to hardware on the LAN or a mesh. A device flapping on wall power (the play
+# room bulbs) stays off the list. It checks every 10 minutes and remembers when
+# each device was first seen offline, because a restart resets last_changed.
+# The list fills 24 hours after this package first deploys. Phones, presence
+# trackers, Alexa devices and Withings are left out on purpose: whether a
+# phone or a person's device is reachable is presence, and this lens does not
+# show presence. The Firewalla's own WAN and LAN entities are shown on the lens
+# directly.
+#
+# Coverage is the fixed list of integrations in `offline_now`, so a device on
+# an integration missing from it is never counted. On 2026-12-09 every
+# integration here with hardware devices was either on the list or left out
+# for a reason: firewalla_local (on the lens directly), proxmoxve and ugreen
+# (the hosts and the NAS, on the Hardware and Backups lenses), the ZBT-2
+# Zigbee coordinator (if it fails, every ZHA device shows up instead), and the
+# presence integrations above. When a new integration brings hardware
+# (Hue, Matter, ...), add it to the list.
+#
+# Wi-Fi mesh: drosera's wifi-mesh feed (drosera#348) is not published yet. Its
+# REST sensors join this package when it is, so a 404 does not log an error
+# every poll in the meantime.
+
+rest:
+  - resource: http://pub.lan/status/lan-inventory.json
+    scan_interval: 600
+    timeout: 15
+    sensor:
+      - name: LAN devices online
+        unique_id: lab_lan_devices_online
+        value_template: "{{ value_json.totals.devices_online }}"
+        availability: &lan_inventory_ok "{{ value_json is defined and value_json.schema is defined and value_json.schema == 1 }}"
+        json_attributes:
+          - generated_at
+          - totals
+          - segments
+        unit_of_measurement: devices
+        state_class: measurement
+        icon: mdi:lan-connect
+      - name: LAN-1 devices online
+        unique_id: lab_lan_1_devices_online
+        value_template: "{{ value_json.segments.get('LAN-1', {}).get('devices_online', 0) }}"
+        availability: *lan_inventory_ok
+        unit_of_measurement: devices
+        state_class: measurement
+        icon: mdi:lan
+      - name: IoT devices online
+        unique_id: lab_iot_devices_online
+        value_template: "{{ value_json.segments.get('IoT', {}).get('devices_online', 0) }}"
+        availability: *lan_inventory_ok
+        unit_of_measurement: devices
+        state_class: measurement
+        icon: mdi:home-automation
+      - name: LAN devices new in 24 hours
+        unique_id: lab_lan_devices_new_24h
+        value_template: "{{ value_json.totals.new_24h }}"
+        availability: *lan_inventory_ok
+        unit_of_measurement: devices
+        state_class: measurement
+        icon: mdi:new-box
+
+template:
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: /10
+    variables:
+      # Devices whose every entity is unavailable right now.
+      offline_now: >
+        {%- set ns = namespace(out=[], seen=[]) -%}
+        {%- for i in ['zha', 'zwave_js', 'esphome', 'tplink', 'tuya', 'hubspace', 'wemo', 'sonos', 'roku', 'nest', 'blink', 'rachio', 'ipp', 'nut'] -%}
+          {%- for d in integration_entities(i) | map('device_id') | reject('none') | unique -%}
+            {%- if d not in ns.seen -%}
+              {%- set ns.seen = ns.seen + [d] -%}
+              {%- set st = expand(device_entities(d)) -%}
+              {%- if st and st | rejectattr('state', 'eq', 'unavailable') | list | count == 0 -%}
+                {#- A sub-device such as a power strip's "Channel 1" is named after its parent too. -#}
+                {%- set name = device_attr(d, 'name_by_user') or device_attr(d, 'name') -%}
+                {%- set parent = device_attr(d, 'via_device_id') -%}
+                {%- if parent -%}{%- set name = (device_attr(parent, 'name_by_user') or device_attr(parent, 'name')) ~ ' › ' ~ name -%}{%- endif -%}
+                {%- set ns.out = ns.out + [{'id': d, 'device': name, 'integration': i}] -%}
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+        {{ ns.out }}
+      # When each of them was first seen offline. A restart resets every
+      # entity's last_changed, so the time is carried in this sensor's own
+      # attribute, which HA restores at start.
+      first_seen: >
+        {%- set prev = state_attr('sensor.devices_offline_over_a_day', 'first_seen_offline') or {} -%}
+        {%- set ns = namespace(m={}) -%}
+        {%- for o in offline_now -%}
+          {%- set ns.m = dict(ns.m, **{o.id: prev.get(o.id, now().isoformat(timespec='seconds'))}) -%}
+        {%- endfor -%}
+        {{ ns.m }}
+      offline_1d: >
+        {%- set ns = namespace(out=[]) -%}
+        {%- for o in offline_now -%}
+          {%- set since = first_seen[o.id] -%}
+          {%- if now() - as_datetime(since) > timedelta(hours=24) -%}
+            {%- set ns.out = ns.out + [{'device': o.device, 'integration': o.integration, 'since': since}] -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {{ ns.out | sort(attribute='since') }}
+    sensor:
+      - name: Devices offline over a day
+        unique_id: lab_devices_offline_1d
+        state: "{{ offline_1d | count }}"
+        attributes:
+          devices: "{{ offline_1d }}"
+          first_seen_offline: "{{ first_seen }}"
+        unit_of_measurement: devices
+        state_class: measurement
+        icon: mdi:lan-disconnect

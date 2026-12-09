@@ -1,7 +1,463 @@
 title: Networks
 path: networks
 icon: mdi:lan
-type: masonry
-cards:
-  - type: markdown
-    content: "## Lens 4 · Networks (placeholder)"
+type: sections
+max_columns: 3
+sections:
+
+  # Hero: is the network up, and can HA reach its devices?
+  - type: grid
+    column_span: 3
+    cards:
+      - type: heading
+        heading: Lens 4 · Networks
+        heading_style: title
+        icon: mdi:lan
+
+      - type: markdown
+        text_only: true
+        content: >
+          Is the network up, and can Home Assistant reach its devices? The
+          internet link, the Firewalla's two segments, the Zigbee and Z-Wave
+          meshes, and every device that has been unreachable for over a day.
+          Device counts per segment come from betula's LAN inventory
+          (`pub.lan/status/lan-inventory.json`); the Wi-Fi mesh joins when
+          drosera's feed is published
+          ([drosera#348](https://github.com/lentago/drosera/issues/348)).
+          Sensors: `packages/lab_status_networks.yaml`.
+
+      - type: markdown
+        grid_options: { columns: full }
+        # Literal block: a folded (>) block would join the list items onto one line.
+        content: |
+          {%- set ns = namespace(items=[]) -%}
+          {%- set wan = 'binary_sensor.office_firewalla_wan_isp_1_status' -%}
+          {%- if not is_state('binary_sensor.firewalla_system_status', 'on') -%}
+            {%- set ns.items = ns.items + ['🔴 The Firewalla is not reporting (`' ~ states('binary_sensor.firewalla_system_status') ~ '`)'] -%}
+          {%- endif -%}
+          {%- if is_state(wan, 'off') -%}
+            {%- set ns.items = ns.items + ['🔴 The internet link (ISP 1) is **down**'] -%}
+          {%- endif -%}
+          {%- if is_state('binary_sensor.office_firewalla_wan_failover', 'on') -%}
+            {%- set ns.items = ns.items + ['🟠 The Firewalla has failed over from ISP 1'] -%}
+          {%- endif -%}
+          {%- for id, name in [('binary_sensor.office_firewalla_lan_lan_1_status', 'LAN-1'), ('binary_sensor.office_firewalla_lan_iot_status', 'IoT')] -%}
+            {%- if is_state(id, 'off') %}{% set ns.items = ns.items + ['🔴 The ' ~ name ~ ' segment is down'] %}{% endif -%}
+          {%- endfor -%}
+          {%- set loss = states('sensor.office_firewalla_isp_1_ping_packet_loss') -%}
+          {%- set ping = states('sensor.office_firewalla_isp_1_ping_latency') -%}
+          {%- if is_number(loss) and loss | float > 1 -%}
+            {%- set ns.items = ns.items + ['🟠 ' ~ loss ~ '% packet loss to the ISP'] -%}
+          {%- endif -%}
+          {%- if is_number(ping) and ping | float > 50 -%}
+            {%- set ns.items = ns.items + ['🟠 Ping to the ISP is ' ~ ping | round(0) ~ ' ms'] -%}
+          {%- endif -%}
+          {%- set down = states('sensor.office_firewalla_isp_1_speed_test_download') -%}
+          {%- set up = states('sensor.office_firewalla_isp_1_speed_test_upload') -%}
+          {%- if (is_number(down) and down | float < 500) or (is_number(up) and up | float < 20) -%}
+            {%- set fmt = namespace(d=(down | float | round(0)) if is_number(down) else 'no reading',
+                                    u=(up | float | round(0)) if is_number(up) else 'no reading') -%}
+            {%- set ns.items = ns.items + ['🟡 The last speed test was slow: ' ~ fmt.d ~ ' down, ' ~ fmt.u ~ ' up (Mbit/s)'] -%}
+          {%- endif -%}
+          {%- set inv = as_datetime(state_attr('sensor.lan_devices_online', 'generated_at'), none) -%}
+          {%- if not has_value('sensor.lan_devices_online') -%}
+            {%- set ns.items = ns.items + ['🟠 The LAN inventory feed is not reaching HA'] -%}
+          {%- elif inv is none or (now() - inv).total_seconds() > 2 * 3600 -%}
+            {%- set ns.items = ns.items + ['🟠 The LAN inventory feed is stale (written ' ~ (relative_time(inv) ~ ' ago' if inv else 'at an unknown time') ~ ')'] -%}
+          {%- endif -%}
+          {%- set new = states('sensor.lan_devices_new_in_24_hours') | int(0) -%}
+          {%- if new > 0 -%}
+            {%- set ns.items = ns.items + ['🟡 ' ~ new ~ ' new device(s) joined the LAN in the last 24 hours (see the Firewalla app)'] -%}
+          {%- endif -%}
+          {%- if not is_state('sensor.home_assistant_connect_zwa_2_status', 'ready') -%}
+            {%- set ns.items = ns.items + ['🔴 The Z-Wave controller is `' ~ states('sensor.home_assistant_connect_zwa_2_status') ~ '`'] -%}
+          {%- endif -%}
+          {%- set dead = integration_entities('zwave_js') | select('match', 'sensor\\..*_node_status$') | select('is_state', 'dead') | map('state_attr', 'friendly_name') | list -%}
+          {%- if dead -%}
+            {%- set ns.items = ns.items + ['🔴 Z-Wave node(s) dead: ' ~ dead | map('replace', ' Node status', '') | join(', ')] -%}
+          {%- endif -%}
+          {%- set off = state_attr('sensor.devices_offline_over_a_day', 'devices') or [] -%}
+          {%- if off -%}
+            {%- set ns.items = ns.items + ['🟠 ' ~ off | count ~ ' device(s) unreachable for over a day: ' ~ off[:6] | map(attribute='device') | join(', ') ~ (' and ' ~ (off | count - 6) ~ ' more (table below)' if off | count > 6 else '')] -%}
+          {%- endif -%}
+          {%- set lq = namespace(weak=[], read=0) -%}
+          {%- for e in integration_entities('zha') | select('match', 'sensor\\..*_lqi$') -%}
+            {%- if is_number(states(e)) -%}{%- set lq.read = lq.read + 1 -%}{%- endif -%}
+            {%- if is_number(states(e)) and states(e) | int < 100 -%}{%- set lq.weak = lq.weak + [state_attr(e, 'friendly_name') | replace(' LQI', '') ~ ' (' ~ states(e) ~ ')'] -%}{%- endif -%}
+          {%- endfor -%}
+          {%- if lq.weak -%}
+            {%- set ns.items = ns.items + ['🟡 Weak Zigbee link(s), LQI under 100: ' ~ lq.weak | join(', ')] -%}
+          {%- endif -%}
+          {#- The LQI sensors are enabled in the entity registry, not in YAML (#682). -#}
+          {%- if lq.read == 0 -%}
+            {%- set ns.items = ns.items + ['🟡 No Zigbee device reports an LQI: the ZHA LQI sensors are disabled (re-enable them in the entity registry) or the Zigbee network is down'] -%}
+          {%- endif -%}
+          **Needs attention**
+
+          {% if ns.items | count == 0 -%}
+          🟢 Nothing: the internet link and both segments are up, the meshes are healthy, and no device has been unreachable for a day.
+          {%- else -%}
+          - {{ ns.items | join('\n- ') }}
+          {%- endif %}
+
+      - type: heading
+        heading: Internet and Firewalla
+        heading_style: subtitle
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Internet
+        secondary: >
+          {% set w = 'binary_sensor.office_firewalla_wan_isp_1_status' %}
+          {% if is_state(w, 'on') %}ISP 1 up{% elif is_state(w, 'off') %}ISP 1 DOWN{% else %}no data{% endif %}
+          {%- if is_state('binary_sensor.office_firewalla_wan_failover', 'on') %} · failed over{% endif %}
+        icon: mdi:web
+        icon_color: >
+          {% set w = 'binary_sensor.office_firewalla_wan_isp_1_status' %}
+          {% if is_state(w, 'off') %}red{% elif is_state('binary_sensor.office_firewalla_wan_failover', 'on') %}amber
+          {% elif is_state(w, 'on') %}green{% else %}disabled{% endif %}
+        entity: binary_sensor.office_firewalla_wan_isp_1_status
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Latency
+        secondary: >
+          {% set p = states('sensor.office_firewalla_isp_1_ping_latency') %}{% set l = states('sensor.office_firewalla_isp_1_ping_packet_loss') %}
+          {% if is_number(p) %}{{ p | round(0) }} ms · {{ l | float(0) | round(1) }}% loss{% else %}no data{% endif %}
+        icon: mdi:timer-outline
+        icon_color: >
+          {% set p = states('sensor.office_firewalla_isp_1_ping_latency') %}{% set l = states('sensor.office_firewalla_isp_1_ping_packet_loss') %}
+          {% if not is_number(p) %}disabled{% elif l | float(0) > 5 %}red
+          {% elif l | float(0) > 1 or p | float > 50 %}amber{% else %}green{% endif %}
+        entity: sensor.office_firewalla_isp_1_ping_latency
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Speed test
+        secondary: >
+          {% set d = states('sensor.office_firewalla_isp_1_speed_test_download') %}{% set u = states('sensor.office_firewalla_isp_1_speed_test_upload') %}
+          {% if is_number(d) %}↓ {{ d | round(0) }} · ↑ {{ u | float(0) | round(0) }} Mbit/s{% else %}no data{% endif %}
+        icon: mdi:speedometer
+        icon_color: >
+          {% set d = states('sensor.office_firewalla_isp_1_speed_test_download') %}{% set u = states('sensor.office_firewalla_isp_1_speed_test_upload') %}
+          {% if not is_number(d) %}disabled{% elif d | float < 500 or u | float(0) < 20 %}amber{% else %}green{% endif %}
+        entity: sensor.office_firewalla_isp_1_speed_test_download
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Firewalla
+        secondary: >
+          {% if is_state('binary_sensor.firewalla_system_status', 'on') %}online{% else %}{{ states('binary_sensor.firewalla_system_status') }}{% endif %}
+          · {{ states('sensor.office_firewalla_active_alarms') }} alarms
+        icon: mdi:wall-fire
+        icon_color: "{{ 'green' if is_state('binary_sensor.firewalla_system_status', 'on') else 'red' }}"
+        entity: sensor.office_firewalla_active_alarms
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Segments
+        secondary: >
+          {% for id, name in [('binary_sensor.office_firewalla_lan_lan_1_status', 'LAN-1'), ('binary_sensor.office_firewalla_lan_iot_status', 'IoT')] -%}
+          {{ name }} {{ 'up' if is_state(id, 'on') else ('DOWN' if is_state(id, 'off') else '?') }}{{ ' · ' if not loop.last }}
+          {%- endfor %}
+        icon: mdi:lan
+        icon_color: >
+          {% set s = ['binary_sensor.office_firewalla_lan_lan_1_status', 'binary_sensor.office_firewalla_lan_iot_status'] | map('states') | list %}
+          {% if 'off' in s %}red{% elif s | select('eq', 'on') | list | count == 2 %}green{% else %}disabled{% endif %}
+        tap_action: { action: none }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: VPN servers
+        secondary: >
+          {% set on = [('binary_sensor.office_firewalla_vpn_wireguard_status', 'WireGuard'), ('binary_sensor.office_firewalla_vpn_openvpn_status', 'OpenVPN'),
+                       ('binary_sensor.office_firewalla_vpn_amneziawg_status', 'AmneziaWG')] | selectattr(0, 'is_state', 'on') | map(attribute=1) | list %}
+          {{ on | join(', ') ~ ' running' if on else 'none running' }}
+        icon: mdi:vpn
+        icon_color: >
+          {% set on = ['binary_sensor.office_firewalla_vpn_wireguard_status', 'binary_sensor.office_firewalla_vpn_openvpn_status',
+                       'binary_sensor.office_firewalla_vpn_amneziawg_status'] | select('is_state', 'on') | list %}
+          {{ 'blue' if on else 'disabled' }}
+        tap_action: { action: none }
+
+      - type: heading
+        heading: Devices and meshes
+        heading_style: subtitle
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: LAN devices
+        secondary: >
+          {% set e = 'sensor.lan_devices_online' %}{% set t = state_attr(e, 'totals') or {} %}{% set g = as_datetime(state_attr(e, 'generated_at'), none) %}
+          {% if has_value(e) %}{{ states(e) }} online of {{ t.get('devices_total', '?') }} · {{ relative_time(g) ~ ' ago' if g else 'age unknown' }}{% else %}feed unavailable{% endif %}
+        icon: mdi:devices
+        icon_color: >
+          {% set e = 'sensor.lan_devices_online' %}{% set g = as_datetime(state_attr(e, 'generated_at'), none) %}
+          {% if not has_value(e) or g is none %}disabled{% elif (now() - g).total_seconds() > 2 * 3600 %}amber{% else %}green{% endif %}
+        entity: sensor.lan_devices_online
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: LAN-1
+        secondary: >
+          {% set s = (state_attr('sensor.lan_devices_online', 'segments') or {}).get('LAN-1', {}) %}
+          {% if has_value('sensor.lan_1_devices_online') %}{{ states('sensor.lan_1_devices_online') }} online of {{ s.get('devices_total', 0) }}{% else %}no data{% endif %}
+        icon: mdi:lan
+        icon_color: "{{ 'blue' if has_value('sensor.lan_1_devices_online') else 'disabled' }}"
+        entity: sensor.lan_1_devices_online
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: IoT
+        secondary: >
+          {% set s = (state_attr('sensor.lan_devices_online', 'segments') or {}).get('IoT', {}) %}
+          {% if has_value('sensor.iot_devices_online') %}{{ states('sensor.iot_devices_online') }} online of {{ s.get('devices_total', 0) }}{% else %}no data{% endif %}
+        icon: mdi:home-automation
+        icon_color: "{{ 'blue' if has_value('sensor.iot_devices_online') else 'disabled' }}"
+        entity: sensor.iot_devices_online
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: New on the LAN
+        secondary: >
+          {% set n = states('sensor.lan_devices_new_in_24_hours') %}
+          {% if not is_number(n) %}no data{% elif n | int == 0 %}none in 24 hours{% else %}{{ n }} in 24 hours{% endif %}
+        icon: mdi:new-box
+        icon_color: >
+          {% set n = states('sensor.lan_devices_new_in_24_hours') %}
+          {% if not is_number(n) %}disabled{% elif n | int == 0 %}green{% else %}yellow{% endif %}
+        entity: sensor.lan_devices_new_in_24_hours
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Zigbee
+        secondary: >
+          {% set lq = namespace(n=0, min=999, name='') %}
+          {% for e in integration_entities('zha') | select('match', 'sensor\\..*_lqi$') %}{% if is_number(states(e)) %}
+            {% set lq.n = lq.n + 1 %}{% if states(e) | int < lq.min %}{% set lq.min = states(e) | int %}{% set lq.name = state_attr(e, 'friendly_name') | replace(' LQI', '') %}{% endif %}
+          {% endif %}{% endfor %}
+          {% if lq.n %}{{ lq.n }} reporting · weakest {{ lq.name }} ({{ lq.min }}){% else %}no link readings yet{% endif %}
+        icon: mdi:zigbee
+        icon_color: >
+          {% set lq = namespace(min=999) %}
+          {% for e in integration_entities('zha') | select('match', 'sensor\\..*_lqi$') %}{% if is_number(states(e)) and states(e) | int < lq.min %}{% set lq.min = states(e) | int %}{% endif %}{% endfor %}
+          {% if lq.min == 999 %}disabled{% elif lq.min < 100 %}yellow{% else %}green{% endif %}
+        tap_action: { action: none }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Z-Wave
+        secondary: >
+          {% set n = integration_entities('zwave_js') | select('match', 'sensor\\..*_node_status$') | map('states') | list %}
+          {{ states('sensor.home_assistant_connect_zwa_2_status') }}
+          {%- for s in ['alive', 'asleep', 'dead', 'unknown'] if s in n %} · {{ n | select('eq', s) | list | count }} {{ s }}{% endfor %}
+        icon: mdi:z-wave
+        icon_color: >
+          {% set n = integration_entities('zwave_js') | select('match', 'sensor\\..*_node_status$') | map('states') | list %}
+          {% if not is_state('sensor.home_assistant_connect_zwa_2_status', 'ready') or 'dead' in n %}red
+          {% elif 'unknown' in n %}yellow{% else %}green{% endif %}
+        entity: sensor.home_assistant_connect_zwa_2_status
+        tap_action: { action: more-info }
+
+  # Over time
+  - type: grid
+    cards:
+      - type: heading
+        heading: Ping and packet loss, last 7 days
+        heading_style: subtitle
+        icon: mdi:timer-outline
+      - type: custom:apexcharts-card
+        grid_options: { columns: full }
+        graph_span: 7d
+        header: { show: true, show_states: true, colorize_states: true }
+        apex_config:
+          chart: { height: 220 }
+          legend: { show: false }
+        yaxis:
+          - id: ms
+            min: 0
+            decimals: 0
+          - id: loss
+            opposite: true
+            min: 0
+            max: ~5
+            decimals: 1
+        series:
+          - entity: sensor.office_firewalla_isp_1_ping_latency
+            name: Ping
+            yaxis_id: ms
+            type: line
+            stroke_width: 2
+            float_precision: 0
+            group_by: { func: avg, duration: 1h }
+          - entity: sensor.office_firewalla_isp_1_ping_packet_loss
+            name: Loss
+            yaxis_id: loss
+            type: column
+            color: "#f44336"
+            float_precision: 1
+            group_by: { func: max, duration: 1h }
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Speed tests, last 30 days
+        heading_style: subtitle
+        icon: mdi:speedometer
+      - type: custom:apexcharts-card
+        grid_options: { columns: full }
+        graph_span: 30d
+        span: { end: day }
+        header: { show: true, show_states: true, colorize_states: true }
+        apex_config:
+          chart: { height: 220 }
+          legend: { show: false }
+        yaxis:
+          - id: down
+            min: 0
+            decimals: 0
+          - id: up
+            opposite: true
+            min: 0
+            decimals: 0
+        series:
+          - entity: sensor.office_firewalla_isp_1_speed_test_download
+            name: Download
+            yaxis_id: down
+            type: column
+            float_precision: 0
+            statistics: { type: max, period: day }
+          - entity: sensor.office_firewalla_isp_1_speed_test_upload
+            name: Upload
+            yaxis_id: up
+            type: line
+            stroke_width: 2
+            float_precision: 0
+            statistics: { type: max, period: day }
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Devices online by segment, last 7 days
+        heading_style: subtitle
+        icon: mdi:devices
+      - type: custom:apexcharts-card
+        grid_options: { columns: full }
+        graph_span: 7d
+        header: { show: true, show_states: true, colorize_states: true }
+        apex_config:
+          chart: { height: 220 }
+          legend: { show: false }
+          yaxis: { min: 0, forceNiceScale: true, decimalsInFloat: 0 }
+        all_series_config:
+          type: line
+          curve: stepline
+          stroke_width: 2
+          float_precision: 0
+          group_by: { func: last, duration: 1h }
+        series:
+          - entity: sensor.lan_1_devices_online
+            name: LAN-1
+          - entity: sensor.iot_devices_online
+            name: IoT
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Unreachable for over a day
+        heading_style: subtitle
+        icon: mdi:lan-disconnect
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          {%- set off = state_attr('sensor.devices_offline_over_a_day', 'devices') or [] -%}
+          {%- set now_off = (state_attr('sensor.devices_offline_over_a_day', 'first_seen_offline') or {}) | count -%}
+          {%- if not off %}
+          No device has been unreachable for over a day. {{ now_off }} {{ 'is' if now_off == 1 else 'are' }} offline right now, for less than a day.
+          {%- else %}
+          | Device | Integration | Offline since |
+          |---|---|---|
+          {%- for d in off %}
+          | {{ d.device }} | {{ d.integration }} | {{ as_timestamp(d.since) | timestamp_custom('%b %-d, %H:%M') }} |
+          {%- endfor %}
+
+          {{ now_off - off | count }} more offline for less than a day.
+          {%- endif %}
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Zigbee links, weakest first
+        heading_style: subtitle
+        icon: mdi:zigbee
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          Link quality (LQI) runs 0–255; under 100 is weak. A device's reading appears after it next talks.
+
+          | Device | Area | LQI |
+          |---|---|---|
+          {%- set lq = namespace(rows=[], none=[]) -%}
+          {%- for e in integration_entities('zha') | select('match', 'sensor\\..*_lqi$') -%}
+            {%- set row = {'name': state_attr(e, 'friendly_name') | replace(' LQI', ''), 'area': area_name(e) or '—', 'lqi': states(e)} -%}
+            {%- if is_number(states(e)) -%}{%- set lq.rows = lq.rows + [dict(row, lqi=states(e) | int)] -%}{%- else -%}{%- set lq.none = lq.none + [row] -%}{%- endif -%}
+          {%- endfor -%}
+          {%- for r in lq.rows | sort(attribute='lqi') %}
+          | {{ r.name }} | {{ r.area }} | {{ '🟡 ' if r.lqi < 100 }}{{ r.lqi }} |
+          {%- endfor -%}
+          {%- for r in lq.none | sort(attribute='name') %}
+          | {{ r.name }} | {{ r.area }} | no reading |
+          {%- endfor %}
+
+          The Zigbee *Office Switch* is the retired RDM001, still registered
+          ([#552](https://github.com/lentago/epigaea/issues/552)); the live Office Switch is the Z-Wave node.
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Z-Wave nodes
+        heading_style: subtitle
+        icon: mdi:z-wave
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          Battery nodes sleep between wake-ups; only `dead` is a fault.
+
+          | Node | Status |
+          |---|---|
+          | Controller (ZWA-2) | {{ states('sensor.home_assistant_connect_zwa_2_status') }} |
+          {%- for e in integration_entities('zwave_js') | select('match', 'sensor\\..*_node_status$') | sort %}
+          | {{ state_attr(e, 'friendly_name') | replace(' Node status', '') }} | {{ '🔴 ' if is_state(e, 'dead') }}{{ states(e) }} |
+          {%- endfor %}
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Devices unreachable over a day, last 7 days
+        heading_style: subtitle
+        icon: mdi:chart-timeline-variant
+      - type: custom:apexcharts-card
+        grid_options: { columns: full }
+        graph_span: 7d
+        header: { show: true, show_states: true, colorize_states: true }
+        apex_config:
+          chart: { height: 200 }
+          legend: { show: false }
+          yaxis: { min: 0, forceNiceScale: true, decimalsInFloat: 0 }
+        series:
+          - entity: sensor.devices_offline_over_a_day
+            name: Offline over a day
+            type: line
+            curve: stepline
+            stroke_width: 2
+            color: "#ff9800"
+            float_precision: 0
+            group_by: { func: max, duration: 1h }
