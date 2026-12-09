@@ -432,6 +432,14 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.brasenia_status",
+    "friendly_name": "Status",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.christopher_s_s13_connectivity",
     "friendly_name": "Connectivity",
     "area_id": null,
@@ -500,14 +508,6 @@
     "friendly_name": "Status",
     "area_id": null,
     "device_id": "fea1833d9b8de3f0e9c2ef2726cb5d95",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.claytonia_forge_build_status",
-    "friendly_name": "Status",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
     "platform": "proxmoxve",
     "hidden": false
   },
@@ -760,6 +760,14 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.grafana_stack_status",
+    "friendly_name": "Status",
+    "area_id": null,
+    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.guest_room_dot_connectivity",
     "friendly_name": "Connectivity",
     "area_id": null,
@@ -805,6 +813,14 @@
     "area_id": null,
     "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
     "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.k3s_1_status",
+    "friendly_name": "Status",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
     "hidden": false
   },
   {
@@ -869,14 +885,6 @@
     "area_id": null,
     "device_id": "8cbd714807a1f0a8f38d97e57dfa1d36",
     "platform": "tplink",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.lunaria_status",
-    "friendly_name": "Status",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
     "hidden": false
   },
   {
@@ -1440,6 +1448,78 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.storage_local_lvm_pve3_storage_active",
+    "friendly_name": "Storage active",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_lvm_pve3_storage_enabled",
+    "friendly_name": "Storage enabled",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_lvm_pve3_storage_shared",
+    "friendly_name": "Storage shared",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_lvm_pve4_storage_active",
+    "friendly_name": "Storage active",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_lvm_pve4_storage_enabled",
+    "friendly_name": "Storage enabled",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_lvm_pve4_storage_shared",
+    "friendly_name": "Storage shared",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_lvm_pve5_storage_active",
+    "friendly_name": "Storage active",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_lvm_pve5_storage_enabled",
+    "friendly_name": "Storage enabled",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_lvm_pve5_storage_shared",
+    "friendly_name": "Storage shared",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.storage_local_lvm_storage_active_2",
     "friendly_name": "Storage active",
     "area_id": null,
@@ -1449,30 +1529,6 @@
   },
   {
     "entity_id": "binary_sensor.storage_local_lvm_storage_active_3",
-    "friendly_name": "Storage active",
-    "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_local_lvm_storage_active_4",
-    "friendly_name": "Storage active",
-    "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_local_lvm_storage_active_5",
-    "friendly_name": "Storage active",
-    "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_local_lvm_storage_active_6",
     "friendly_name": "Storage active",
     "area_id": null,
     "device_id": "d5bc905049022637782f5b68a34d4f61",
@@ -1496,30 +1552,6 @@
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.storage_local_lvm_storage_enabled_4",
-    "friendly_name": "Storage enabled",
-    "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_local_lvm_storage_enabled_5",
-    "friendly_name": "Storage enabled",
-    "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_local_lvm_storage_enabled_6",
-    "friendly_name": "Storage enabled",
-    "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
     "entity_id": "binary_sensor.storage_local_lvm_storage_shared_2",
     "friendly_name": "Storage shared",
     "area_id": null,
@@ -1536,26 +1568,74 @@
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.storage_local_lvm_storage_shared_4",
-    "friendly_name": "Storage shared",
+    "entity_id": "binary_sensor.storage_local_pve3_storage_active",
+    "friendly_name": "Storage active",
     "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
     "platform": "proxmoxve",
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.storage_local_lvm_storage_shared_5",
-    "friendly_name": "Storage shared",
+    "entity_id": "binary_sensor.storage_local_pve3_storage_enabled",
+    "friendly_name": "Storage enabled",
     "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
     "platform": "proxmoxve",
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.storage_local_lvm_storage_shared_6",
+    "entity_id": "binary_sensor.storage_local_pve3_storage_shared",
     "friendly_name": "Storage shared",
     "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_pve4_storage_active",
+    "friendly_name": "Storage active",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_pve4_storage_enabled",
+    "friendly_name": "Storage enabled",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_pve4_storage_shared",
+    "friendly_name": "Storage shared",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_pve5_storage_active",
+    "friendly_name": "Storage active",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_pve5_storage_enabled",
+    "friendly_name": "Storage enabled",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_local_pve5_storage_shared",
+    "friendly_name": "Storage shared",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
     "platform": "proxmoxve",
     "hidden": false
   },
@@ -1569,30 +1649,6 @@
   },
   {
     "entity_id": "binary_sensor.storage_local_storage_active_3",
-    "friendly_name": "Storage active",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_local_storage_active_4",
-    "friendly_name": "Storage active",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_local_storage_active_5",
-    "friendly_name": "Storage active",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_local_storage_active_6",
     "friendly_name": "Storage active",
     "area_id": null,
     "device_id": "43ee50178ac23062ca65cbee867e8fcc",
@@ -1616,30 +1672,6 @@
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.storage_local_storage_enabled_4",
-    "friendly_name": "Storage enabled",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_local_storage_enabled_5",
-    "friendly_name": "Storage enabled",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_local_storage_enabled_6",
-    "friendly_name": "Storage enabled",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
     "entity_id": "binary_sensor.storage_local_storage_shared_2",
     "friendly_name": "Storage shared",
     "area_id": null,
@@ -1656,26 +1688,74 @@
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.storage_local_storage_shared_4",
-    "friendly_name": "Storage shared",
+    "entity_id": "binary_sensor.storage_neptune_pve3_storage_active",
+    "friendly_name": "Storage active",
     "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
     "platform": "proxmoxve",
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.storage_local_storage_shared_5",
-    "friendly_name": "Storage shared",
+    "entity_id": "binary_sensor.storage_neptune_pve3_storage_enabled",
+    "friendly_name": "Storage enabled",
     "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
     "platform": "proxmoxve",
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.storage_local_storage_shared_6",
+    "entity_id": "binary_sensor.storage_neptune_pve3_storage_shared",
     "friendly_name": "Storage shared",
     "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_neptune_pve4_storage_active",
+    "friendly_name": "Storage active",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_neptune_pve4_storage_enabled",
+    "friendly_name": "Storage enabled",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_neptune_pve4_storage_shared",
+    "friendly_name": "Storage shared",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_neptune_pve5_storage_active",
+    "friendly_name": "Storage active",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_neptune_pve5_storage_enabled",
+    "friendly_name": "Storage enabled",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.storage_neptune_pve5_storage_shared",
+    "friendly_name": "Storage shared",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
     "platform": "proxmoxve",
     "hidden": false
   },
@@ -1689,30 +1769,6 @@
   },
   {
     "entity_id": "binary_sensor.storage_neptune_storage_active_3",
-    "friendly_name": "Storage active",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_neptune_storage_active_4",
-    "friendly_name": "Storage active",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_neptune_storage_active_5",
-    "friendly_name": "Storage active",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_neptune_storage_active_6",
     "friendly_name": "Storage active",
     "area_id": null,
     "device_id": "a9dd84abced3129cab0a3a5b64354c88",
@@ -1736,30 +1792,6 @@
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.storage_neptune_storage_enabled_4",
-    "friendly_name": "Storage enabled",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_neptune_storage_enabled_5",
-    "friendly_name": "Storage enabled",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_neptune_storage_enabled_6",
-    "friendly_name": "Storage enabled",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
     "entity_id": "binary_sensor.storage_neptune_storage_shared",
     "friendly_name": "Storage shared",
     "area_id": null,
@@ -1769,30 +1801,6 @@
   },
   {
     "entity_id": "binary_sensor.storage_neptune_storage_shared_3",
-    "friendly_name": "Storage shared",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_neptune_storage_shared_4",
-    "friendly_name": "Storage shared",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_neptune_storage_shared_5",
-    "friendly_name": "Storage shared",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.storage_neptune_storage_shared_6",
     "friendly_name": "Storage shared",
     "area_id": null,
     "device_id": "a9dd84abced3129cab0a3a5b64354c88",
@@ -1813,14 +1821,6 @@
     "area_id": "basement",
     "device_id": "71689f9f9308a5cdb3b13c266e6a6352",
     "platform": "zha",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.win_11_ws_status",
-    "friendly_name": "Status",
-    "area_id": null,
-    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
-    "platform": "proxmoxve",
     "hidden": false
   },
   {
@@ -1981,6 +1981,38 @@
     "area_id": null,
     "device_id": "cb2f82f7e05c0c803d1a769aa47ab3cb",
     "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.brasenia_create_snapshot",
+    "friendly_name": "Create snapshot",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.brasenia_restart",
+    "friendly_name": "Restart",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.brasenia_start",
+    "friendly_name": "Start",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.brasenia_stop",
+    "friendly_name": "Stop",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
     "hidden": false
   },
   {
@@ -2156,38 +2188,6 @@
     "friendly_name": "Stop",
     "area_id": null,
     "device_id": "fea1833d9b8de3f0e9c2ef2726cb5d95",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.claytonia_forge_build_create_snapshot",
-    "friendly_name": "Create snapshot",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.claytonia_forge_build_restart",
-    "friendly_name": "Restart",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.claytonia_forge_build_start",
-    "friendly_name": "Start",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.claytonia_forge_build_stop",
-    "friendly_name": "Stop",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
     "platform": "proxmoxve",
     "hidden": false
   },
@@ -2424,6 +2424,38 @@
     "hidden": false
   },
   {
+    "entity_id": "button.grafana_stack_create_snapshot",
+    "friendly_name": "Create snapshot",
+    "area_id": null,
+    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.grafana_stack_restart",
+    "friendly_name": "Restart",
+    "area_id": null,
+    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.grafana_stack_start",
+    "friendly_name": "Start",
+    "area_id": null,
+    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.grafana_stack_stop",
+    "friendly_name": "Stop",
+    "area_id": null,
+    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
     "entity_id": "button.guest_room_dot_restart",
     "friendly_name": "Restart",
     "area_id": null,
@@ -2552,6 +2584,38 @@
     "hidden": false
   },
   {
+    "entity_id": "button.k3s_1_create_snapshot",
+    "friendly_name": "Create snapshot",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.k3s_1_restart",
+    "friendly_name": "Restart",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.k3s_1_start",
+    "friendly_name": "Start",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "button.k3s_1_stop",
+    "friendly_name": "Stop",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
     "entity_id": "button.k3s_2_create_snapshot",
     "friendly_name": "Create snapshot",
     "area_id": null,
@@ -2580,38 +2644,6 @@
     "friendly_name": "Stop",
     "area_id": null,
     "device_id": "7e249585bf4b83adce0ff0536d14f889",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.lunaria_create_snapshot",
-    "friendly_name": "Create snapshot",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.lunaria_restart",
-    "friendly_name": "Restart",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.lunaria_start",
-    "friendly_name": "Start",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.lunaria_stop",
-    "friendly_name": "Stop",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
     "platform": "proxmoxve",
     "hidden": false
   },
@@ -3037,38 +3069,6 @@
     "area_id": null,
     "device_id": "71689f9f9308a5cdb3b13c266e6a6352",
     "platform": "zha",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.win_11_ws_create_snapshot",
-    "friendly_name": "Create snapshot",
-    "area_id": null,
-    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.win_11_ws_restart",
-    "friendly_name": "Restart",
-    "area_id": null,
-    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.win_11_ws_start",
-    "friendly_name": "Start",
-    "area_id": null,
-    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.win_11_ws_stop",
-    "friendly_name": "Stop",
-    "area_id": null,
-    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
-    "platform": "proxmoxve",
     "hidden": false
   },
   {
@@ -5416,6 +5416,94 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.brasenia_cpu_usage",
+    "friendly_name": "CPU usage",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.brasenia_disk_usage",
+    "friendly_name": "Disk usage",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.brasenia_max_cpu",
+    "friendly_name": "Max CPU",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.brasenia_max_disk_usage",
+    "friendly_name": "Max disk usage",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.brasenia_max_memory_usage",
+    "friendly_name": "Max memory usage",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.brasenia_memory_usage",
+    "friendly_name": "Memory usage",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.brasenia_memory_usage_percentage",
+    "friendly_name": "Memory usage percentage",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.brasenia_network_input",
+    "friendly_name": "Network input",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.brasenia_network_output",
+    "friendly_name": "Network output",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.brasenia_status",
+    "friendly_name": "Status",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.brasenia_uptime",
+    "friendly_name": "Uptime",
+    "area_id": null,
+    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.button_1_battery",
     "friendly_name": "Battery",
     "area_id": null,
@@ -6020,94 +6108,6 @@
     "friendly_name": "Uptime",
     "area_id": null,
     "device_id": "fea1833d9b8de3f0e9c2ef2726cb5d95",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.claytonia_forge_build_cpu_usage",
-    "friendly_name": "CPU usage",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.claytonia_forge_build_disk_usage",
-    "friendly_name": "Disk usage",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.claytonia_forge_build_max_cpu",
-    "friendly_name": "Max CPU",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.claytonia_forge_build_max_disk_usage",
-    "friendly_name": "Max disk usage",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.claytonia_forge_build_max_memory_usage",
-    "friendly_name": "Max memory usage",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.claytonia_forge_build_memory_usage",
-    "friendly_name": "Memory usage",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.claytonia_forge_build_memory_usage_percentage",
-    "friendly_name": "Memory usage percentage",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.claytonia_forge_build_network_input",
-    "friendly_name": "Network input",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.claytonia_forge_build_network_output",
-    "friendly_name": "Network output",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.claytonia_forge_build_status",
-    "friendly_name": "Status",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.claytonia_forge_build_uptime",
-    "friendly_name": "Uptime",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
     "platform": "proxmoxve",
     "hidden": false
   },
@@ -6720,7 +6720,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.grafana_stack_cpu_usage_2",
+    "entity_id": "sensor.grafana_stack_cpu_usage",
     "friendly_name": "CPU usage",
     "area_id": null,
     "device_id": "2250be7ea783cb9c230f9feece7fbaac",
@@ -6728,7 +6728,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.grafana_stack_disk_usage_2",
+    "entity_id": "sensor.grafana_stack_disk_usage",
     "friendly_name": "Disk usage",
     "area_id": null,
     "device_id": "2250be7ea783cb9c230f9feece7fbaac",
@@ -6736,7 +6736,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.grafana_stack_max_cpu_2",
+    "entity_id": "sensor.grafana_stack_max_cpu",
     "friendly_name": "Max CPU",
     "area_id": null,
     "device_id": "2250be7ea783cb9c230f9feece7fbaac",
@@ -6744,7 +6744,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.grafana_stack_max_disk_usage_2",
+    "entity_id": "sensor.grafana_stack_max_disk_usage",
     "friendly_name": "Max disk usage",
     "area_id": null,
     "device_id": "2250be7ea783cb9c230f9feece7fbaac",
@@ -6752,7 +6752,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.grafana_stack_max_memory_usage_2",
+    "entity_id": "sensor.grafana_stack_max_memory_usage",
     "friendly_name": "Max memory usage",
     "area_id": null,
     "device_id": "2250be7ea783cb9c230f9feece7fbaac",
@@ -6760,7 +6760,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.grafana_stack_memory_usage_2",
+    "entity_id": "sensor.grafana_stack_memory_usage",
     "friendly_name": "Memory usage",
     "area_id": null,
     "device_id": "2250be7ea783cb9c230f9feece7fbaac",
@@ -6768,7 +6768,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.grafana_stack_memory_usage_percentage_2",
+    "entity_id": "sensor.grafana_stack_memory_usage_percentage",
     "friendly_name": "Memory usage percentage",
     "area_id": null,
     "device_id": "2250be7ea783cb9c230f9feece7fbaac",
@@ -6776,7 +6776,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.grafana_stack_network_input_2",
+    "entity_id": "sensor.grafana_stack_network_input",
     "friendly_name": "Network input",
     "area_id": null,
     "device_id": "2250be7ea783cb9c230f9feece7fbaac",
@@ -6784,7 +6784,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.grafana_stack_network_output_2",
+    "entity_id": "sensor.grafana_stack_network_output",
     "friendly_name": "Network output",
     "area_id": null,
     "device_id": "2250be7ea783cb9c230f9feece7fbaac",
@@ -6792,7 +6792,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.grafana_stack_status_2",
+    "entity_id": "sensor.grafana_stack_status",
     "friendly_name": "Status",
     "area_id": null,
     "device_id": "2250be7ea783cb9c230f9feece7fbaac",
@@ -6800,7 +6800,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.grafana_stack_uptime_2",
+    "entity_id": "sensor.grafana_stack_uptime",
     "friendly_name": "Uptime",
     "area_id": null,
     "device_id": "2250be7ea783cb9c230f9feece7fbaac",
@@ -7237,6 +7237,94 @@
     "area_id": null,
     "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
     "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.k3s_1_cpu_usage",
+    "friendly_name": "CPU usage",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.k3s_1_disk_usage",
+    "friendly_name": "Disk usage",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.k3s_1_max_cpu",
+    "friendly_name": "Max CPU",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.k3s_1_max_disk_usage",
+    "friendly_name": "Max disk usage",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.k3s_1_max_memory_usage",
+    "friendly_name": "Max memory usage",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.k3s_1_memory_usage",
+    "friendly_name": "Memory usage",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.k3s_1_memory_usage_percentage",
+    "friendly_name": "Memory usage percentage",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.k3s_1_network_input",
+    "friendly_name": "Network input",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.k3s_1_network_output",
+    "friendly_name": "Network output",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.k3s_1_status",
+    "friendly_name": "Status",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.k3s_1_uptime",
+    "friendly_name": "Uptime",
+    "area_id": null,
+    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
+    "platform": "proxmoxve",
     "hidden": false
   },
   {
@@ -8349,94 +8437,6 @@
     "area_id": null,
     "device_id": "9631b6b4ce7273e2ea22fee521cbedd2",
     "platform": "spook",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.lunaria_cpu_usage",
-    "friendly_name": "CPU usage",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.lunaria_disk_usage",
-    "friendly_name": "Disk usage",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.lunaria_max_cpu",
-    "friendly_name": "Max CPU",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.lunaria_max_disk_usage",
-    "friendly_name": "Max disk usage",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.lunaria_max_memory_usage",
-    "friendly_name": "Max memory usage",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.lunaria_memory_usage",
-    "friendly_name": "Memory usage",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.lunaria_memory_usage_percentage",
-    "friendly_name": "Memory usage percentage",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.lunaria_network_input",
-    "friendly_name": "Network input",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.lunaria_network_output",
-    "friendly_name": "Network output",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.lunaria_status",
-    "friendly_name": "Status",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.lunaria_uptime",
-    "friendly_name": "Uptime",
-    "area_id": null,
-    "device_id": "6cd84157e6b4f3e1ea7968bb4c5644fe",
-    "platform": "proxmoxve",
     "hidden": false
   },
   {
@@ -9744,30 +9744,6 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.storage_local_available_storage_4",
-    "friendly_name": "Available storage",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_available_storage_5",
-    "friendly_name": "Available storage",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_available_storage_6",
-    "friendly_name": "Available storage",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
     "entity_id": "sensor.storage_local_lvm_available_storage_2",
     "friendly_name": "Available storage",
     "area_id": null,
@@ -9784,7 +9760,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.storage_local_lvm_available_storage_4",
+    "entity_id": "sensor.storage_local_lvm_pve3_available_storage",
     "friendly_name": "Available storage",
     "area_id": null,
     "device_id": "d5bc905049022637782f5b68a34d4f61",
@@ -9792,7 +9768,31 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.storage_local_lvm_available_storage_5",
+    "entity_id": "sensor.storage_local_lvm_pve3_storage_usage_percentage",
+    "friendly_name": "Storage usage percentage",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_lvm_pve3_total_storage",
+    "friendly_name": "Total storage",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_lvm_pve3_used_storage",
+    "friendly_name": "Used storage",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_lvm_pve4_available_storage",
     "friendly_name": "Available storage",
     "area_id": null,
     "device_id": "d5bc905049022637782f5b68a34d4f61",
@@ -9800,8 +9800,56 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.storage_local_lvm_available_storage_6",
+    "entity_id": "sensor.storage_local_lvm_pve4_storage_usage_percentage",
+    "friendly_name": "Storage usage percentage",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_lvm_pve4_total_storage",
+    "friendly_name": "Total storage",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_lvm_pve4_used_storage",
+    "friendly_name": "Used storage",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_lvm_pve5_available_storage",
     "friendly_name": "Available storage",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_lvm_pve5_storage_usage_percentage",
+    "friendly_name": "Storage usage percentage",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_lvm_pve5_total_storage",
+    "friendly_name": "Total storage",
+    "area_id": null,
+    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_lvm_pve5_used_storage",
+    "friendly_name": "Used storage",
     "area_id": null,
     "device_id": "d5bc905049022637782f5b68a34d4f61",
     "platform": "proxmoxve",
@@ -9817,30 +9865,6 @@
   },
   {
     "entity_id": "sensor.storage_local_lvm_storage_usage_percentage_3",
-    "friendly_name": "Storage usage percentage",
-    "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_lvm_storage_usage_percentage_4",
-    "friendly_name": "Storage usage percentage",
-    "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_lvm_storage_usage_percentage_5",
-    "friendly_name": "Storage usage percentage",
-    "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_lvm_storage_usage_percentage_6",
     "friendly_name": "Storage usage percentage",
     "area_id": null,
     "device_id": "d5bc905049022637782f5b68a34d4f61",
@@ -9864,30 +9888,6 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.storage_local_lvm_total_storage_4",
-    "friendly_name": "Total storage",
-    "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_lvm_total_storage_5",
-    "friendly_name": "Total storage",
-    "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_lvm_total_storage_6",
-    "friendly_name": "Total storage",
-    "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
     "entity_id": "sensor.storage_local_lvm_used_storage_2",
     "friendly_name": "Used storage",
     "area_id": null,
@@ -9904,26 +9904,98 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.storage_local_lvm_used_storage_4",
-    "friendly_name": "Used storage",
+    "entity_id": "sensor.storage_local_pve3_available_storage",
+    "friendly_name": "Available storage",
     "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
     "platform": "proxmoxve",
     "hidden": false
   },
   {
-    "entity_id": "sensor.storage_local_lvm_used_storage_5",
-    "friendly_name": "Used storage",
+    "entity_id": "sensor.storage_local_pve3_storage_usage_percentage",
+    "friendly_name": "Storage usage percentage",
     "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
     "platform": "proxmoxve",
     "hidden": false
   },
   {
-    "entity_id": "sensor.storage_local_lvm_used_storage_6",
+    "entity_id": "sensor.storage_local_pve3_total_storage",
+    "friendly_name": "Total storage",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_pve3_used_storage",
     "friendly_name": "Used storage",
     "area_id": null,
-    "device_id": "d5bc905049022637782f5b68a34d4f61",
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_pve4_available_storage",
+    "friendly_name": "Available storage",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_pve4_storage_usage_percentage",
+    "friendly_name": "Storage usage percentage",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_pve4_total_storage",
+    "friendly_name": "Total storage",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_pve4_used_storage",
+    "friendly_name": "Used storage",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_pve5_available_storage",
+    "friendly_name": "Available storage",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_pve5_storage_usage_percentage",
+    "friendly_name": "Storage usage percentage",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_pve5_total_storage",
+    "friendly_name": "Total storage",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_local_pve5_used_storage",
+    "friendly_name": "Used storage",
+    "area_id": null,
+    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
     "platform": "proxmoxve",
     "hidden": false
   },
@@ -9937,30 +10009,6 @@
   },
   {
     "entity_id": "sensor.storage_local_storage_usage_percentage_3",
-    "friendly_name": "Storage usage percentage",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_storage_usage_percentage_4",
-    "friendly_name": "Storage usage percentage",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_storage_usage_percentage_5",
-    "friendly_name": "Storage usage percentage",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_storage_usage_percentage_6",
     "friendly_name": "Storage usage percentage",
     "area_id": null,
     "device_id": "43ee50178ac23062ca65cbee867e8fcc",
@@ -9984,30 +10032,6 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.storage_local_total_storage_4",
-    "friendly_name": "Total storage",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_total_storage_5",
-    "friendly_name": "Total storage",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_total_storage_6",
-    "friendly_name": "Total storage",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
     "entity_id": "sensor.storage_local_used_storage_2",
     "friendly_name": "Used storage",
     "area_id": null,
@@ -10017,30 +10041,6 @@
   },
   {
     "entity_id": "sensor.storage_local_used_storage_3",
-    "friendly_name": "Used storage",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_used_storage_4",
-    "friendly_name": "Used storage",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_used_storage_5",
-    "friendly_name": "Used storage",
-    "area_id": null,
-    "device_id": "43ee50178ac23062ca65cbee867e8fcc",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_local_used_storage_6",
     "friendly_name": "Used storage",
     "area_id": null,
     "device_id": "43ee50178ac23062ca65cbee867e8fcc",
@@ -10064,7 +10064,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.storage_neptune_available_storage_4",
+    "entity_id": "sensor.storage_neptune_pve3_available_storage",
     "friendly_name": "Available storage",
     "area_id": null,
     "device_id": "a9dd84abced3129cab0a3a5b64354c88",
@@ -10072,7 +10072,31 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.storage_neptune_available_storage_5",
+    "entity_id": "sensor.storage_neptune_pve3_storage_usage_percentage",
+    "friendly_name": "Storage usage percentage",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_neptune_pve3_total_storage",
+    "friendly_name": "Total storage",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_neptune_pve3_used_storage",
+    "friendly_name": "Used storage",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_neptune_pve4_available_storage",
     "friendly_name": "Available storage",
     "area_id": null,
     "device_id": "a9dd84abced3129cab0a3a5b64354c88",
@@ -10080,8 +10104,56 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.storage_neptune_available_storage_6",
+    "entity_id": "sensor.storage_neptune_pve4_storage_usage_percentage",
+    "friendly_name": "Storage usage percentage",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_neptune_pve4_total_storage",
+    "friendly_name": "Total storage",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_neptune_pve4_used_storage",
+    "friendly_name": "Used storage",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_neptune_pve5_available_storage",
     "friendly_name": "Available storage",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_neptune_pve5_storage_usage_percentage",
+    "friendly_name": "Storage usage percentage",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_neptune_pve5_total_storage",
+    "friendly_name": "Total storage",
+    "area_id": null,
+    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.storage_neptune_pve5_used_storage",
+    "friendly_name": "Used storage",
     "area_id": null,
     "device_id": "a9dd84abced3129cab0a3a5b64354c88",
     "platform": "proxmoxve",
@@ -10097,30 +10169,6 @@
   },
   {
     "entity_id": "sensor.storage_neptune_storage_usage_percentage_3",
-    "friendly_name": "Storage usage percentage",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_neptune_storage_usage_percentage_4",
-    "friendly_name": "Storage usage percentage",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_neptune_storage_usage_percentage_5",
-    "friendly_name": "Storage usage percentage",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_neptune_storage_usage_percentage_6",
     "friendly_name": "Storage usage percentage",
     "area_id": null,
     "device_id": "a9dd84abced3129cab0a3a5b64354c88",
@@ -10144,30 +10192,6 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.storage_neptune_total_storage_4",
-    "friendly_name": "Total storage",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_neptune_total_storage_5",
-    "friendly_name": "Total storage",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_neptune_total_storage_6",
-    "friendly_name": "Total storage",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
     "entity_id": "sensor.storage_neptune_used_storage",
     "friendly_name": "Used storage",
     "area_id": null,
@@ -10177,30 +10201,6 @@
   },
   {
     "entity_id": "sensor.storage_neptune_used_storage_3",
-    "friendly_name": "Used storage",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_neptune_used_storage_4",
-    "friendly_name": "Used storage",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_neptune_used_storage_5",
-    "friendly_name": "Used storage",
-    "area_id": null,
-    "device_id": "a9dd84abced3129cab0a3a5b64354c88",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.storage_neptune_used_storage_6",
     "friendly_name": "Used storage",
     "area_id": null,
     "device_id": "a9dd84abced3129cab0a3a5b64354c88",
