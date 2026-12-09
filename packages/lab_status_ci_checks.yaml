@@ -11,11 +11,12 @@
 # - every attempt counts, so a re-run that fails again counts again;
 # - the window is the last 7 days, by each job's completion time.
 #
-# Runs are listed by creation time. A re-run of a run created in the last 6
-# hours shows up at the next poll, a re-run of an older one at the next daily
-# full listing, and a re-run of a run created more than 7 days ago never, even
-# when it fails inside the window. betula's feed, behind drosera's panels,
-# never sees a re-run of a run created more than 24 hours earlier.
+# Runs are listed by creation time, once completed. A run that completes within
+# 6 hours of its creation shows up at the next poll; one that takes longer (a
+# long queue, a long job, a re-run) at the next daily full listing, up to a day
+# late; a re-run of a run created more than 7 days ago never, even when it
+# fails inside the window. betula's feed, behind drosera's panels, never sees a
+# run that completes or is re-run more than 24 hours after its creation.
 #
 # Source
 # ------
@@ -36,7 +37,7 @@
 # listing about 45 calls and 25 MB; each new run costs one small jobs call,
 # about 12 an hour. At four polls an hour that is about 120 requests an hour,
 # under 3% of the token's 5,000, and about 120 MB a day. The first fill after
-# deploy reads about 2,000 runs, at most 200 a poll within a 40-second budget,
+# deploy reads about 2,000 runs, at most 200 a poll within a 35-second budget,
 # over about three hours. The script stops reading when the token's remaining
 # rate drops below 1,000, so the other Lens 2 and Lens 5 sensors keep their
 # share.

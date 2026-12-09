@@ -295,7 +295,7 @@ jobs_reads() {
 
 @test "what a poll read survives the poll being killed mid-read" {
   # Home Assistant kills a command that outlives command_timeout. One worker
-  # reads two runs a batch, newest first: 201 and 101, then 102, which hangs.
+  # reads one run a batch, newest first: 201, 101, then 102, which hangs.
   export LAB_CI_WORKERS=1
   scenario '.slow = {"/repos/lentago/alpha/actions/runs/102/jobs": 30}'
   run timeout 3 python3 "$SCRIPT"

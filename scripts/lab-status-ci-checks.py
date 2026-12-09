@@ -24,12 +24,15 @@ whole week every poll would download about 25 MB each time (#702). GitHub
 returns at most 1,000 runs for a filtered list, so a range holding more is
 split in two until each part fits, and a long list's pages are fetched at once.
 
-A run is listed by when it was created. A re-run of a run created in the last
-6 hours shows up at the next poll; a re-run of an older one waits for the
-next daily full listing (LAB_CI_FULL_EVERY_S); a re-run of a run created more
-than 7 days ago is never read, even when it fails inside the window. betula's
-feed, behind drosera's panels, lists runs created in the last 24 hours, so it
-never sees a re-run of a run older than that.
+A run is listed by when it was created, and only once it has completed. A
+run that completes within 6 hours of its creation shows up at the next poll.
+One that takes longer, from a long queue, a long job or a re-run, waits for
+the next daily full listing (LAB_CI_FULL_EVERY_S), so its failures can show up
+to a day late. GitHub-hosted jobs stop at 6 hours, so in this fleet that is
+mostly re-runs. A re-run of a run created more than 7 days ago is never read,
+even when it fails inside the window. betula's feed, behind drosera's panels,
+lists runs created in the last 24 hours, so it never sees a run that completes
+or is re-run more than a day after its creation.
 
 For every run attempt it has not seen, it reads the run's jobs with
 `filter=all` (every attempt's jobs, one call per run) and keeps only the
@@ -37,12 +40,16 @@ failed ones. What it has read is cached in the state file, so a run costs one
 jobs call once. A run whose attempt number goes up is read again.
 
 A poll reads at most LAB_CI_MAX_READS (200) runs, newest first, and stops
-early when its time budget (LAB_CI_BUDGET_S, 40 s from the start of the poll,
-inside the package's 60 s command_timeout) runs out, GitHub's remaining rate
+early when its time budget (LAB_CI_BUDGET_S, 35 s from the start of the poll)
+runs out, GitHub's remaining rate
 drops below LAB_CI_MIN_REMAINING (1,000), or GitHub answers 401, 403 or 429;
 the next poll carries on. The state is saved after the listing and after
 every batch, so a poll that Home Assistant's command_timeout kills keeps what
-it read. Any other error on one run skips that run; after three polls of
+it read. A batch is one run per worker, so the batch in flight when the budget
+runs out ends within one 10-second request timeout: a poll that starts reading
+finishes in about 45 s, inside the package's 60 s command_timeout. The listing
+itself is bounded only by those request timeouts; it takes about 4 s, or 17 s
+for the daily full listing. Any other error on one run skips that run; after three polls of
 errors it is set aside as unreadable (`unreadable_runs`), so one bad run
 cannot keep the first fill from finishing. The first fill after the package
 deploys has about 2,000 runs to read, so it takes ten or more polls, about
@@ -115,7 +122,7 @@ SECRET_KEY = "github_lab_status_auth"
 API_ROOT = os.environ.get("LAB_CI_API_ROOT", "https://api.github.com").rstrip("/")
 STATE_PATH = Path(os.environ.get("LAB_CI_STATE", "/config/.lab-status/ci-checks.json"))
 SECRETS_PATH = Path(os.environ.get("LAB_CI_SECRETS", "/config/secrets.yaml"))
-BUDGET_S = float(os.environ.get("LAB_CI_BUDGET_S", "40"))
+BUDGET_S = float(os.environ.get("LAB_CI_BUDGET_S", "35"))
 FRESH_S = float(os.environ.get("LAB_CI_FRESH_S", "300"))
 MIN_REMAINING = int(os.environ.get("LAB_CI_MIN_REMAINING", "1000"))
 LIST_CAP = int(os.environ.get("LAB_CI_LIST_CAP", "1000"))  # GitHub's cap on a filtered run list
@@ -326,7 +333,7 @@ def refresh(state, gh, now, started):
             return key, None, exc
 
     with ThreadPoolExecutor(WORKERS) as pool:
-        for i in range(0, len(todo), WORKERS * 2):
+        for i in range(0, len(todo), WORKERS):
             if time.monotonic() - started > BUDGET_S:
                 if i == 0:
                     error = f"listing took over {BUDGET_S:.0f} s; reading resumes next poll"
@@ -334,7 +341,7 @@ def refresh(state, gh, now, started):
             if gh.remaining is not None and gh.remaining < MIN_REMAINING:
                 error = f"GitHub rate below {MIN_REMAINING}; reading resumes next poll"
                 break
-            for key, jobs, exc in pool.map(read, todo[i:i + WORKERS * 2]):
+            for key, jobs, exc in pool.map(read, todo[i:i + WORKERS]):
                 attempt, updated = listed[key][:2]
                 if exc is None:
                     state["runs"][key] = {"a": attempt, "f": failed_jobs(jobs, updated)}
