@@ -148,4 +148,6 @@ The source is the Android companion app's **Last notification** sensor on the Ga
 
 ## `github_activity.yaml` — GitHub activity counts
 
-Six REST sensors against GitHub's search API, all `org:lentago`: open PRs, open issues, and over the last 7 days commits, merged PRs, opened issues and closed issues. They feed Lens 2 (Repos) of the Lentago Lab Status dashboard (#674). Counts only, public repos only. Auth is a read-only fine-grained PAT for the `lentago` owner, kept as `github_lab_status_auth` in `secrets.yaml` (full `Bearer ...` header value; see `secrets.yaml.example`). Polled every 300 s, about 1.2 of the 30 requests a minute the search API allows. Until the secret holds a real token the sensors read unavailable and the card shows "no data".
+Co-authored with Claude: Chris directs and reviews this package; Claude wrote the sensors, the dashboard lens and this section.
+
+Six REST sensors against GitHub's search API, all `org:lentago`: open PRs, open issues, and over the last 7 days commits, merged PRs, opened issues and closed issues. They feed Lens 2 (Repos) of the Lentago Lab Status dashboard (#674). Counts only, public repos only. Auth is a read-only fine-grained PAT for the `lentago` owner, kept as `github_lab_status_auth` in `secrets.yaml` (full `Bearer ...` header value; see `secrets.yaml.example`). Polled every 300 s, about 1.2 of the 30 requests a minute the search API allows. A response without a count (no or wrong token, rate limit) makes the sensor unavailable, not 0, and the card shows "no data".
