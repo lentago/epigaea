@@ -24,7 +24,7 @@
 # newest archive is older than that job allows. The feed does not say which
 # job covers which guest, so the limits follow kalmia's job schedules:
 #   haos-4h            VM 100 (HAOS), every 4 hours     → stale after 8 hours
-#   workstation-daily  VM 102 (xubuntu-ws), daily 02:00 → stale after 48 hours
+#   workstation-daily  VM 102 (xws), daily 02:00       → stale after 48 hours
 #   guests-weekly      the rest, Sundays 03:00          → stale after 8 days
 # A guest in a job with no archive at all counts as stale too. Change
 # `limit_hours` when a job's schedule changes; the lens reads it from the
