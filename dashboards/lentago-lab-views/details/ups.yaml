@@ -67,7 +67,7 @@ cards:
       - type: markdown
         content: >
           **Topology:** CyberPower CP1500PFCLCDa connected USB to neptune
-          (NAS), which runs `nut-server` as the NUT master. The five PVE
+          (NAS), which runs `nut-server` as the NUT master. The three PVE
           nodes run `upsmon` as secondaries against neptune. NUT
           passwords live at `/root/nut-secrets/` on neptune. HA's NUT
           integration provides these sensors + a power-event automation.
