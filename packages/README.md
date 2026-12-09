@@ -181,7 +181,7 @@ Sensors for Lens 4 (Networks) of the Lentago Lab Status dashboard (#674). The Fi
 - `sensor.devices_offline_over_a_day` counts devices whose every entity has been unavailable for more than 24 hours. It covers the integrations that reach hardware on the LAN or a mesh (ZHA, Z-Wave JS, ESPHome, TP-Link, Tuya, Hubspace, WeMo, Sonos, Roku, Nest, Blink, Rachio, IPP, NUT). It checks every 10 minutes. A restart resets every entity's `last_changed`, so the sensor keeps the time it first saw each device offline in its own `first_seen_offline` attribute, which HA restores at start. The list therefore fills 24 hours after the package first deploys. Phones, presence trackers, Alexa devices and Withings are left out on purpose: whether a person's device is reachable is presence, and the lens does not show presence.
 - `sensor.wi_fi_mesh_aps_up` and `sensor.wi_fi_clients` read drosera's Wi-Fi mesh feed (`http://pub.lan/status/wifi-mesh.json`, drosera#348), polled every 5 minutes. The first carries the feed's `generated_at`, `summary` and `nodes` (per access point: name, up, backhaul, backhaul quality, client count) as attributes. The feed holds counts only, no client names or addresses. The lens flags it as stale after 30 minutes, because a partial scrape leaves the old file in place.
 
-The 20 ZHA LQI sensors the lens reads were enabled in the entity registry for this lens on 2026-12-09. They are registry state, not YAML, and the RSSI sensors stay disabled. The Wi-Fi mesh feed (drosera#348) joins this package once it is published.
+The 20 ZHA LQI sensors the lens reads were enabled in the entity registry for this lens on 2026-12-09. They are registry state, not YAML, and the RSSI sensors stay disabled.
 
 ## `lab_status_backups.yaml` — Backups lens sensors
 

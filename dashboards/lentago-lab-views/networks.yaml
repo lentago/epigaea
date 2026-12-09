@@ -74,6 +74,9 @@ sections:
               {%- set ns.items = ns.items + ['🟠 The Wi-Fi mesh feed is stale (written ' ~ (relative_time(mg) ~ ' ago' if mg else 'at an unknown time') ~ ')'] -%}
             {%- endif -%}
             {%- set aps = state_attr(m, 'nodes') or [] -%}
+            {%- if not aps -%}
+              {%- set ns.items = ns.items + ['🟠 The Wi-Fi mesh feed lists no access points'] -%}
+            {%- endif -%}
             {%- set apdown = aps | rejectattr('up') | map(attribute='name') | list -%}
             {%- if apdown -%}
               {%- set ns.items = ns.items + ['🔴 Wi-Fi access point(s) down: ' ~ apdown | join(', ')] -%}
@@ -291,12 +294,14 @@ sections:
         secondary: >
           {% set m = 'sensor.wi_fi_mesh_aps_up' %}{% set aps = state_attr(m, 'nodes') or [] %}
           {% set weak = aps | selectattr('up') | selectattr('backhaul_quality', 'eq', 'degraded') | list %}
-          {% if has_value(m) %}{{ states(m) }} of {{ aps | count }} APs up{{ ' · ' ~ weak | count ~ ' degraded' if weak }}{% else %}feed unavailable{% endif %}
+          {% if not has_value(m) %}feed unavailable{% elif not aps %}no access points listed
+          {% else %}{{ states(m) }} of {{ aps | count }} APs up{{ ' · ' ~ weak | count ~ ' degraded' if weak else '' }}{% endif %}
         icon: mdi:access-point-network
         icon_color: >
           {% set m = 'sensor.wi_fi_mesh_aps_up' %}{% set aps = state_attr(m, 'nodes') or [] %}
           {% set g = as_datetime(state_attr(m, 'generated_at'), none) %}
           {% if not has_value(m) or g is none %}disabled{% elif aps | rejectattr('up') | list %}red
+          {% elif not aps %}amber
           {% elif aps | selectattr('up') | selectattr('backhaul_quality', 'eq', 'degraded') | list
              or (now() - g).total_seconds() > 1800 %}amber{% else %}green{% endif %}
         entity: sensor.wi_fi_mesh_aps_up
@@ -392,7 +397,7 @@ sections:
   - type: grid
     cards:
       - type: heading
-        heading: Devices online by segment, and Wi-Fi clients, last 7 days
+        heading: Devices online by segment, last 7 days
         heading_style: subtitle
         icon: mdi:devices
       - type: custom:apexcharts-card
@@ -414,8 +419,6 @@ sections:
             name: LAN-1
           - entity: sensor.iot_devices_online
             name: IoT
-          - entity: sensor.wi_fi_clients
-            name: Wi-Fi clients
 
   - type: grid
     cards:
@@ -451,8 +454,10 @@ sections:
         content: |
           {%- set aps = state_attr('sensor.wi_fi_mesh_aps_up', 'nodes') or [] -%}
           {%- set q = {'good': '🟢 good', 'degraded': '🟠 degraded', 'down': '🔴 down', 'none': '—'} -%}
-          {%- if not aps %}
+          {%- if not has_value('sensor.wi_fi_mesh_aps_up') %}
           No access-point data: the Wi-Fi mesh feed is not reaching HA.
+          {%- elif not aps %}
+          The Wi-Fi mesh feed lists no access points.
           {%- else %}
           | Access point | State | Backhaul | Link | Clients |
           |---|---|---|---|---|
