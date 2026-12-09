@@ -180,8 +180,7 @@ dashboards/
     ├── backups.yaml             ← Lens 6: vzdump per guest, overdue and uncovered guests, HA backups, neptune pool, disks and scrub, off-site copy (packages/lab_status_backups.yaml, #674)
     ├── issues.yaml              ← Lens 7: queue (alarm + low batteries + GitHub issues by type, #674)
     └── details/
-        ├── pve.yaml             ← (one per fleet member that has detail)
-        ├── pve2.yaml … pve5.yaml
+        ├── pve3.yaml … pve5.yaml ← (one per fleet member that has detail)
         ├── haos.yaml
         ├── grafana-stack.yaml
         └── ups.yaml

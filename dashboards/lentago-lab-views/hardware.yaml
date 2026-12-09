@@ -16,43 +16,9 @@ cards:
 
       # Row 2 — PVE cluster
       - type: grid
-        columns: 5
+        columns: 3
         square: false
         cards:
-          - type: custom:mushroom-template-card
-            primary: pve
-            secondary: >
-              {% if is_state('binary_sensor.pve_status', 'on') %}
-                cpu {{ states('sensor.pve_cpu_usage') | int(0) }}% · mem {{ states('sensor.pve_memory_usage_percentage') | int(0) }}%
-              {% else %}DOWN{% endif %}
-            icon: mdi:server
-            icon_color: >
-              {% if not is_state('binary_sensor.pve_status', 'on') %}red
-              {% else %}
-                {% set m = states('sensor.pve_memory_usage_percentage') | float(0) %}
-                {% if m > 85 %}red{% elif m > 70 %}amber{% else %}green{% endif %}
-              {% endif %}
-            entity: binary_sensor.pve_status
-            tap_action: { action: navigate, navigation_path: /dashboard-lentago-lab-status/pve-detail }
-            hold_action: { action: more-info }
-
-          - type: custom:mushroom-template-card
-            primary: pve2
-            secondary: >
-              {% if is_state('binary_sensor.pve2_status_2', 'on') %}
-                cpu {{ states('sensor.pve2_cpu_usage_2') | int(0) }}% · mem {{ states('sensor.pve2_memory_usage_percentage_2') | int(0) }}%
-              {% else %}DOWN{% endif %}
-            icon: mdi:server
-            icon_color: >
-              {% if not is_state('binary_sensor.pve2_status_2', 'on') %}red
-              {% else %}
-                {% set m = states('sensor.pve2_memory_usage_percentage_2') | float(0) %}
-                {% if m > 85 %}red{% elif m > 70 %}amber{% else %}green{% endif %}
-              {% endif %}
-            entity: binary_sensor.pve2_status_2
-            tap_action: { action: navigate, navigation_path: /dashboard-lentago-lab-status/pve2-detail }
-            hold_action: { action: more-info }
-
           - type: custom:mushroom-template-card
             primary: pve3
             secondary: >

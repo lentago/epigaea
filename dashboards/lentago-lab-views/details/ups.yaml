@@ -13,7 +13,7 @@ cards:
         secondary: >
           {% set st = states('sensor.cyberpower_status_data') %}
           {% set label = 'Online' if st == 'OL' else ('On battery' if st == 'OB' else st) %}
-          NUT master on neptune (usbhid-ups) · PVE×5 wired as secondaries · {{ label }}
+          NUT master on neptune (usbhid-ups) · PVE×3 wired as secondaries · {{ label }}
         icon: mdi:power-plug
         icon_color: >
           {% set st = states('sensor.cyberpower_status_data') %}
@@ -67,7 +67,7 @@ cards:
       - type: markdown
         content: >
           **Topology:** CyberPower CP1500PFCLCDa connected USB to neptune
-          (NAS), which runs `nut-server` as the NUT master. The five PVE
+          (NAS), which runs `nut-server` as the NUT master. The three PVE
           nodes run `upsmon` as secondaries against neptune. NUT
           passwords live at `/root/nut-secrets/` on neptune. HA's NUT
           integration provides these sensors + a power-event automation.

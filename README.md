@@ -301,7 +301,7 @@ A `time_pattern` automation (`GitOps: Poll and deploy`) triggers `shell_command.
 
 Portfolio-grade infrastructure status page surfacing NAS health, Proxmox VM metrics, smart home coordinator status, and device telemetry in a single scrollable view. Seven sections:
 1. **Neptune (UGREEN DXP2800)** — server status, RAID pool health, disk temps and power-on hours, CPU/RAM/fan/LAN throughput
-2. **Proxmox (pve)** — node CPU/memory/disk, HAOS and grafana-stack VM health, backup schedule
+2. **Proxmox** — node CPU/memory/disk, HAOS and grafana-stack VM health, backup schedule
 3. **Coordinators** — ZWA-2, ZBT-2, and both Konnected ESPHome alarm panels with WiFi RSSI
 4. **Battery Health** — 8-device grid with amber (<40%) and red (<20%) color thresholds
 5. **Printer** — HP M477fdw CMYK toner levels with warning colors
