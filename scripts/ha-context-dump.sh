@@ -6,7 +6,10 @@ readonly CONTEXT_DIR="${WORKTREE}/context"
 readonly REPO_OWNER="lentago"
 readonly REPO_NAME="epigaea"
 readonly SECRETS_FILE="/config/secrets.yaml"
-readonly LOG_FILE="/config/ha-context-dump.log"
+readonly LOG_FILE="${CONTEXT_DUMP_LOG:-/config/ha-context-dump.log}"
+# gitops-sync.sh's lock, held for the whole dump (#683): see take_gitops_lock.
+readonly GITOPS_LOCK="${CONTEXT_DUMP_GITOPS_LOCK:-/config/.gitops-sync.lock}"
+readonly GITOPS_LOCK_WAIT_S="${CONTEXT_DUMP_LOCK_WAIT_S:-40}"
 readonly LOG_MAX_BYTES=1048576
 readonly STORAGE="/config/.storage"
 
@@ -28,6 +31,30 @@ rotate_log() {
       mv "$LOG_FILE" "${LOG_FILE}.1"
     fi
   fi
+}
+
+# The context mirror is a git worktree of /config, so its fetch, checkout and
+# push share one ref store with gitops-sync's `git fetch origin`. The periodic
+# dump (hours: /6) and the gitops poll (minutes: /5) start in the same second,
+# and two git processes writing that ref store at once can fail on a ref lock
+# (#683). So the dump holds gitops-sync's own lock while it runs. gitops-sync
+# takes it with `flock -n`, so a poll that finds the dump running just skips.
+# The dump waits for a running deploy, but only GITOPS_LOCK_WAIT_S seconds,
+# because HA stops a shell_command after 60; if the wait runs out it skips with
+# a WARN and the next trigger takes the snapshot. It retries `flock -n` rather
+# than using `flock -w`, which BusyBox's flock lacks: `-n` is what gitops-sync
+# already relies on in the same container.
+take_gitops_lock() {
+  local waited=0
+  exec 8>"$GITOPS_LOCK"
+  until flock -n 8; do
+    if (( waited >= GITOPS_LOCK_WAIT_S )); then
+      log WARN "gitops-sync held its lock for ${GITOPS_LOCK_WAIT_S}s; skipping this dump, the next trigger takes it"
+      exit 0
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
 }
 
 # Read the items array from a storage-collection-style .storage file
@@ -182,12 +209,14 @@ main() {
     log ERROR "Secrets file not found at $SECRETS_FILE"
     exit 1
   fi
-  for cmd in jq git curl; do
+  for cmd in jq git curl flock; do
     if ! command -v "$cmd" &>/dev/null; then
       log ERROR "Required command not found: $cmd"
       exit 1
     fi
   done
+
+  take_gitops_lock
 
   # Reset worktree to origin/main
   log INFO "Resetting worktree to origin/main"

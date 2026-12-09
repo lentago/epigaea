@@ -170,3 +170,56 @@ JSON
   [ "$(echo "$output" | jq -c '.dashboards')" = "[]" ]
   [ "$(echo "$output" | jq -c '.configs')" = "{}" ]
 }
+
+# --- take_gitops_lock (#683) ------------------------------------------------
+#
+# The dump holds gitops-sync's lock so their git calls never overlap. Each
+# test runs the function in a fresh bash that sources the script with the lock,
+# log and wait overridden, so nothing touches /config.
+
+lock_env() {
+  export CONTEXT_DUMP_GITOPS_LOCK="${BATS_TEST_TMPDIR}/gitops-sync.lock"
+  export CONTEXT_DUMP_LOG="${BATS_TEST_TMPDIR}/ha-context-dump.log"
+  export CONTEXT_DUMP_LOCK_WAIT_S="$1"
+}
+
+# Hold the lock for $1 seconds in the background, as a running gitops-sync
+# would, and return once it is held.
+hold_lock() {
+  flock "$CONTEXT_DUMP_GITOPS_LOCK" sleep "$1" &
+  local _
+  for _ in $(seq 100); do
+    flock -n "$CONTEXT_DUMP_GITOPS_LOCK" true || return 0
+    sleep 0.05
+  done
+  return 1
+}
+
+take_lock_then_echo() {
+  bash -c 'source "$1"; take_gitops_lock; echo locked' _ "${BATS_TEST_DIRNAME}/../scripts/ha-context-dump.sh"
+}
+
+@test "take_gitops_lock takes a free lock at once" {
+  lock_env 1
+  run take_lock_then_echo
+  [ "$status" -eq 0 ]
+  [ "$output" = "locked" ]
+}
+
+@test "take_gitops_lock waits for a lock released within the wait" {
+  lock_env 5
+  hold_lock 1
+  run take_lock_then_echo
+  [ "$status" -eq 0 ]
+  [ "$output" = "locked" ]
+}
+
+@test "take_gitops_lock skips with a WARN, exit 0, when gitops-sync keeps the lock" {
+  lock_env 1
+  hold_lock 4
+  run take_lock_then_echo
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"[WARN] gitops-sync held its lock for 1s; skipping this dump"* ]]
+  [[ "$output" != *locked* ]]
+  grep -q '\[WARN\] gitops-sync held its lock' "$CONTEXT_DUMP_LOG"
+}
