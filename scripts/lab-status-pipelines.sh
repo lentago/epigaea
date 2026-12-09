@@ -15,7 +15,10 @@
 #   gitops_last_failure    time of the last ERROR line
 #   deployed_sha           short SHA checked out in /config
 #   deployed_at            commit time of that SHA
-#   saved_copies           deploys that saved UI edits before resetting them (#619)
+#   saved_copies_7d        deploys in the last 7 days that saved UI edits
+#                          before resetting them (#619). The saved copies are
+#                          never pruned, so an all-time count would never clear.
+#   last_saved_copy        time of the newest saved copy
 #   context_snapshot_at    commit time of the newest context/ change deployed
 #   context_dump_outcome   pushed | unchanged | error | unknown
 #   context_dump_last_run  time the last context dump started
@@ -34,7 +37,8 @@ SAVE_ROOT="${LAB_SAVE_ROOT:-${CONFIG_DIR}/.gitops-sync-saved}"
 readonly TS_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
 
 # Both logs rotate to <name>.1 at 1 MB. Print the rotated file, then the live
-# one, so the newest line is last.
+# one, so the newest line is last. main() reads each log once and the helpers
+# below take its lines on stdin.
 log_lines() {
   local f="$1"
   if [[ -f "${f}.1" ]]; then cat "${f}.1"; fi
@@ -50,17 +54,16 @@ line_ts() {
   if [[ "$ts" =~ $TS_RE ]]; then printf '%s' "$ts"; fi
 }
 
-# The timestamp of the newest line in a log that matches an extended regex.
+# The timestamp of the newest line on stdin that matches an extended regex.
 last_ts() {
-  local file="$1" pattern="$2" line
-  line=$(log_lines "$file" | grep -E -- "$pattern" | tail -n 1)
+  local pattern="$1" line
+  line=$(grep -E -- "$pattern" | tail -n 1)
   line_ts "$line"
 }
 
 gitops_outcome() {
   local line
-  line=$(log_lines "$GITOPS_LOG" \
-    | grep -E '\] \[(INFO|ERROR)\] (no-op, up to date|Config validated\.|Rollback complete|Config check failed|Expected branch|git fetch failed|origin/main not found|SUPERVISOR_TOKEN is not set)' \
+  line=$(grep -E '\] \[(INFO|ERROR)\] (no-op, up to date|Config validated\.|Rollback complete|Config check failed|Expected branch|git fetch failed|origin/main not found|SUPERVISOR_TOKEN is not set)' \
     | tail -n 1)
   case "$line" in
     "") echo unknown ;;
@@ -73,8 +76,7 @@ gitops_outcome() {
 
 context_dump_outcome() {
   local line
-  line=$(log_lines "$DUMP_LOG" \
-    | grep -E '\] \[(INFO|ERROR)\] (Pushed branch|No changes since last snapshot)|\] \[ERROR\] ' \
+  line=$(grep -E '\] \[(INFO|ERROR)\] (Pushed branch|No changes since last snapshot)|\] \[ERROR\] ' \
     | tail -n 1)
   case "$line" in
     "") echo unknown ;;
@@ -84,12 +86,15 @@ context_dump_outcome() {
   esac
 }
 
-saved_copies() {
+# gitops-sync.sh names each saved copy by its UTC stamp, e.g.
+# 20261209T050000Z. Print the names as a JSON array; jq in main() dates them.
+saved_stamps() {
+  local d
   if [[ -d "$SAVE_ROOT" ]]; then
-    find "$SAVE_ROOT" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' '
-  else
-    echo 0
-  fi
+    find "$SAVE_ROOT" -mindepth 1 -maxdepth 1 -type d | while IFS= read -r d; do
+      printf '%s\n' "${d##*/}"
+    done
+  fi | jq -Rn '[inputs]'
 }
 
 git_cfg() {
@@ -97,26 +102,33 @@ git_cfg() {
 }
 
 main() {
-  local newest_line pinned=""
-  newest_line=$(log_lines "$GITOPS_LOG" | tail -n 1)
+  local gitops dump newest_line pinned=""
+  gitops=$(log_lines "$GITOPS_LOG")
+  dump=$(log_lines "$DUMP_LOG")
+  newest_line=$(tail -n 1 <<<"$gitops")
   if [[ -f "${CONFIG_DIR}/.ha-version" ]]; then
     pinned=$(tr -d '[:space:]' < "${CONFIG_DIR}/.ha-version")
   fi
 
   jq -cn \
-    --arg gitops_outcome "$(gitops_outcome)" \
+    --arg gitops_outcome "$(gitops_outcome <<<"$gitops")" \
     --arg gitops_last_run "$(line_ts "$newest_line")" \
-    --arg gitops_last_deploy "$(last_ts "$GITOPS_LOG" '\] \[INFO\] Config validated\.')" \
-    --arg gitops_last_failure "$(last_ts "$GITOPS_LOG" '\] \[ERROR\] ')" \
+    --arg gitops_last_deploy "$(last_ts '\] \[INFO\] Config validated\.' <<<"$gitops")" \
+    --arg gitops_last_failure "$(last_ts '\] \[ERROR\] ' <<<"$gitops")" \
     --arg deployed_sha "$(git_cfg rev-parse --short=7 HEAD)" \
     --arg deployed_at "$(git_cfg log -1 --format=%cI)" \
-    --argjson saved_copies "$(saved_copies)" \
+    --argjson saved "$(saved_stamps)" \
     --arg context_snapshot_at "$(git_cfg log -1 --format=%cI -- context/)" \
-    --arg context_dump_outcome "$(context_dump_outcome)" \
-    --arg context_dump_last_run "$(last_ts "$DUMP_LOG" '\] \[INFO\] Starting HA context dump')" \
-    --arg context_dump_last_failure "$(last_ts "$DUMP_LOG" '\] \[ERROR\] ')" \
+    --arg context_dump_outcome "$(context_dump_outcome <<<"$dump")" \
+    --arg context_dump_last_run "$(last_ts '\] \[INFO\] Starting HA context dump' <<<"$dump")" \
+    --arg context_dump_last_failure "$(last_ts '\] \[ERROR\] ' <<<"$dump")" \
     --arg pinned_ha_version "$pinned" \
-    '$ARGS.named | with_entries(if .value == "" then .value = null else . end)'
+    '($saved | map(select(test("^[0-9]{8}T[0-9]{6}Z$")) | strptime("%Y%m%dT%H%M%SZ") | mktime)) as $t
+     | $ARGS.named
+     | del(.saved)
+     | with_entries(if .value == "" then .value = null else . end)
+     | .saved_copies_7d = ($t | map(select(. >= now - 7 * 86400)) | length)
+     | .last_saved_copy = ($t | max | if . == null then null else todate end)'
 }
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then

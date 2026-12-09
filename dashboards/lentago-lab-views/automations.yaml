@@ -52,8 +52,10 @@ sections:
             {%- elif dump is none or (now() - dump).total_seconds() > 7 * 3600 -%}
               {%- set ns.items = ns.items + ['🟠 No context dump has started in over 7 hours (they run every 6)'] -%}
             {%- endif -%}
-            {%- if (state_attr(g, 'saved_copies') | int(0)) > 0 -%}
-              {%- set ns.items = ns.items + ['🟠 ' ~ state_attr(g, 'saved_copies') ~ ' deploy(s) reset UI edits and saved copies under `/config/.gitops-sync-saved/` (#619)'] -%}
+            {%- set saved = state_attr(g, 'saved_copies_7d') | int(0) -%}
+            {%- if saved > 0 -%}
+              {%- set last = as_datetime(state_attr(g, 'last_saved_copy'), none) -%}
+              {%- set ns.items = ns.items + ['🟠 ' ~ saved ~ ' deploy(s) in 7 days reset UI edits, saved under `/config/.gitops-sync-saved/`' ~ (', the last ' ~ relative_time(last) ~ ' ago' if last else '') ~ ' (#619)'] -%}
             {%- endif -%}
             {%- set pin = state_attr(g, 'pinned_ha_version') -%}
             {%- set inst = state_attr('update.home_assistant_core_update', 'installed_version') -%}
@@ -69,13 +71,23 @@ sections:
           {%- endif -%}
           {%- set errs = states('sensor.ha_errors_today') | int(0) -%}
           {%- if errs > 0 -%}
-            {%- set src = (state_attr('sensor.ha_errors_today', 'recent') or []) | map(attribute='source') | unique | list -%}
-            {%- set ns.items = ns.items + ['🟠 ' ~ errs ~ ' error(s) in the HA log today' ~ (', most recently from `' ~ src[-3:] | join('`, `') ~ '`' if src else '')] -%}
+            {%- set src = (state_attr('sensor.ha_errors_today', 'recent') or []) | reverse | map(attribute='source') | unique | list -%}
+            {%- set ns.items = ns.items + ['🟠 ' ~ errs ~ ' error(s) in the HA log today' ~ (', most recently from `' ~ src[:3] | join('`, `') ~ '`' if src else '')] -%}
           {%- endif -%}
-          {%- set broken = states.automation | selectattr('state', 'in', ['unavailable', 'unknown']) | map(attribute='name') | list -%}
-          {%- set off = states.automation | selectattr('state', 'eq', 'off') | map(attribute='name') | list -%}
-          {%- if broken -%}{%- set ns.items = ns.items + ['🔴 Automation(s) failed to load: ' ~ broken | join(', ')] -%}{%- endif -%}
-          {%- if off -%}{%- set ns.items = ns.items + ['🟠 Automation(s) turned off: ' ~ off | join(', ')] -%}{%- endif -%}
+          {#- An automation removed from config stays in the entity registry as an
+              unavailable entity with `restored: true`: an orphan, not a load failure. -#}
+          {%- set au = namespace(broken=[], orphan=[], off=[]) -%}
+          {%- for a in states.automation -%}
+            {%- if a.state in ['unavailable', 'unknown'] -%}
+              {%- if a.attributes.get('restored') -%}{%- set au.orphan = au.orphan + [a.name] -%}{%- else -%}{%- set au.broken = au.broken + [a.name] -%}{%- endif -%}
+            {%- elif a.state == 'off' -%}{%- set au.off = au.off + [a.name] -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if au.broken -%}{%- set ns.items = ns.items + ['🔴 Automation(s) failed to load: ' ~ au.broken | join(', ')] -%}{%- endif -%}
+          {%- if au.off -%}{%- set ns.items = ns.items + ['🟠 Automation(s) turned off: ' ~ au.off | join(', ')] -%}{%- endif -%}
+          {%- if au.orphan -%}
+            {%- set ns.items = ns.items + ['🟡 ' ~ au.orphan | count ~ ' automation(s) gone from config but still in the entity registry; remove them under Settings → Entities: ' ~ au.orphan | join(', ')] -%}
+          {%- endif -%}
           {%- set missing = state_attr('sensor.watchman_missing_entities', 'entities') or [] -%}
           {%- if missing -%}
             {%- set ns.items = ns.items + ['🟠 Config references ' ~ missing | count ~ ' missing or unavailable entit' ~ ('y' if missing | count == 1 else 'ies') ~ ': `' ~ missing | map(attribute='id') | join('`, `') ~ '`'] -%}
@@ -212,15 +224,22 @@ sections:
         grid_options: { columns: 6 }
         primary: Automations
         secondary: >
-          {% set all = states.automation | list %}
-          {% set off = all | selectattr('state', 'eq', 'off') | list | count %}
-          {% set broken = all | selectattr('state', 'in', ['unavailable', 'unknown']) | list | count %}
-          {{ all | count }} loaded{% if broken %} · {{ broken }} broken{% endif %}{% if off %} · {{ off }} off{% endif %}{% if not off and not broken %} · all on{% endif %}
+          {%- set au = namespace(on=0, off=0, broken=0, orphan=0) -%}
+          {%- for a in states.automation -%}
+            {%- if a.state in ['unavailable', 'unknown'] -%}
+              {%- if a.attributes.get('restored') -%}{%- set au.orphan = au.orphan + 1 -%}{%- else -%}{%- set au.broken = au.broken + 1 -%}{%- endif -%}
+            {%- elif a.state == 'off' -%}{%- set au.off = au.off + 1 -%}{%- else -%}{%- set au.on = au.on + 1 -%}{%- endif -%}
+          {%- endfor -%}
+          {{ au.on }} on{% if au.off %} · {{ au.off }} off{% endif %}{% if au.broken %} · {{ au.broken }} broken{% endif %}{% if au.orphan %} · {{ au.orphan }} orphaned{% endif %}
         icon: mdi:robot-outline
         icon_color: >
-          {% set all = states.automation | list %}
-          {% if all | selectattr('state', 'in', ['unavailable', 'unknown']) | list | count %}red
-          {% elif all | selectattr('state', 'eq', 'off') | list | count %}amber{% else %}green{% endif %}
+          {%- set au = namespace(off=0, broken=0, orphan=0) -%}
+          {%- for a in states.automation -%}
+            {%- if a.state in ['unavailable', 'unknown'] -%}
+              {%- if a.attributes.get('restored') -%}{%- set au.orphan = au.orphan + 1 -%}{%- else -%}{%- set au.broken = au.broken + 1 -%}{%- endif -%}
+            {%- elif a.state == 'off' -%}{%- set au.off = au.off + 1 -%}{%- endif -%}
+          {%- endfor -%}
+          {% if au.broken %}red{% elif au.off %}amber{% elif au.orphan %}yellow{% else %}green{% endif %}
         tap_action: { action: navigate, navigation_path: /config/automation/dashboard }
 
       - type: custom:mushroom-template-card
@@ -249,11 +268,12 @@ sections:
         grid_options: { columns: 6 }
         primary: Discarded UI edits
         secondary: >
-          {% set n = state_attr('sensor.gitops_sync', 'saved_copies') %}
-          {% if n is none %}no data{% elif n | int == 0 %}none saved{% else %}{{ n }} deploy{{ 's' if n | int > 1 }} saved copies{% endif %}
+          {% set n = state_attr('sensor.gitops_sync', 'saved_copies_7d') %}
+          {% set last = as_datetime(state_attr('sensor.gitops_sync', 'last_saved_copy'), none) %}
+          {% if n is none %}no data{% elif n | int == 0 %}none in 7 days{% else %}{{ n }} in 7 days{% endif %}{% if last %} · last {{ relative_time(last) }} ago{% endif %}
         icon: mdi:content-save-alert-outline
         icon_color: >
-          {% set n = state_attr('sensor.gitops_sync', 'saved_copies') %}
+          {% set n = state_attr('sensor.gitops_sync', 'saved_copies_7d') %}
           {% if n is none %}disabled{% elif n | int == 0 %}green{% else %}amber{% endif %}
         entity: sensor.gitops_sync
         tap_action: { action: more-info }
@@ -327,8 +347,8 @@ sections:
           - entity: sensor.epigaea_ci_failures_7d
             name: CI failures
           - entity: sensor.gitops_sync
-            attribute: saved_copies
-            name: Saved edits
+            attribute: saved_copies_7d
+            name: Saved edits, 7 days
             unit: ""
 
   - type: grid
@@ -363,7 +383,8 @@ sections:
           |---|---|---|
           {%- set t = namespace(never=[], ran=[]) -%}
           {%- for a in states.automation -%}
-            {%- if a.attributes.get('last_triggered') -%}{%- set t.ran = t.ran + [a] -%}{%- else -%}{%- set t.never = t.never + [a] -%}{%- endif -%}
+            {%- if a.attributes.get('restored') -%}
+            {%- elif a.attributes.get('last_triggered') -%}{%- set t.ran = t.ran + [a] -%}{%- else -%}{%- set t.never = t.never + [a] -%}{%- endif -%}
           {%- endfor -%}
           {%- for a in (t.never + (t.ran | sort(attribute='attributes.last_triggered')))[:15] %}
           | {{ a.name }} | {{ a.state }} | {{ relative_time(a.attributes.last_triggered) ~ ' ago' if a.attributes.get('last_triggered') else 'never' }} |

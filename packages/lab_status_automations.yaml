@@ -45,7 +45,8 @@ command_line:
         - gitops_last_failure
         - deployed_sha
         - deployed_at
-        - saved_copies
+        - saved_copies_7d
+        - last_saved_copy
         - context_snapshot_at
         - context_dump_outcome
         - context_dump_last_run

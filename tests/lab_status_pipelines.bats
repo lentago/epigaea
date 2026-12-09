@@ -89,12 +89,23 @@ EOF
   [ "$(field context_dump_last_failure)" = 2026-12-09T12:00:02Z ]
 }
 
-@test "git facts, saved copies and the version pin" {
-  mkdir -p "$CFG/.gitops-sync-saved/20261208T010000Z" "$CFG/.gitops-sync-saved/20261209T010000Z"
+@test "git facts and the version pin" {
   [ "$(field deployed_sha)" = "$(git -C "$CFG" rev-parse --short=7 HEAD)" ]
   [ "$(field context_snapshot_at)" != null ]
-  [ "$(field saved_copies)" = 2 ]
   [ "$(field pinned_ha_version)" = 2026.12.0 ]
+}
+
+@test "saved copies count the last 7 days only, and the newest is dated" {
+  recent=$(date -u +%Y%m%dT%H%M%SZ)
+  mkdir -p "$CFG/.gitops-sync-saved/20200101T000000Z" "$CFG/.gitops-sync-saved/$recent" \
+    "$CFG/.gitops-sync-saved/not-a-stamp"
+  [ "$(field saved_copies_7d)" = 1 ]
+  [ "$(field last_saved_copy)" = "$(date -u -d "$(echo "$recent" | sed -E 's/(....)(..)(..)T(..)(..)(..)Z/\1-\2-\3 \4:\5:\6/')" +%Y-%m-%dT%H:%M:%SZ)" ]
+}
+
+@test "no saved copies read 0 and null" {
+  [ "$(field saved_copies_7d)" = 0 ]
+  [ "$(field last_saved_copy)" = null ]
 }
 
 @test "output is a single line of JSON" {
