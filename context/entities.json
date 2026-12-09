@@ -5504,6 +5504,14 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.backup_status_feed",
+    "friendly_name": "Backup status feed",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.basement_audio_input_format",
     "friendly_name": "Audio input format",
     "area_id": null,
@@ -6480,6 +6488,14 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.devices_offline_over_a_day",
+    "friendly_name": "Devices offline over a day",
+    "area_id": null,
+    "device_id": null,
+    "platform": "template",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.door_lamp_lqi",
     "friendly_name": "LQI",
     "area_id": null,
@@ -7072,6 +7088,22 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.guests_in_no_backup_job",
+    "friendly_name": "Guests in no backup job",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.guests_with_a_stale_backup",
+    "friendly_name": "Guests with a stale backup",
+    "area_id": null,
+    "device_id": null,
+    "platform": "template",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.ha_core_version",
     "friendly_name": "HA Core Version",
     "area_id": null,
@@ -7408,6 +7440,14 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.iot_devices_online",
+    "friendly_name": "IoT devices online",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.issues",
     "friendly_name": "Total",
     "area_id": null,
@@ -7621,6 +7661,30 @@
     "area_id": null,
     "device_id": "12c8ae2c56930eed864c0da47972132b",
     "platform": "sonos",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lan_1_devices_online",
+    "friendly_name": "LAN-1 devices online",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lan_devices_new_in_24_hours",
+    "friendly_name": "LAN devices new in 24 hours",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.lan_devices_online",
+    "friendly_name": "LAN devices online",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
     "hidden": false
   },
   {
@@ -9165,6 +9229,14 @@
     "area_id": null,
     "device_id": "d81355516cb935f396c7033ac00d4788",
     "platform": "nut",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.orphan_backup_archives",
+    "friendly_name": "Orphan backup archives",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
     "hidden": false
   },
   {
@@ -12109,6 +12181,14 @@
     "area_id": null,
     "device_id": "9631b6b4ce7273e2ea22fee521cbedd2",
     "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.vzdump_failures_in_7_days",
+    "friendly_name": "vzdump failures in 7 days",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
     "hidden": false
   },
   {
