@@ -115,6 +115,9 @@ recorder:
       - sensor.*_active_notification_count
     entities:
       - sensor.sms_inbox
+      # packages/lab_status_backups.yaml: the whole backup status feed (about
+      # 8 KB) as attributes, renewed hourly. The count sensors carry history.
+      - sensor.backup_status_feed
     # packages/lab_status_automations.yaml turns on system_log fire_event so it
     # can count errors. Each event carries the full log message, which can
     # quote anything (text-message content included), so the events stay out

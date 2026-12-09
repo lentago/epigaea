@@ -182,3 +182,15 @@ Sensors for Lens 4 (Networks) of the Lentago Lab Status dashboard (#674). The Fi
 
 The 20 ZHA LQI sensors the lens reads were enabled in the entity registry for this lens on 2026-12-09. They are registry state, not YAML, and the RSSI sensors stay disabled. The Wi-Fi mesh feed (drosera#348) joins this package once it is published.
 
+## `lab_status_backups.yaml` — Backups lens sensors
+
+Co-authored with Claude: Chris directs and reviews this package; Claude wrote the sensors, the dashboard lens and this section.
+
+Sensors for Lens 6 (Backups) of the Lentago Lab Status dashboard (#674). They read kalmia's backup status feed (`http://pub.lan/status/backups.json`, kalmia#428, documented in kalmia's `docs/backup-status.md`), which pve4 writes every hour. The feed lists every guest by VMID with its newest vzdump archive on neptune and whether a job covers it, plus the cluster's jobs, task failures, orphaned archives and neptune's btrfs scrub state. It carries no guest names; the lens takes those from HA's own proxmoxve devices.
+
+- `sensor.backup_status_feed` is a REST sensor polled every 10 minutes. Its state is the feed's `generated_at`, and its attributes hold the feed's `vzdump`, `nas` and `offsite` sections. At about 8 KB it is excluded from the recorder in `configuration.yaml`.
+- `sensor.guests_in_no_backup_job`, `sensor.vzdump_failures_in_7_days` and `sensor.orphan_backup_archives` are REST counts from the same feed, recorded so the lens can chart them over 30 days.
+- `sensor.guests_with_a_stale_backup` counts guests in a job whose newest archive is older than the job allows, and lists their VMIDs in `vmids`. The feed does not say which job covers which guest, so the limits follow kalmia's job schedules: 8 hours for the HAOS VM (100, `haos-4h`), 48 hours for the workstation (102, `workstation-daily`) and 8 days for the rest (`guests-weekly`). They are set once, in the package's `limit_hours` variable, and the lens reads them from the sensor's attributes. Change them when a job's schedule changes.
+
+A response that is not schema 1 makes every sensor here unavailable rather than 0.
+

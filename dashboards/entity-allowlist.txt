@@ -31,3 +31,10 @@ sensor.lan_1_devices_online
 sensor.iot_devices_online
 sensor.lan_devices_new_in_24_hours
 sensor.devices_offline_over_a_day
+
+# --- Pending: packages/lab_status_backups.yaml (Lens 6 · Backups, #674) ---
+sensor.backup_status_feed
+sensor.guests_in_no_backup_job
+sensor.vzdump_failures_in_7_days
+sensor.orphan_backup_archives
+sensor.guests_with_a_stale_backup

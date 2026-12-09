@@ -1,0 +1,106 @@
+# Lab Status — Backups lens sensors (Lens 6 · Backups, backups.yaml). Part of #674.
+#
+# The backup status feed
+# ----------------------
+# kalmia's `kalmia-backup-status.timer` on pve4 (kalmia#428, docs/backup-status.md)
+# writes http://pub.lan/status/backups.json every hour. It lists every
+# non-template guest in the cluster by VMID with its newest vzdump archive on
+# neptune, whether any enabled job covers it, the cluster's vzdump jobs, task
+# failures, archives of guests that no longer exist, and neptune's btrfs scrub
+# state. HA's proxmoxve integration only sees the newest backup task per node,
+# so this feed is what notices a guest that drops out of a job.
+#
+# The feed carries statuses, times and counts only, no guest names. The lens
+# names guests from HA's own proxmoxve devices.
+#
+# `sensor.backup_status_feed` holds the whole feed as attributes (about 8 KB),
+# and configuration.yaml keeps it out of the recorder. The count sensors
+# below are the ones with history. A response that is not schema 1 makes every
+# sensor here unavailable rather than 0.
+#
+# Stale backups
+# -------------
+# `sensor.guests_with_a_stale_backup` counts guests in a backup job whose
+# newest archive is older than that job allows. The feed does not say which
+# job covers which guest, so the limits follow kalmia's job schedules:
+#   haos-4h            VM 100 (HAOS), every 4 hours     → stale after 8 hours
+#   workstation-daily  VM 102 (xubuntu-ws), daily 02:00 → stale after 48 hours
+#   guests-weekly      the rest, Sundays 03:00          → stale after 8 days
+# A guest in a job with no archive at all counts as stale too. Change
+# `limit_hours` when a job's schedule changes; the lens reads it from the
+# sensor's attribute, so this is the only place it is set.
+
+rest:
+  - resource: http://pub.lan/status/backups.json
+    scan_interval: 600
+    timeout: 15
+    sensor:
+      - name: Backup status feed
+        unique_id: lab_backup_status_feed
+        value_template: "{{ value_json.generated_at }}"
+        device_class: timestamp
+        availability: &backups_ok >-
+          {{ value_json is defined and value_json.schema is defined and value_json.schema == 1
+             and value_json.vzdump is defined }}
+        json_attributes:
+          - vzdump
+          - nas
+          - offsite
+        icon: mdi:file-clock-outline
+      - name: Guests in no backup job
+        unique_id: lab_backup_guests_uncovered
+        value_template: "{{ value_json.vzdump.guests | rejectattr('covered') | list | count }}"
+        availability: *backups_ok
+        unit_of_measurement: guests
+        state_class: measurement
+        icon: mdi:backup-restore
+      - name: vzdump failures in 7 days
+        unique_id: lab_backup_vzdump_failures_7d
+        value_template: "{{ value_json.vzdump.task_failures_7d }}"
+        availability: *backups_ok
+        unit_of_measurement: tasks
+        state_class: measurement
+        icon: mdi:alert-circle-outline
+      - name: Orphan backup archives
+        unique_id: lab_backup_orphan_archives
+        value_template: "{{ value_json.vzdump.orphan_archives }}"
+        availability: *backups_ok
+        unit_of_measurement: archives
+        state_class: measurement
+        icon: mdi:archive-alert-outline
+
+template:
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+      # No `to`: fires on attribute changes too, i.e. on every new feed.
+      - trigger: state
+        entity_id: sensor.backup_status_feed
+    variables:
+      # Hours a guest's newest archive may reach before it counts as stale,
+      # by VMID (string keys: attributes come back from a restart as JSON).
+      # Anything not listed uses `default_limit`. See the header.
+      limit_hours: "{{ {'100': 8, '102': 48} }}"
+      default_limit: 192
+      stale: >-
+        {%- set ns = namespace(v=[]) -%}
+        {%- for g in (state_attr('sensor.backup_status_feed', 'vzdump') or {}).get('guests', []) if g.covered -%}
+          {%- if g.age_hours is none or g.age_hours > limit_hours.get(g.vmid | string, default_limit) -%}
+            {%- set ns.v = ns.v + [g.vmid] -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {{ ns.v }}
+    sensor:
+      - name: Guests with a stale backup
+        unique_id: lab_backup_guests_stale
+        state: "{{ stale | count }}"
+        availability: "{{ has_value('sensor.backup_status_feed') }}"
+        attributes:
+          vmids: "{{ stale }}"
+          limit_hours: "{{ limit_hours }}"
+          default_limit_hours: "{{ default_limit }}"
+        unit_of_measurement: guests
+        state_class: measurement
+        icon: mdi:clock-alert-outline
