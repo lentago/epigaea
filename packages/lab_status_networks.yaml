@@ -16,7 +16,11 @@
 # `sensor.devices_offline_over_a_day` counts devices whose every entity has
 # been unavailable for more than 24 hours, across the integrations that talk
 # to hardware on the LAN or a mesh. A device flapping on wall power (the play
-# room bulbs) stays off the list. It checks every 10 minutes and remembers when
+# room bulbs) stays off the list. Devices expected to be unreachable are
+# named in `skip` and never counted (#696): the play room lights' power
+# switch, switch.bonus_room, and its four Hue bulbs whenever that switch is
+# not on (off, or itself unreadable), since they then have no power or none
+# that can be seen. It checks every 10 minutes and remembers when
 # each device was first seen offline, because a restart resets last_changed.
 # The list fills 24 hours after this package first deploys. Phones, presence
 # trackers, Alexa devices and Withings are left out on purpose: whether a
@@ -116,7 +120,12 @@ template:
     variables:
       # Devices whose every entity is unavailable right now.
       offline_now: >
-        {%- set ns = namespace(out=[], seen=[]) -%}
+        {#- Expected to be unreachable, so never counted (#696): the play room
+            power switch, and its four bulbs whenever it is not on. -#}
+        {%- set bulbs = ['light.playroom_1', 'light.playroom_2', 'light.playroom_3', 'light.playroom_4'] -%}
+        {%- set skip_entities = ['switch.bonus_room'] + ([] if is_state('switch.bonus_room', 'on') else bulbs) -%}
+        {%- set skip = skip_entities | map('device_id') | reject('none') | list -%}
+        {%- set ns = namespace(out=[], seen=skip) -%}
         {%- for i in ['zha', 'zwave_js', 'esphome', 'tplink', 'tuya', 'hubspace', 'wemo', 'sonos', 'roku', 'nest', 'blink', 'rachio', 'ipp', 'nut'] -%}
           {%- for d in integration_entities(i) | map('device_id') | reject('none') | unique -%}
             {%- if d not in ns.seen -%}
