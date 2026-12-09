@@ -1,7 +1,420 @@
 title: Smart Home
 path: smart-home
 icon: mdi:home-automation
-type: masonry
-cards:
-  - type: markdown
-    content: "## Lens 3 · Smart Home (placeholder)"
+type: sections
+max_columns: 3
+sections:
+
+  # Hero: the alarm, what needs attention now, and the rooms as objects
+  - type: grid
+    column_span: 3
+    cards:
+      - type: heading
+        heading: Lens 3 · Smart Home
+        heading_style: title
+        icon: mdi:home-automation
+
+      - type: markdown
+        text_only: true
+        content: >
+          Is the house secure, comfortable and dry? The rooms right now, the
+          last day of doors and lights, and the last week of temperature,
+          humidity and furnace runtime. Media players are left out until
+          the Sonos ids are fixed
+          ([#544](https://github.com/lentago/epigaea/issues/544)).
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 12 }
+        primary: Home alarm
+        secondary: >
+          {% set s = states('alarm_control_panel.home_alarm') %}
+          {{ s | replace('_', ' ') }}{% if has_value('alarm_control_panel.home_alarm') %}
+          · {{ relative_time(states.alarm_control_panel.home_alarm.last_changed) }}{% endif %}
+        icon: mdi:shield-home
+        icon_color: >
+          {% set s = states('alarm_control_panel.home_alarm') %}
+          {% if s in ['triggered', 'pending'] %}red
+          {% elif s in ['unavailable', 'unknown'] %}disabled
+          {% elif s == 'disarmed' %}green{% else %}amber{% endif %}
+        entity: alarm_control_panel.home_alarm
+        tap_action: { action: more-info }
+
+      - type: markdown
+        grid_options: { columns: 24 }
+        content: >
+          {%- set doors = [
+            ('binary_sensor.main_panel_front_door', 'Front door'),
+            ('binary_sensor.main_panel_sliding_door', 'Sliding door'),
+            ('binary_sensor.main_panel_garage_door', 'Garage entry door'),
+            ('binary_sensor.main_panel_basement_door', 'Basement door'),
+            ('cover.garage_door_1_door', 'Garage door 1'),
+            ('cover.garage_door_2_door', 'Garage door 2')] -%}
+          {%- set ns = namespace(items=[]) -%}
+          {%- set alarm = states('alarm_control_panel.home_alarm') -%}
+          {%- if alarm in ['triggered', 'pending'] %}{% set ns.items = ns.items + ['🔴 Alarm is **' ~ alarm ~ '**'] %}{% endif -%}
+          {%- if is_state('switch.alarm_panel_56ac70_siren', 'on') %}{% set ns.items = ns.items + ['🔴 Siren is sounding'] %}{% endif -%}
+          {%- for id, name in [('binary_sensor.water_heater_leak', 'water heater'), ('binary_sensor.hvac_pump_leak', 'HVAC pump')] -%}
+            {%- if is_state(id, 'on') %}{% set ns.items = ns.items + ['🔴 Water at the ' ~ name ~ ' (' ~ relative_time(states[id].last_changed) ~ ')'] %}{% endif -%}
+          {%- endfor -%}
+          {%- for id, name in doors -%}
+            {%- if states(id) in ['on', 'open', 'opening'] %}{% set ns.items = ns.items + [('🔴 ' if alarm.startswith('armed') else '🟠 ') ~ name ~ ' open for ' ~ relative_time(states[id].last_changed)] %}{% endif -%}
+          {%- endfor -%}
+          {%- for id, name in [('sensor.water_heater_leak_temperature', 'Basement (water heater)'), ('sensor.hvac_pump_leak_temperature', 'Basement (HVAC pump)')] -%}
+            {%- if is_number(states(id)) and states(id) | float < 45 %}{% set ns.items = ns.items + ['🔴 ' ~ name ~ ' at ' ~ states(id) | round(0) ~ '°F, freeze risk'] %}{% endif -%}
+          {%- endfor -%}
+          {%- for id, name in [('climate.upstairs', 'Upstairs'), ('climate.downstairs', 'Downstairs')] -%}
+            {%- set cur = state_attr(id, 'current_temperature') -%}{%- set tgt = state_attr(id, 'temperature') -%}
+            {%- if states(id) in ['unavailable', 'unknown'] %}{% set ns.items = ns.items + ['🟠 ' ~ name ~ ' thermostat offline'] %}
+            {%- elif is_state(id, 'heat') and is_number(cur) and is_number(tgt) and cur | float < tgt | float - 2 -%}
+              {%- set ns.items = ns.items + ['🟠 ' ~ name ~ ' is ' ~ cur ~ '°F, ' ~ (tgt | float - cur | float) | round(0) ~ '° below its ' ~ tgt ~ '°F setpoint'] -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- for id, name in [('sensor.upstairs_humidity', 'Upstairs'), ('sensor.downstairs_humidity', 'Downstairs')] -%}
+            {%- if is_number(states(id)) and (states(id) | float < 30 or states(id) | float > 60) %}{% set ns.items = ns.items + ['🟡 ' ~ name ~ ' humidity ' ~ states(id) ~ '%'] %}{% endif -%}
+          {%- endfor -%}
+          **Needs attention**
+
+          {% if ns.items | count == 0 -%}
+          🟢 Nothing: doors and garage closed, no water, temperatures and humidity in range.
+          {%- else -%}
+          {%- for i in ns.items %}- {{ i }}
+          {% endfor -%}
+          {%- endif %}
+
+      - type: heading
+        heading: Rooms
+        heading_style: subtitle
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Entry
+        secondary: >
+          front door {{ 'open' if is_state('binary_sensor.main_panel_front_door', 'on') else 'closed' }}
+          · lights {{ 'on' if is_state('binary_sensor.entry_lights_on', 'on') else 'off' }}
+        icon: mdi:door
+        icon_color: >
+          {% if is_state('binary_sensor.main_panel_front_door', 'on') %}amber
+          {% elif is_state('binary_sensor.entry_lights_on', 'on') %}yellow{% else %}disabled{% endif %}
+        entity: binary_sensor.main_panel_front_door
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Kitchen
+        secondary: >
+          {% set n = states('sensor.lights_on_kitchen_count') | int(0) %}
+          {{ 'lights off' if n == 0 else n ~ ' light' ~ ('s' if n > 1 else '') ~ ' on' }}
+        icon: mdi:silverware-fork-knife
+        icon_color: "{{ 'yellow' if states('sensor.lights_on_kitchen_count') | int(0) > 0 else 'disabled' }}"
+        entity: sensor.lights_on_kitchen_count
+        tap_action: { action: none }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Family room
+        secondary: >
+          {% set n = states('sensor.lights_on_family_room_count') | int(0) %}
+          {{ 'lights off' if n == 0 else n ~ ' light' ~ ('s' if n > 1 else '') ~ ' on' }}
+          · slider {{ 'open' if is_state('binary_sensor.main_panel_sliding_door', 'on') else 'closed' }}
+        icon: mdi:sofa
+        icon_color: >
+          {% if is_state('binary_sensor.main_panel_sliding_door', 'on') %}amber
+          {% elif states('sensor.lights_on_family_room_count') | int(0) > 0 %}yellow{% else %}disabled{% endif %}
+        entity: binary_sensor.main_panel_sliding_door
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Office
+        secondary: >
+          {% set n = states('sensor.lights_on_office_count') | int(0) %}
+          {{ 'lights off' if n == 0 else n ~ ' light' ~ ('s' if n > 1 else '') ~ ' on' }}{% if is_state('switch.meeting_button_in_meeting', 'on') %} · in a meeting{% endif %}
+        icon: mdi:desk
+        icon_color: >
+          {% if is_state('switch.meeting_button_in_meeting', 'on') %}red
+          {% elif states('sensor.lights_on_office_count') | int(0) > 0 %}yellow{% else %}disabled{% endif %}
+        entity: sensor.lights_on_office_count
+        tap_action: { action: none }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Hallway
+        secondary: >
+          {% set n = states('sensor.lights_on_hallway_count') | int(0) %}
+          {{ 'lights off' if n == 0 else n ~ ' light' ~ ('s' if n > 1 else '') ~ ' on' }}
+        icon: mdi:stairs
+        icon_color: "{{ 'yellow' if states('sensor.lights_on_hallway_count') | int(0) > 0 else 'disabled' }}"
+        entity: sensor.lights_on_hallway_count
+        tap_action: { action: none }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Play room
+        secondary: "lights {{ 'on' if is_state('binary_sensor.play_room_lights_on', 'on') else 'off' }}"
+        icon: mdi:toy-brick
+        icon_color: "{{ 'yellow' if is_state('binary_sensor.play_room_lights_on', 'on') else 'disabled' }}"
+        entity: binary_sensor.play_room_lights_on
+        tap_action: { action: none }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Upstairs
+        secondary: >
+          {% set c = 'climate.upstairs' %}
+          {% if has_value(c) %}{{ state_attr(c, 'current_temperature') }}°F → {{ state_attr(c, 'temperature') }}
+          · {{ states('sensor.upstairs_humidity') | round(0) }}% · {{ state_attr(c, 'hvac_action') }}{% else %}thermostat offline{% endif %}
+        icon: mdi:home-floor-2
+        icon_color: >
+          {% set c = 'climate.upstairs' %}
+          {% set cur = state_attr(c, 'current_temperature') %}{% set tgt = state_attr(c, 'temperature') %}
+          {% if not has_value(c) %}disabled
+          {% elif is_number(cur) and is_number(tgt) and cur | float < tgt | float - 2 %}amber
+          {% elif is_state_attr(c, 'hvac_action', 'heating') %}deep-orange{% else %}blue{% endif %}
+        entity: climate.upstairs
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Downstairs
+        secondary: >
+          {% set c = 'climate.downstairs' %}
+          {% if has_value(c) %}{{ state_attr(c, 'current_temperature') }}°F → {{ state_attr(c, 'temperature') }}
+          · {{ states('sensor.downstairs_humidity') | round(0) }}% · {{ state_attr(c, 'hvac_action') }}{% else %}thermostat offline{% endif %}
+        icon: mdi:home-floor-1
+        icon_color: >
+          {% set c = 'climate.downstairs' %}
+          {% set cur = state_attr(c, 'current_temperature') %}{% set tgt = state_attr(c, 'temperature') %}
+          {% if not has_value(c) %}disabled
+          {% elif is_number(cur) and is_number(tgt) and cur | float < tgt | float - 2 %}amber
+          {% elif is_state_attr(c, 'hvac_action', 'heating') %}deep-orange{% else %}blue{% endif %}
+        entity: climate.downstairs
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Basement
+        secondary: >
+          {% set wet = is_state('binary_sensor.water_heater_leak', 'on') or is_state('binary_sensor.hvac_pump_leak', 'on') %}
+          {{ 'WATER' if wet else 'dry' }} · {{ states('sensor.water_heater_leak_temperature') | round(0) }}°F
+          · door {{ 'open' if is_state('binary_sensor.main_panel_basement_door', 'on') else 'closed' }}
+        icon: mdi:water-boiler
+        icon_color: >
+          {% set wet = is_state('binary_sensor.water_heater_leak', 'on') or is_state('binary_sensor.hvac_pump_leak', 'on') %}
+          {% set t = states('sensor.water_heater_leak_temperature') %}
+          {% if wet or (is_number(t) and t | float < 45) %}red
+          {% elif is_state('binary_sensor.main_panel_basement_door', 'on') %}amber{% else %}green{% endif %}
+        entity: binary_sensor.water_heater_leak
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Garage
+        secondary: >
+          {% set open = ['cover.garage_door_1_door', 'cover.garage_door_2_door'] | select('is_state', 'open') | list | count %}
+          {{ 'doors closed' if open == 0 else open ~ ' door' ~ ('s' if open > 1 else '') ~ ' open' }}
+          · entry {{ 'open' if is_state('binary_sensor.main_panel_garage_door', 'on') else 'closed' }}
+        icon: mdi:garage
+        icon_color: >
+          {% set any_open = ['cover.garage_door_1_door', 'cover.garage_door_2_door'] | select('is_state', ['open', 'opening']) | list | count > 0
+             or is_state('binary_sensor.main_panel_garage_door', 'on') %}
+          {% if any_open and states('alarm_control_panel.home_alarm').startswith('armed') %}red
+          {% elif any_open %}amber{% else %}green{% endif %}
+        entity: cover.garage_door_1_door
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Outdoor
+        secondary: >
+          {% set n = states('sensor.lights_on_outdoor_count') | int(0) %}
+          {{ state_attr('weather.forecast_home', 'temperature') }}°F ·
+          {{ 'lights off' if n == 0 else n ~ ' light' ~ ('s' if n > 1 else '') ~ ' on' }}
+        icon: mdi:pine-tree
+        icon_color: "{{ 'yellow' if states('sensor.lights_on_outdoor_count') | int(0) > 0 else 'disabled' }}"
+        entity: weather.forecast_home
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Yard
+        secondary: >
+          {% if is_state('binary_sensor.rachio_rain', 'on') %}raining{% else %}dry{% endif %}
+          · {% if is_state('switch.rachio_standby', 'on') %}watering on standby
+          {% elif is_state('switch.rachio_rain_delay', 'on') %}rain delay{% else %}schedules active{% endif %}
+        icon: mdi:sprinkler-variant
+        icon_color: >
+          {% if is_state('switch.rachio_standby', 'on') or is_state('switch.rachio_rain_delay', 'on') %}disabled
+          {% else %}green{% endif %}
+        entity: switch.rachio_standby
+        tap_action: { action: more-info }
+
+  # Last 24 hours: perimeter openings, and lights by room
+  - type: grid
+    column_span: 2
+    cards:
+      - type: heading
+        heading: Doors and garage, last 24 hours
+        heading_style: subtitle
+        icon: mdi:door-open
+      - type: history-graph
+        hours_to_show: 24
+        grid_options: { columns: full }
+        entities:
+          - entity: binary_sensor.main_panel_front_door
+            name: Front
+          - entity: binary_sensor.main_panel_sliding_door
+            name: Sliding
+          - entity: binary_sensor.main_panel_garage_door
+            name: Garage entry
+          - entity: binary_sensor.main_panel_basement_door
+            name: Basement
+          - entity: cover.garage_door_1_door
+            name: Garage 1
+          - entity: cover.garage_door_2_door
+            name: Garage 2
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Lights on by room, last 24 hours
+        heading_style: subtitle
+        icon: mdi:lightbulb-group
+      - type: custom:apexcharts-card
+        grid_options: { columns: full }
+        graph_span: 24h
+        stacked: true
+        header: { show: false }
+        apex_config:
+          chart: { height: 220 }
+          legend: { show: true, position: bottom }
+          yaxis: { min: 0, forceNiceScale: true, decimalsInFloat: 0 }
+        all_series_config:
+          type: column
+          group_by: { func: max, duration: 1h, fill: last }
+          float_precision: 0
+          unit: lights
+        series:
+          - entity: sensor.lights_on_kitchen_count
+            name: Kitchen
+          - entity: sensor.lights_on_family_room_count
+            name: Family room
+          - entity: sensor.lights_on_office_count
+            name: Office
+          - entity: sensor.lights_on_hallway_count
+            name: Hallway
+          - entity: sensor.lights_on_outdoor_count
+            name: Outdoor
+          - entity: binary_sensor.play_room_lights_on
+            name: Play room
+            transform: "return x === 'on' ? 1 : 0;"
+          - entity: binary_sensor.entry_lights_on
+            name: Entry
+            transform: "return x === 'on' ? 1 : 0;"
+
+  # Comfort: heat, temperature, humidity, furnace runtime
+  - type: grid
+    cards:
+      - type: heading
+        heading: Heat, last 48 hours
+        heading_style: subtitle
+        icon: mdi:thermostat
+      - type: history-graph
+        hours_to_show: 48
+        grid_options: { columns: full }
+        entities:
+          - entity: climate.upstairs
+            name: Upstairs
+          - entity: climate.downstairs
+            name: Downstairs
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Temperature, last 7 days
+        heading_style: subtitle
+        icon: mdi:thermometer
+      - type: custom:apexcharts-card
+        grid_options: { columns: full }
+        graph_span: 7d
+        update_delay: 3s
+        header: { show: true, show_states: true, colorize_states: true }
+        apex_config:
+          chart: { height: 240 }
+          legend: { show: false }
+        all_series_config:
+          type: line
+          stroke_width: 2
+          group_by: { func: avg, duration: 1h }
+          unit: °F
+          float_precision: 0
+        series:
+          - entity: sensor.upstairs_temperature
+            name: Upstairs
+          - entity: sensor.downstairs_temperature
+            name: Downstairs
+          - entity: sensor.water_heater_leak_temperature
+            name: Basement
+          - entity: weather.forecast_home
+            attribute: temperature
+            name: Outside
+            stroke_dash: 4
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Furnace runtime per day, last 7 days
+        heading_style: subtitle
+        icon: mdi:fire
+      - type: custom:apexcharts-card
+        grid_options: { columns: full }
+        graph_span: 7d
+        span: { end: day }
+        header: { show: true, show_states: true, colorize_states: true }
+        apex_config:
+          chart: { height: 220 }
+          legend: { show: false }
+          yaxis: { min: 0, decimalsInFloat: 1 }
+        all_series_config:
+          type: column
+          group_by: { func: max, duration: 1d }
+          unit: h
+          float_precision: 1
+        series:
+          - entity: sensor.upstairs_heating_today
+            name: Upstairs today
+          - entity: sensor.downstairs_heating_today
+            name: Downstairs today
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Humidity, last 7 days
+        heading_style: subtitle
+        icon: mdi:water-percent
+      - type: custom:apexcharts-card
+        grid_options: { columns: full }
+        graph_span: 7d
+        header: { show: true, show_states: true, colorize_states: true }
+        apex_config:
+          chart: { height: 220 }
+          legend: { show: false }
+          yaxis: { min: 20, max: 70, tickAmount: 5 }
+          annotations:
+            yaxis:
+              - y: 30
+                y2: 60
+                fillColor: "#4caf50"
+                opacity: 0.08
+                borderColor: transparent
+                label: { text: "30–60% comfort band", style: { background: transparent, color: "#888" } }
+        all_series_config:
+          type: line
+          stroke_width: 2
+          group_by: { func: avg, duration: 1h }
+          unit: "%"
+          float_precision: 0
+        series:
+          - entity: sensor.upstairs_humidity
+            name: Upstairs
+          - entity: sensor.downstairs_humidity
+            name: Downstairs

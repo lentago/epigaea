@@ -151,3 +151,10 @@ The source is the Android companion app's **Last notification** sensor on the Ga
 Co-authored with Claude: Chris directs and reviews this package; Claude wrote the sensors, the dashboard lens and this section.
 
 Twelve REST sensors against GitHub's search API, all `org:lentago`: open PRs, open issues, and over the last 7 days commits, merged PRs, opened issues and closed issues (Lens 2, Repos), plus open issues by type (bug, risk, feature, debt), untyped open issues and open issues untouched for 14 days (Lens 7, Issues), on the Lentago Lab Status dashboard (#674). HA's core `github` integration is set up alongside them from the UI; nothing in this repo reads its entities yet. Counts only, public repos only. Auth is a read-only fine-grained PAT for the `lentago` owner, kept as `github_lab_status_auth` in `secrets.yaml` (full `Bearer ...` header value; see `secrets.yaml.example`). Polled every 300 s, about 2.4 of the 30 requests a minute the search API allows. A response without a count (no or wrong token, rate limit) makes the sensor unavailable, not 0, and the card shows "no data".
+
+## `lab_status_smart_home.yaml` — Smart Home lens sensors
+
+Co-authored with Claude: Chris directs and reviews this package; Claude wrote the sensors, the dashboard lens and this section.
+
+Furnace runtime for Lens 3 (Smart Home) of the Lentago Lab Status dashboard (#674). The Nest thermostats report heating only in the `hvac_action` attribute, so `binary_sensor.upstairs_heating` and `binary_sensor.downstairs_heating` turn that into a state, and two `history_stats` sensors (`sensor.upstairs_heating_today`, `sensor.downstairs_heating_today`) count hours of heating since midnight. The lens charts each day's maximum over 7 days from recorder history; the first day after deploy is partial.
+

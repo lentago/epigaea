@@ -1,0 +1,45 @@
+# Smart Home support sensors for the Lentago Lab Status dashboard
+# (Lens 3 · Smart Home, dashboards/lentago-lab-views/smart_home.yaml). Part of #674.
+#
+# Furnace runtime per thermostat, so the lens can chart hours of heating per
+# day. history_stats counts time in a state, and the Nest thermostats only
+# report heating in the `hvac_action` attribute, so each thermostat gets a
+# binary sensor that is on while it heats, and a history_stats sensor that
+# counts its hours since midnight.
+#
+# The daily total resets at midnight. The lens charts the last 7 days by
+# taking each day's maximum, which needs recorder history (the default 10
+# days covers it). The first day after deploy is partial.
+
+template:
+  - binary_sensor:
+      - name: Upstairs heating
+        unique_id: lab_upstairs_heating
+        icon: mdi:fire
+        state: "{{ is_state_attr('climate.upstairs', 'hvac_action', 'heating') }}"
+        availability: "{{ has_value('climate.upstairs') }}"
+
+      - name: Downstairs heating
+        unique_id: lab_downstairs_heating
+        icon: mdi:fire
+        state: "{{ is_state_attr('climate.downstairs', 'hvac_action', 'heating') }}"
+        availability: "{{ has_value('climate.downstairs') }}"
+
+sensor:
+  - platform: history_stats
+    name: Upstairs heating today
+    unique_id: lab_upstairs_heating_today
+    entity_id: binary_sensor.upstairs_heating
+    state: "on"
+    type: time
+    start: "{{ today_at() }}"
+    end: "{{ now() }}"
+
+  - platform: history_stats
+    name: Downstairs heating today
+    unique_id: lab_downstairs_heating_today
+    entity_id: binary_sensor.downstairs_heating
+    state: "on"
+    type: time
+    start: "{{ today_at() }}"
+    end: "{{ now() }}"
