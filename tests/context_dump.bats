@@ -173,9 +173,9 @@ JSON
 
 # --- take_gitops_lock (#683) ------------------------------------------------
 #
-# The dump holds gitops-sync's lock so their git calls never overlap. Each
-# test runs the function in a fresh bash that sources the script with the lock,
-# log and wait overridden, so nothing touches /config.
+# The dump holds gitops-sync's lock around its fetch and checkout so the two
+# never fetch at once. Each test runs the function in a fresh bash that sources
+# the script with the lock, log and wait overridden, so nothing touches /config.
 
 lock_env() {
   export CONTEXT_DUMP_GITOPS_LOCK="${BATS_TEST_TMPDIR}/gitops-sync.lock"
@@ -212,6 +212,13 @@ take_lock_then_echo() {
   run take_lock_then_echo
   [ "$status" -eq 0 ]
   [ "$output" = "locked" ]
+}
+
+@test "release_gitops_lock frees the lock for gitops-sync" {
+  lock_env 1
+  run bash -c 'source "$1"; take_gitops_lock; release_gitops_lock; flock -n "$CONTEXT_DUMP_GITOPS_LOCK" echo free' _ "${BATS_TEST_DIRNAME}/../scripts/ha-context-dump.sh"
+  [ "$status" -eq 0 ]
+  [ "$output" = "free" ]
 }
 
 @test "take_gitops_lock skips with a WARN, exit 0, when gitops-sync keeps the lock" {

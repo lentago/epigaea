@@ -7,9 +7,10 @@ readonly REPO_OWNER="lentago"
 readonly REPO_NAME="epigaea"
 readonly SECRETS_FILE="/config/secrets.yaml"
 readonly LOG_FILE="${CONTEXT_DUMP_LOG:-/config/ha-context-dump.log}"
-# gitops-sync.sh's lock, held for the whole dump (#683): see take_gitops_lock.
+# gitops-sync.sh's lock, held around the dump's fetch and checkout (#683):
+# see take_gitops_lock.
 readonly GITOPS_LOCK="${CONTEXT_DUMP_GITOPS_LOCK:-/config/.gitops-sync.lock}"
-readonly GITOPS_LOCK_WAIT_S="${CONTEXT_DUMP_LOCK_WAIT_S:-40}"
+readonly GITOPS_LOCK_WAIT_S="${CONTEXT_DUMP_LOCK_WAIT_S:-20}"
 readonly LOG_MAX_BYTES=1048576
 readonly STORAGE="/config/.storage"
 
@@ -33,17 +34,23 @@ rotate_log() {
   fi
 }
 
-# The context mirror is a git worktree of /config, so its fetch, checkout and
-# push share one ref store with gitops-sync's `git fetch origin`. The periodic
-# dump (hours: /6) and the gitops poll (minutes: /5) start in the same second,
-# and two git processes writing that ref store at once can fail on a ref lock
-# (#683). So the dump holds gitops-sync's own lock while it runs. gitops-sync
-# takes it with `flock -n`, so a poll that finds the dump running just skips.
-# The dump waits for a running deploy, but only GITOPS_LOCK_WAIT_S seconds,
-# because HA stops a shell_command after 60; if the wait runs out it skips with
-# a WARN and the next trigger takes the snapshot. It retries `flock -n` rather
-# than using `flock -w`, which BusyBox's flock lacks: `-n` is what gitops-sync
-# already relies on in the same container.
+# The context mirror is a git worktree of /config, so its `git fetch origin
+# main` writes the same refs/remotes/origin/* as gitops-sync's `git fetch
+# origin`. The periodic dump (hours: /6) and the gitops poll (minutes: /5)
+# start in the same second, and two fetches at once can fail on a ref lock
+# (#683). So the dump holds gitops-sync's own lock around its fetch and
+# checkout, and releases it before building the snapshot. The push names its
+# URL, so it updates no remote-tracking ref, and the dispatch is an API call;
+# neither is locked. While the lock is held, the dump runs the same unbounded
+# fetch that gitops-sync itself runs under this lock.
+#
+# gitops-sync takes the lock with `flock -n`, so a poll that finds the dump's
+# fetch running just skips. The dump waits for a running deploy, but only
+# GITOPS_LOCK_WAIT_S seconds, which keeps the whole dump well inside HA's 60 s
+# shell_command timeout; if the wait runs out it skips with a WARN and the next
+# trigger takes the snapshot. It retries `flock -n` rather than using
+# `flock -w`, which BusyBox's flock lacks: `-n` is what gitops-sync already
+# relies on in the same container.
 take_gitops_lock() {
   local waited=0
   exec 8>"$GITOPS_LOCK"
@@ -55,6 +62,10 @@ take_gitops_lock() {
     sleep 1
     waited=$((waited + 1))
   done
+}
+
+release_gitops_lock() {
+  exec 8>&-
 }
 
 # Read the items array from a storage-collection-style .storage file
@@ -222,6 +233,7 @@ main() {
   log INFO "Resetting worktree to origin/main"
   git -C "$WORKTREE" fetch origin main
   git -C "$WORKTREE" checkout -B context-mirror origin/main
+  release_gitops_lock
 
   # Generate context files
   mkdir -p "$CONTEXT_DIR"
