@@ -776,14 +776,6 @@
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.hannahsroom",
-    "friendly_name": null,
-    "area_id": null,
-    "device_id": "0a6647718a0292e693aab2afb449b75d",
-    "platform": "zha",
-    "hidden": false
-  },
-  {
     "entity_id": "binary_sensor.haos_status",
     "friendly_name": "Status",
     "area_id": null,
@@ -804,14 +796,6 @@
     "friendly_name": null,
     "area_id": "basement",
     "device_id": "0c1cf5187aae961f937de4a704ef1e97",
-    "platform": "zha",
-    "hidden": false
-  },
-  {
-    "entity_id": "binary_sensor.jacobsroom",
-    "friendly_name": null,
-    "area_id": null,
-    "device_id": "fd24e357ce92c31bd980dd7705fbb599",
     "platform": "zha",
     "hidden": false
   },
@@ -2752,22 +2736,6 @@
     "hidden": false
   },
   {
-    "entity_id": "button.kid_room_1_identify",
-    "friendly_name": "Identify",
-    "area_id": null,
-    "device_id": "fd24e357ce92c31bd980dd7705fbb599",
-    "platform": "zha",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.kid_room_2_identify",
-    "friendly_name": "Identify",
-    "area_id": null,
-    "device_id": "0a6647718a0292e693aab2afb449b75d",
-    "platform": "zha",
-    "hidden": false
-  },
-  {
     "entity_id": "button.lunaria_create_snapshot",
     "friendly_name": "Create snapshot",
     "area_id": null,
@@ -2868,14 +2836,6 @@
     "friendly_name": "Ping",
     "area_id": null,
     "device_id": "6786ff4f13ad099ed099d5eff246dad8",
-    "platform": "zwave_js",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.node_4_ping",
-    "friendly_name": "Ping",
-    "area_id": null,
-    "device_id": "3504eda3610de47f0931ce02e7a510a1",
     "platform": "zwave_js",
     "hidden": false
   },
@@ -5352,6 +5312,14 @@
     "hidden": false
   },
   {
+    "entity_id": "select.second_echo_pop_drop_in",
+    "friendly_name": "Drop In",
+    "area_id": null,
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "select.signify_netherlands_b_v_lca003_power_on_behavior",
     "friendly_name": "Power-on behavior",
     "area_id": null,
@@ -7568,54 +7536,6 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.kid_room_1_battery",
-    "friendly_name": "Battery",
-    "area_id": null,
-    "device_id": "fd24e357ce92c31bd980dd7705fbb599",
-    "platform": "zha",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.kid_room_1_lqi",
-    "friendly_name": "LQI",
-    "area_id": null,
-    "device_id": "fd24e357ce92c31bd980dd7705fbb599",
-    "platform": "zha",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.kid_room_1_temperature",
-    "friendly_name": "Temperature",
-    "area_id": null,
-    "device_id": "fd24e357ce92c31bd980dd7705fbb599",
-    "platform": "zha",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.kid_room_2_battery",
-    "friendly_name": "Battery",
-    "area_id": null,
-    "device_id": "0a6647718a0292e693aab2afb449b75d",
-    "platform": "zha",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.kid_room_2_lqi",
-    "friendly_name": "LQI",
-    "area_id": null,
-    "device_id": "0a6647718a0292e693aab2afb449b75d",
-    "platform": "zha",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.kid_room_2_temperature",
-    "friendly_name": "Temperature",
-    "area_id": null,
-    "device_id": "0a6647718a0292e693aab2afb449b75d",
-    "platform": "zha",
-    "hidden": false
-  },
-  {
     "entity_id": "sensor.kiosk_sim_cpu_usage",
     "friendly_name": "CPU usage",
     "area_id": null,
@@ -9100,14 +9020,6 @@
     "friendly_name": "Node status",
     "area_id": null,
     "device_id": "6786ff4f13ad099ed099d5eff246dad8",
-    "platform": "zwave_js",
-    "hidden": false
-  },
-  {
-    "entity_id": "sensor.node_4_node_status",
-    "friendly_name": "Node status",
-    "area_id": null,
-    "device_id": "3504eda3610de47f0931ce02e7a510a1",
     "platform": "zwave_js",
     "hidden": false
   },
@@ -13448,6 +13360,22 @@
     "hidden": false
   },
   {
+    "entity_id": "switch.second_echo_pop_announcements",
+    "friendly_name": "Announcements",
+    "area_id": null,
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.second_echo_pop_communications",
+    "friendly_name": "Communications",
+    "area_id": null,
+    "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "switch.second_echo_pop_do_not_disturb",
     "friendly_name": "Do not disturb",
     "area_id": null,
@@ -13804,22 +13732,6 @@
     "friendly_name": "Firmware",
     "area_id": null,
     "device_id": "0c1cf5187aae961f937de4a704ef1e97",
-    "platform": "zha",
-    "hidden": false
-  },
-  {
-    "entity_id": "update.kid_room_1_firmware",
-    "friendly_name": "Firmware",
-    "area_id": null,
-    "device_id": "fd24e357ce92c31bd980dd7705fbb599",
-    "platform": "zha",
-    "hidden": false
-  },
-  {
-    "entity_id": "update.kid_room_2_firmware",
-    "friendly_name": "Firmware",
-    "area_id": null,
-    "device_id": "0a6647718a0292e693aab2afb449b75d",
     "platform": "zha",
     "hidden": false
   },
