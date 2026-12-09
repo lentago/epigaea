@@ -37,6 +37,8 @@ sections:
           {%- set vz = state_attr('sensor.backup_status_feed', 'vzdump') or {} -%}
           {%- set guests = vz.get('guests', []) -%}
           {%- set stale = state_attr('sensor.guests_with_a_stale_backup', 'vmids') or [] -%}
+          {#- The overdue limits live in packages/lab_status_backups.yaml; VM 100 is HAOS. -#}
+          {%- set lim = state_attr('sensor.guests_with_a_stale_backup', 'limit_hours') or {} -%}
           {%- set nm = namespace(d={}) -%}
           {%- for dev in integration_entities('proxmoxve') | map('device_id') | reject('none') | unique -%}
             {%- for i in device_attr(dev, 'identifiers') | list -%}
@@ -67,7 +69,7 @@ sections:
           {%- for g in guests -%}
             {%- set label = nm.d.get(g.vmid | string, 'guest ' ~ g.vmid) ~ ' (' ~ ('never' if g.age_hours is none else age(g.age_hours)) ~ ')' -%}
             {%- if g.vmid == 100 and g.vmid in stale -%}
-              {%- set ns.items = ns.items + ['🔴 The HAOS VM\'s newest backup is ' ~ ('missing' if g.age_hours is none else age(g.age_hours) ~ ' old') ~ '; its job runs every 4 hours'] -%}
+              {%- set ns.items = ns.items + ['🔴 The HAOS VM\'s newest backup is ' ~ ('missing' if g.age_hours is none else age(g.age_hours) ~ ' old') ~ ', past its ' ~ lim.get('100', '?') ~ '-hour limit'] -%}
             {%- elif g.vmid in stale -%}
               {%- set ns.overdue = ns.overdue + [label] -%}
             {%- elif not g.covered and g.result == 'none' -%}
