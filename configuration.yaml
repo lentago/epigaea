@@ -115,6 +115,12 @@ recorder:
       - sensor.*_active_notification_count
     entities:
       - sensor.sms_inbox
+    # packages/lab_status_automations.yaml turns on system_log fire_event so it
+    # can count errors. Each event carries the full log message, which can
+    # quote anything (text-message content included), so the events stay out
+    # of the database. The count sensor stores logger names only.
+    event_types:
+      - system_log_event
 
 # Synology Wi-Fi mesh presence — legacy `synology_srm` device tracker.
 # Points at the RT6600ax primary ("Office-AP"); only its API serves clients

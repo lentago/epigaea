@@ -158,3 +158,16 @@ Co-authored with Claude: Chris directs and reviews this package; Claude wrote th
 
 Furnace runtime for Lens 3 (Smart Home) of the Lentago Lab Status dashboard (#674). The Nest thermostats report heating only in the `hvac_action` attribute, so `binary_sensor.upstairs_heating` and `binary_sensor.downstairs_heating` turn that into a state, and two `history_stats` sensors (`sensor.upstairs_heating_today`, `sensor.downstairs_heating_today`) count hours of heating since midnight. The lens charts each day's maximum over 7 days from recorder history; the first day after deploy is partial.
 
+## `lab_status_automations.yaml` — Automations lens sensors
+
+Co-authored with Claude: Chris directs and reviews this package; Claude wrote the sensors, the probe script, its tests, the dashboard lens and this section.
+
+Silent-failure signals for Lens 5 (Automations) of the Lentago Lab Status dashboard (#674).
+
+- `sensor.gitops_sync` is a command_line sensor, polled every 2 minutes, that runs `scripts/lab-status-pipelines.sh`. Its state is the deploy loop's last outcome (`noop`, `deployed`, `rolled_back`, `error`). Its attributes carry the loop's heartbeat, the last deploy and the last failure, the deployed SHA, how many deploys saved and reset UI edits (#619), the context dump's last run and outcome, and the `.ha-version` pin. The script only reads logs and git.
+- `sensor.epigaea_main_head` is a REST sensor for the SHA of `main` on GitHub. `binary_sensor.gitops_behind_main` turns on when live config has differed from it for 15 minutes.
+- `sensor.epigaea_ci_failures_7d` is a REST sensor counting failed workflow runs on `main` over the last 7 days.
+- `sensor.ha_errors_today` counts ERROR records in the HA log since midnight and keeps the logger names of the last ten. For that the package sets `system_log: fire_event: true`, and `configuration.yaml` excludes `system_log_event` from the recorder, because the events carry full log messages.
+
+The REST sensors reuse the read-only `github_lab_status_auth` token from `github_activity.yaml`. A response without the expected field makes them unavailable.
+

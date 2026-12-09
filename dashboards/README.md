@@ -176,7 +176,7 @@ dashboards/
     ├── repos.yaml               ← Lens 2: lentago/* commit / PR / issue counts (packages/github_activity.yaml, #674)
     ├── smart_home.yaml          ← Lens 3: alarm, needs-attention list, rooms; 24 h doors and lights; 7 d temperature, humidity, furnace runtime (packages/lab_status_smart_home.yaml, #674)
     ├── networks.yaml            ← Lens 4: Zigbee / Z-Wave / WiFi / LAN meshes
-    ├── automations.yaml         ← Lens 5: silent-failure detection
+    ├── automations.yaml         ← Lens 5: silent failures: deploy loop, context snapshot, CI on main, HA errors, automations off or broken, missing references (packages/lab_status_automations.yaml, #674)
     ├── backups.yaml             ← Lens 6: PVE jobs, NAS scrub, HAOS backup
     ├── issues.yaml              ← Lens 7: queue (alarm + low batteries + GitHub issues by type, #674)
     └── details/
