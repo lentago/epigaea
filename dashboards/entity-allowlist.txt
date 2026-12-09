@@ -42,14 +42,3 @@ sensor.guests_in_no_backup_job
 sensor.vzdump_failures_in_7_days
 sensor.orphan_backup_archives
 sensor.guests_with_a_stale_backup
-
-# --- Pending rename: Proxmox VE IDs named after earlier guests (#719) ---
-# sensor.grafana_stack_*_2 lose the suffix. The live rename lands before the
-# snapshot catches up; prune these once the checker says they can be removed.
-sensor.grafana_stack_status
-sensor.grafana_stack_cpu_usage
-sensor.grafana_stack_memory_usage_percentage
-sensor.grafana_stack_uptime
-sensor.grafana_stack_disk_usage
-sensor.grafana_stack_network_input
-sensor.grafana_stack_network_output
