@@ -129,7 +129,7 @@ cards:
             primary: grafana-stack
             secondary: >
               {% if states('sensor.grafana_stack_status_2') == 'running' %}
-                LXC 105 on pve3 · Alloy + collectors
+                LXC 105 on pve5 · Alloy + collectors
               {% else %}LXC 105 · {{ states('sensor.grafana_stack_status_2') }}{% endif %}
             icon: mdi:chart-line
             icon_color: >

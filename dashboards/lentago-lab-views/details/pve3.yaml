@@ -13,7 +13,7 @@ cards:
         secondary: >
           {% if is_state('binary_sensor.pve3_status', 'on') %}
             Dell OptiPlex 7060 · i5-8500T · 32 GiB · 238 GB NVMe ·
-            pinned host for HAOS VM 100 (USB-pinned) + grafana-stack LXC 105
+            pinned host for HAOS VM 100 (USB-pinned)
           {% else %}DOWN{% endif %}
         icon: mdi:server
         icon_color: >
@@ -64,19 +64,6 @@ cards:
             icon_color: >
               {% if is_state('binary_sensor.haos_status', 'on') %}green{% else %}red{% endif %}
             entity: binary_sensor.haos_status
-            tap_action: { action: more-info }
-
-          - type: custom:mushroom-template-card
-            primary: grafana-stack
-            secondary: >
-              {% if states('sensor.grafana_stack_status_2') == 'running' %}
-                LXC 105 · cpu {{ states('sensor.grafana_stack_cpu_usage_2') | int(0) }}% ·
-                mem {{ states('sensor.grafana_stack_memory_usage_percentage_2') | int(0) }}%
-              {% else %}LXC 105 · {{ states('sensor.grafana_stack_status_2') }}{% endif %}
-            icon: mdi:chart-line
-            icon_color: >
-              {% if states('sensor.grafana_stack_status_2') == 'running' %}green{% else %}red{% endif %}
-            entity: sensor.grafana_stack_status_2
             tap_action: { action: more-info }
 
       # Backup + boot recency
