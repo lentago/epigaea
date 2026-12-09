@@ -16,22 +16,29 @@ dashboard (drosera#349), so the two can be compared:
 How it gets the jobs
 --------------------
 Each poll lists the public, non-archived repos of the `lentago` org, then each
-repo's completed workflow runs created in the last 7 days. GitHub returns at
-most 1,000 runs for a filtered list, so a range holding more is split in two
-until each part fits. For every run attempt it has not seen, it reads the
-run's jobs with `filter=all` (every attempt's jobs, one call per run) and keeps
-only the failed ones. What it has read is cached in the state file, so a run
-costs one jobs call once. A run whose attempt number goes up is read again.
+repo's completed workflow runs created in the last 7 days. A run is listed by
+when it was created, so a re-run of a run created more than 7 days ago is
+never read, even when it fails inside the window. betula's feed, behind
+drosera's panels, has the same gap at 24 hours. GitHub returns at most 1,000
+runs for a filtered list, so a range holding more is split in two until each
+part fits. For every run attempt it has not seen, it reads the run's jobs with
+`filter=all` (every attempt's jobs, one call per run) and keeps only the
+failed ones. What it has read is cached in the state file, so a run costs one
+jobs call once. A run whose attempt number goes up is read again.
 
 A poll reads at most LAB_CI_MAX_READS (200) runs, newest first, and stops
-early when its time budget (LAB_CI_BUDGET_S, 25 s) runs out or GitHub's
-remaining rate drops below LAB_CI_MIN_REMAINING (1,000); the next poll carries
-on. The first fill after the package deploys has about 2,000 runs to read, so
-it takes ten or more polls, two and a half hours or so, at no more than about
-1,000 requests an hour. Until then `pending_runs` is above
-0 and the lens says it is filling in. A poll within LAB_CI_FRESH_S (300 s) of
-the last good listing, with nothing pending, reads the cache only, so a Home
-Assistant restart does not wait on GitHub.
+early when its time budget (LAB_CI_BUDGET_S, 25 s, listing included) runs out,
+GitHub's remaining rate drops below LAB_CI_MIN_REMAINING (1,000), or GitHub
+answers 401, 403 or 429; the next poll carries on. The state is saved after
+every batch, so a poll that Home Assistant's command_timeout kills keeps what
+it read. Any other error on one run skips that run; after three polls of
+errors it is set aside as unreadable (`unreadable_runs`), so one bad run
+cannot keep the first fill from finishing. The first fill after the package
+deploys has about 2,000 runs to read, so it takes ten or more polls, two and a
+half hours or so, at no more than about 1,000 requests an hour. Until then
+`pending_runs` is above 0 and the lens says it is filling in. A poll within
+LAB_CI_FRESH_S (300 s) of the last good listing, with nothing pending, reads
+the cache only, so a Home Assistant restart does not wait on GitHub.
 
 Budget, at the 7 days to 2026-12-09 (25 repos, about 2,000 runs a week): about
 45 listing calls a poll (one repos call, one or more runs calls per repo) and
@@ -56,6 +63,7 @@ Output: one JSON object (schema 1) on stdout.
                  job, count, last_failed_at, last_url (the newest failure)
   repos, runs    repos listed and runs in the window at the last listing
   pending_runs   runs listed but not read yet
+  unreadable_runs  runs set aside after three polls of errors (left out)
   requests       GitHub calls this poll; rate_remaining after them
   error          null, or what stopped this poll (no token value in it)
 Job names and repo names are public; no actor, commit or log text is kept.
@@ -97,6 +105,8 @@ LIST_CAP = int(os.environ.get("LAB_CI_LIST_CAP", "1000"))  # GitHub's cap on a f
 MAX_READS = int(os.environ.get("LAB_CI_MAX_READS", "200"))
 WORKERS = int(os.environ.get("LAB_CI_WORKERS", "4"))
 ONLY_REPOS = set(filter(None, os.environ.get("LAB_CI_REPOS", "").split(",")))
+STOP_STATUSES = (401, 403, 429)  # bad token or rate limited: stop reading this poll
+UNREADABLE_AFTER = 3  # polls a run's jobs may fail before it is set aside
 LINK_NEXT_RE = re.compile(r'<([^>]+)>;\s*rel="next"')
 
 
@@ -151,7 +161,7 @@ class GitHub:
             self.requests += 1
         req = urllib.request.Request(url, headers=self.headers)
         try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
+            with urllib.request.urlopen(req, timeout=10) as resp:
                 body = resp.read()
                 headers = resp.headers
         except urllib.error.HTTPError as exc:
@@ -214,10 +224,11 @@ def load_state():
     try:
         state = json.loads(STATE_PATH.read_text())
         if state.get("version") == 1:
+            state.setdefault("failures", {})
             return state
     except (OSError, ValueError):
         pass
-    return {"version": 1, "listed_at": None, "repos": 0, "listed": {}, "runs": {}}
+    return {"version": 1, "listed_at": None, "repos": 0, "listed": {}, "runs": {}, "failures": {}}
 
 
 def save_state(state):
@@ -255,34 +266,52 @@ def refresh(state, gh, now, started):
     state["listed"], state["repos"], state["listed_at"] = listed, len(repos), int(now)
     # A run no longer listed was created before the window (or deleted).
     state["runs"] = {k: v for k, v in state["runs"].items() if k in listed}
+    state["failures"] = {k: v for k, v in state["failures"].items() if k in listed}
+    save_state(state)
 
     todo = sorted((k for k, (attempt, _) in listed.items()
                    if state["runs"].get(k, {}).get("a") != attempt),
                   key=lambda k: listed[k][1], reverse=True)[:MAX_READS]
-    error = None
+    error, stop = None, False
+
+    def read(key):
+        repo, run_id = key.split("#")
+        try:
+            return key, gh.run_jobs(repo, run_id), None
+        except GitHubError as exc:
+            return key, None, exc
+
     with ThreadPoolExecutor(WORKERS) as pool:
         for i in range(0, len(todo), WORKERS * 2):
             if time.monotonic() - started > BUDGET_S:
+                if i == 0:
+                    error = f"listing took over {BUDGET_S:.0f} s; reading resumes next poll"
                 break
             if gh.remaining is not None and gh.remaining < MIN_REMAINING:
                 error = f"GitHub rate below {MIN_REMAINING}; reading resumes next poll"
                 break
-            batch = todo[i:i + WORKERS * 2]
-
-            def read(key):
-                repo, run_id = key.split("#")
-                try:
-                    return key, gh.run_jobs(repo, run_id), None
-                except GitHubError as exc:
-                    return key, None, exc
-
-            for key, jobs, exc in pool.map(read, batch):
+            for key, jobs, exc in pool.map(read, todo[i:i + WORKERS * 2]):
+                attempt, updated = listed[key]
                 if exc is None:
-                    attempt, updated = listed[key]
                     state["runs"][key] = {"a": attempt, "f": failed_jobs(jobs, updated)}
-                elif exc.status != 404:  # a deleted run drops out of the next listing
-                    error = error or str(exc)
-            if error:
+                    state["failures"].pop(key, None)
+                    continue
+                if exc.status == 404:  # a deleted run drops out of the next listing
+                    continue
+                error = error or str(exc)
+                if exc.status in STOP_STATUSES:
+                    stop = True
+                    continue
+                # Anything else is this run's trouble: skip it and read the rest.
+                # After UNREADABLE_AFTER polls it is set aside as unreadable, so
+                # one bad run cannot hold the lens in "filling in" for good.
+                state["failures"][key] = state["failures"].get(key, 0) + 1
+                if state["failures"][key] >= UNREADABLE_AFTER:
+                    state["runs"][key] = {"a": attempt, "f": [], "x": 1}
+            # Saved after every batch: if Home Assistant's command_timeout kills
+            # a slow poll, what it read is kept.
+            save_state(state)
+            if stop:
                 break
     return error
 
@@ -321,6 +350,7 @@ def summarise(state, gh, now, error):
         "repos": state["repos"],
         "runs": len(state["listed"]),
         "pending_runs": pending,
+        "unreadable_runs": sum(1 for k in state["listed"] if state["runs"].get(k, {}).get("x")),
         "requests": gh.requests if gh else 0,
         "rate_remaining": gh.remaining if gh else None,
         "error": error,

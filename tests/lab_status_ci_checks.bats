@@ -230,6 +230,40 @@ jobs_reads() {
   [ "$(jobs_reads)" -eq 0 ]
 }
 
+@test "a run whose jobs keep failing is skipped, then set aside after three polls" {
+  scenario '.fail = {"/repos/lentago/alpha/actions/runs/101/jobs": 500}'
+  run poll
+  echo "$output" | jq -e '.pending_runs == 1 and .unreadable_runs == 0 and .total == 3' >/dev/null
+  echo "$output" | jq -e '.error == "GitHub HTTP 500 on lentago/alpha run jobs"' >/dev/null
+  grep -q '/runs/201/jobs' "$REQLOG"
+  poll >/dev/null
+  run poll
+  echo "$output" | jq -e '.pending_runs == 0 and .unreadable_runs == 1 and .total == 3' >/dev/null
+  : > "$REQLOG"
+  run poll
+  [ "$(jobs_reads)" -eq 0 ]
+}
+
+@test "a 401 on jobs stops reading for the poll and keeps the runs pending" {
+  scenario '.fail = {"/repos/lentago/alpha/actions/runs/": 401}'
+  export LAB_CI_WORKERS=1
+  run poll
+  echo "$output" | jq -e '.unreadable_runs == 0 and .pending_runs >= 2' >/dev/null
+  echo "$output" | jq -e '.error | test("^GitHub HTTP 401")' >/dev/null
+  [ "$(jobs_reads)" -le 2 ]
+  jq -e '.failures == {}' "$LAB_CI_STATE" >/dev/null
+}
+
+@test "what a poll read survives the poll being killed mid-read" {
+  # Home Assistant kills a command that outlives command_timeout. One worker
+  # reads two runs a batch, newest first: 201 and 101, then 102, which hangs.
+  export LAB_CI_WORKERS=1
+  scenario '.slow = {"/repos/lentago/alpha/actions/runs/102/jobs": 30}'
+  run timeout 3 python3 "$SCRIPT"
+  [ "$status" -eq 124 ]
+  jq -e '.runs | has("lentago/beta#201") and has("lentago/alpha#101") and (has("lentago/alpha#102") | not)' "$LAB_CI_STATE" >/dev/null
+}
+
 @test "a poll soon after a complete listing reads the cache only" {
   export LAB_CI_FRESH_S=300
   poll >/dev/null

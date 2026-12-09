@@ -12,12 +12,14 @@ polls. Keys:
   remaining  X-RateLimit-Remaining to send (default 4999)
   page_size  runs per page (default 100; the script always asks for 100)
   fail       {"<path prefix>": status}: answer that status instead
+  slow       {"<path prefix>": seconds}: wait that long before answering
 Run lists honour `created=A..B` and paginate with a Link header. Every
 request is logged as "<path>?<query> <Authorization>".
 """
 import json
 import os
 import sys
+import time
 import urllib.parse
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -53,6 +55,9 @@ class Handler(BaseHTTPRequestHandler):
         url = urllib.parse.urlsplit(self.path)
         query = dict(urllib.parse.parse_qsl(url.query))
         parts = url.path.strip("/").split("/")
+        for prefix, seconds in self.scenario.get("slow", {}).items():
+            if url.path.startswith(prefix):
+                time.sleep(seconds)
         for prefix, status in self.scenario.get("fail", {}).items():
             if url.path.startswith(prefix):
                 return self.send_json(status, {"message": "fake failure"})

@@ -190,8 +190,10 @@ bats tests/
   read; that a run is read once and again on a new attempt; the split of a run
   list over GitHub's cap; the per-poll read cap; the token read from
   `secrets.yaml` and never printed; no data (not 0) before a listing succeeds;
-  the cache kept through a later failure; the rate floor; and that the package
-  reads every field the script prints.
+  the cache kept through a later failure; the rate floor; a run whose jobs keep
+  failing skipped and then set aside, while a 401 stops the poll; what a poll
+  read surviving the poll being killed mid-read; and that the package reads
+  every field the script prints.
 
 ## Play Room lights simulation (`playroom_sim/`)
 

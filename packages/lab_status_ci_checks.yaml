@@ -11,6 +11,10 @@
 # - every attempt counts, so a re-run that fails again counts again;
 # - the window is the last 7 days, by each job's completion time.
 #
+# Runs are listed by creation time, so a re-run of a run created more than 7
+# days ago is never read, even when it fails inside the window. betula's feed,
+# behind drosera's panels, has the same gap at 24 hours.
+#
 # Source
 # ------
 # scripts/lab-status-ci-checks.py asks GitHub's REST API, with the read-only,
@@ -36,7 +40,8 @@
 # `sensor.ci_checks_feed` (command_line, every 15 min): its state is when the
 # last complete listing ran, and its attributes carry the per-hour
 # counts by repo (`hourly`), the totals by repo, the top 15 checks, and the
-# poll's own health (`pending_runs`, `requests`, `rate_remaining`, `error`).
+# poll's own health (`pending_runs`, `unreadable_runs`, `requests`,
+# `rate_remaining`, `error`).
 # configuration.yaml keeps it out of the recorder: the attributes change every
 # poll. It is unavailable until a listing has succeeded, so a missing or wrong
 # token never reads as a quiet, healthy org. When GitHub fails, the poll serves
@@ -70,6 +75,7 @@ command_line:
         - repos
         - runs
         - pending_runs
+        - unreadable_runs
         - requests
         - rate_remaining
         - error
