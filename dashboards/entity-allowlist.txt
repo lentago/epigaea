@@ -21,3 +21,11 @@ sensor.github_pull_requests_merged_7d
 sensor.github_issues_opened_7d
 sensor.github_issues_closed_7d
 sensor.github_commits_7d
+
+# --- Pending: packages/github_activity.yaml, Lens 7 sensors (#674) ---
+sensor.github_open_bugs
+sensor.github_open_risks
+sensor.github_open_features
+sensor.github_open_debt
+sensor.github_untyped_issues
+sensor.github_stale_issues_14d

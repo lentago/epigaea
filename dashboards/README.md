@@ -178,7 +178,7 @@ dashboards/
     ├── networks.yaml            ← Lens 4: Zigbee / Z-Wave / WiFi / LAN meshes
     ├── automations.yaml         ← Lens 5: silent-failure detection
     ├── backups.yaml             ← Lens 6: PVE jobs, NAS scrub, HAOS backup
-    ├── issues.yaml              ← Lens 7: queue (alarms + GitHub + depletion)
+    ├── issues.yaml              ← Lens 7: queue (alarm + low batteries + GitHub issues by type, #674)
     └── details/
         ├── pve.yaml             ← (one per fleet member that has detail)
         ├── pve2.yaml … pve5.yaml
