@@ -1,7 +1,485 @@
 title: Backups
 path: backups
 icon: mdi:backup-restore
-type: masonry
-cards:
-  - type: markdown
-    content: "## Lens 6 · Backups (placeholder)"
+type: sections
+max_columns: 3
+sections:
+
+  # Hero: is everything that matters backed up, recently, and is the copy sound?
+  - type: grid
+    column_span: 3
+    cards:
+      - type: heading
+        heading: Lens 6 · Backups
+        heading_style: title
+        icon: mdi:backup-restore
+
+      - type: markdown
+        text_only: true
+        content: >
+          Is everything that matters backed up, recently, and is the copy
+          sound? Proxmox's vzdump archives on neptune, guest by guest, from
+          kalmia's backup status feed (`pub.lan/status/backups.json`,
+          [kalmia#428](https://github.com/lentago/kalmia/issues/428));
+          Home Assistant's own backups; and neptune's pool, disks and btrfs
+          scrub. Guests in no backup job are listed but not flagged: the
+          runner pools are rebuilt from code and left out by design. A guest
+          that has never been backed up is flagged until someone decides.
+          Sensors: `packages/lab_status_backups.yaml`.
+
+      - type: markdown
+        grid_options: { columns: full }
+        # Literal block: a folded (>) block would join the list items onto one line.
+        content: |
+          {%- macro age(h) -%}
+            {{ (h / 24) | round(0) | int ~ ' days' if h >= 48 else h | round(0) | int ~ ' h' }}
+          {%- endmacro -%}
+          {%- set vz = state_attr('sensor.backup_status_feed', 'vzdump') or {} -%}
+          {%- set guests = vz.get('guests', []) -%}
+          {%- set stale = state_attr('sensor.guests_with_a_stale_backup', 'vmids') or [] -%}
+          {%- set nm = namespace(d={}) -%}
+          {%- for dev in integration_entities('proxmoxve') | map('device_id') | reject('none') | unique -%}
+            {%- for i in device_attr(dev, 'identifiers') | list -%}
+              {%- set k = i[1] | regex_findall('_(?:vm|container)_(\d+)$') -%}
+              {%- if k %}{% set nm.d = dict(nm.d, **{k[0]: device_attr(dev, 'name_by_user') or device_attr(dev, 'name')}) %}{% endif -%}
+            {%- endfor -%}
+          {%- endfor -%}
+          {%- set ns = namespace(items=[], overdue=[], never=[]) -%}
+          {%- set written = as_datetime(states('sensor.backup_status_feed'), none) -%}
+          {%- if not has_value('sensor.backup_status_feed') -%}
+            {%- set ns.items = ns.items + ['🟠 The backup status feed is not reaching HA, so per-guest backups are unknown'] -%}
+          {%- elif written is none or (now() - written).total_seconds() > 2 * 3600 -%}
+            {%- set ns.items = ns.items + ['🟠 The backup status feed is stale (written ' ~ (relative_time(written) ~ ' ago' if written else 'at an unknown time') ~ ')'] -%}
+          {%- endif -%}
+          {%- set last_end = as_datetime(vz.get('last_task_end'), none) -%}
+          {%- if vz.get('last_task_status') == 'error' -%}
+            {%- set ns.items = ns.items + ['🔴 The last vzdump task failed' ~ (' (' ~ relative_time(last_end) ~ ' ago)' if last_end else '')] -%}
+          {%- elif vz.get('last_task_status') == 'warnings' -%}
+            {%- set ns.items = ns.items + ['🟠 The last vzdump task ended with warnings'] -%}
+          {%- endif -%}
+          {%- if vz.get('task_failures_7d', 0) > 0 -%}
+            {%- set ns.items = ns.items + ['🟠 ' ~ vz.task_failures_7d ~ ' vzdump task(s) failed in the last 7 days; the node history below shows where'] -%}
+          {%- endif -%}
+          {%- for id, node in [('binary_sensor.pve_backup_status', 'pve'), ('binary_sensor.pve2_backup_status_2', 'pve2'), ('binary_sensor.pve3_backup_status', 'pve3'),
+                               ('binary_sensor.pve4_backup_status', 'pve4'), ('binary_sensor.pve5_backup_status', 'pve5')] -%}
+            {%- if is_state(id, 'on') %}{% set ns.items = ns.items + ['🔴 ' ~ node ~ ' reports its last backup task failed'] %}{% endif -%}
+          {%- endfor -%}
+          {%- for g in guests -%}
+            {%- set label = nm.d.get(g.vmid | string, 'guest ' ~ g.vmid) ~ ' (' ~ ('never' if g.age_hours is none else age(g.age_hours)) ~ ')' -%}
+            {%- if g.vmid == 100 and g.vmid in stale -%}
+              {%- set ns.items = ns.items + ['🔴 The HAOS VM\'s newest backup is ' ~ ('missing' if g.age_hours is none else age(g.age_hours) ~ ' old') ~ '; its job runs every 4 hours'] -%}
+            {%- elif g.vmid in stale -%}
+              {%- set ns.overdue = ns.overdue + [label] -%}
+            {%- elif not g.covered and g.result == 'none' -%}
+              {%- set ns.never = ns.never + [nm.d.get(g.vmid | string, 'guest') ~ ' (' ~ g.vmid ~ ')'] -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if ns.overdue -%}
+            {%- set ns.items = ns.items + ['🟠 Backups are overdue for ' ~ ns.overdue | join(', ')] -%}
+          {%- endif -%}
+          {%- if ns.never -%}
+            {%- set ns.items = ns.items + ['🟡 ' ~ ns.never | join(', ') ~ (' is' if ns.never | count == 1 else ' are') ~ ' in no backup job and never backed up: fine if rebuilt from code, otherwise add to a job'] -%}
+          {%- endif -%}
+          {%- if vz.get('orphan_archives', 0) > 0 -%}
+            {%- set ns.items = ns.items + ['🟡 ' ~ vz.orphan_archives ~ ' archive(s) on neptune belong to guests that no longer exist'] -%}
+          {%- endif -%}
+          {%- set ha_try = as_datetime(states('sensor.backup_last_attempted_automatic_backup'), none) -%}
+          {%- set ha_ok = as_datetime(states('sensor.backup_last_successful_automatic_backup'), none) -%}
+          {%- if ha_try and ha_ok and ha_try > ha_ok and is_state('sensor.backup_backup_manager_state', 'idle') -%}
+            {%- set ns.items = ns.items + ['🔴 Home Assistant\'s last automatic backup failed (attempted ' ~ relative_time(ha_try) ~ ' ago)'] -%}
+          {%- elif ha_ok is none or (now() - ha_ok).total_seconds() > 26 * 3600 -%}
+            {%- set ns.items = ns.items + ['🟠 Home Assistant\'s last successful automatic backup was ' ~ (relative_time(ha_ok) ~ ' ago' if ha_ok else 'never')] -%}
+          {%- endif -%}
+          {%- set nas_bad = namespace(v=[]) -%}
+          {%- for id, what in [('sensor.ugreen_nas_pool_1_status', 'the pool'), ('sensor.ugreen_nas_pool_1_volume_1_status', 'the volume'),
+                               ('sensor.ugreen_nas_pool_1_volume_1_health', 'volume health'), ('sensor.ugreen_nas_pool_1_disk_1_status', 'disk 1'),
+                               ('sensor.ugreen_nas_pool_1_disk_2_status', 'disk 2')] -%}
+            {%- if has_value(id) and states(id) != 'Normal' %}{% set nas_bad.v = nas_bad.v + [what ~ ' is `' ~ states(id) ~ '`'] %}{% endif -%}
+          {%- endfor -%}
+          {%- if nas_bad.v -%}
+            {%- set ns.items = ns.items + ['🔴 neptune: ' ~ nas_bad.v | join(', ')] -%}
+          {%- elif not has_value('sensor.ugreen_nas_pool_1_status') -%}
+            {%- set ns.items = ns.items + ['🟠 neptune\'s pool and disk sensors are not reporting'] -%}
+          {%- endif -%}
+          {%- set use = states('sensor.storage_neptune_storage_usage_percentage') -%}
+          {%- if is_number(use) and use | float > 80 -%}
+            {%- set ns.items = ns.items + [('🔴' if use | float > 90 else '🟠') ~ ' neptune is ' ~ use | float | round(0) | int ~ '% full'] -%}
+          {%- endif -%}
+          {%- set nas = state_attr('sensor.backup_status_feed', 'nas') -%}
+          {%- if has_value('sensor.backup_status_feed') and nas is none -%}
+            {%- set ns.items = ns.items + ['🟠 neptune\'s scrub status cannot be read'] -%}
+          {%- elif nas -%}
+            {%- set scrub = nas.get('scrub') or {} -%}
+            {%- set last_scrub = as_datetime(scrub.get('last_run'), none) -%}
+            {%- if nas.get('fragment_stale') -%}
+              {%- set ns.items = ns.items + ['🟠 neptune\'s status fragment is over 26 hours old; its status timer may be gone'] -%}
+            {%- endif -%}
+            {%- if (scrub.get('errors_found') or 0) > 0 -%}
+              {%- set ns.items = ns.items + ['🔴 The last btrfs scrub on neptune found ' ~ scrub.errors_found ~ ' error(s)'] -%}
+            {%- elif scrub.get('status') == 'never' -%}
+              {%- set ns.items = ns.items + ['🟡 neptune has never run a btrfs scrub; the monthly scrub starts the first Saturday at 21:00 ([kalmia#430](https://github.com/lentago/kalmia/issues/430))'] -%}
+            {%- elif scrub.get('status') == 'aborted' -%}
+              {%- set ns.items = ns.items + ['🟠 neptune\'s last btrfs scrub was aborted'] -%}
+            {%- elif last_scrub and (now() - last_scrub).days > 35 -%}
+              {%- set ns.items = ns.items + ['🟠 neptune\'s last btrfs scrub was ' ~ relative_time(last_scrub) ~ ' ago; the monthly schedule may be gone'] -%}
+            {%- endif -%}
+          {%- endif -%}
+          {%- if has_value('sensor.backup_status_feed') and state_attr('sensor.backup_status_feed', 'offsite') is none -%}
+            {%- set ns.items = ns.items + ['🟡 No off-site copy exists: every backup is on neptune'] -%}
+          {%- endif -%}
+          **Needs attention**
+
+          {% if ns.items | count == 0 -%}
+          🟢 Nothing: every guest in a job is current, Home Assistant's backups run, neptune is healthy and scrubbed, and an off-site copy exists.
+          {%- else -%}
+          - {{ ns.items | join('\n- ') }}
+          {%- endif %}
+
+      - type: heading
+        heading: Proxmox backups (vzdump on neptune)
+        heading_style: subtitle
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: HAOS VM
+        secondary: >
+          {% set g = ((state_attr('sensor.backup_status_feed', 'vzdump') or {}).get('guests', []) | selectattr('vmid', 'eq', 100) | list + [none]) | first %}
+          {% if g is none %}no data{% elif g.last_backup is none %}never backed up{% else %}{{ relative_time(as_datetime(g.last_backup)) }} ago · {{ g.count }} copies{% endif %}
+        icon: mdi:home-assistant
+        icon_color: >
+          {% if not has_value('sensor.guests_with_a_stale_backup') %}disabled
+          {% elif 100 in (state_attr('sensor.guests_with_a_stale_backup', 'vmids') or []) %}red{% else %}green{% endif %}
+        entity: sensor.guests_with_a_stale_backup
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: In a backup job
+        secondary: >
+          {% set g = (state_attr('sensor.backup_status_feed', 'vzdump') or {}).get('guests', []) %}
+          {% set s = states('sensor.guests_with_a_stale_backup') | int(0) %}
+          {% if g %}{{ g | selectattr('covered') | list | count }} of {{ g | count }} guests · {{ s ~ ' overdue' if s else 'all current' }}{% else %}no data{% endif %}
+        icon: mdi:shield-check-outline
+        icon_color: >
+          {% if not has_value('sensor.guests_with_a_stale_backup') %}disabled
+          {% elif states('sensor.guests_with_a_stale_backup') | int(0) > 0 %}amber{% else %}green{% endif %}
+        entity: sensor.guests_with_a_stale_backup
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: In no job
+        secondary: >
+          {% set g = (state_attr('sensor.backup_status_feed', 'vzdump') or {}).get('guests', []) | rejectattr('covered') | list %}
+          {% set never = g | selectattr('result', 'eq', 'none') | list | count %}
+          {% if has_value('sensor.guests_in_no_backup_job') %}{{ g | count }} guests{{ ' · ' ~ never ~ ' never backed up' if never }}{% else %}no data{% endif %}
+        icon: mdi:shield-off-outline
+        icon_color: >
+          {% set g = (state_attr('sensor.backup_status_feed', 'vzdump') or {}).get('guests', []) | rejectattr('covered') | list %}
+          {% if not has_value('sensor.guests_in_no_backup_job') %}disabled
+          {% elif g | selectattr('result', 'eq', 'none') | list %}yellow{% else %}blue{% endif %}
+        entity: sensor.guests_in_no_backup_job
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Last vzdump task
+        secondary: >
+          {% set vz = state_attr('sensor.backup_status_feed', 'vzdump') or {} %}{% set t = as_datetime(vz.get('last_task_end'), none) %}
+          {% if t %}{{ vz.get('last_task_status', '?') }} · {{ relative_time(t) }} ago{% else %}no data{% endif %}
+        icon: mdi:backup-restore
+        icon_color: >
+          {% set s = (state_attr('sensor.backup_status_feed', 'vzdump') or {}).get('last_task_status') %}
+          {{ {'ok': 'green', 'warnings': 'amber', 'error': 'red'}.get(s, 'disabled') }}
+        entity: sensor.backup_status_feed
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Failed tasks, 7 days
+        secondary: >
+          {% set n = states('sensor.vzdump_failures_in_7_days') %}
+          {% if not is_number(n) %}no data{% elif n | int == 0 %}none{% else %}{{ n }} task{{ 's' if n | int > 1 }}{% endif %}
+        icon: mdi:alert-circle-outline
+        icon_color: >
+          {% set n = states('sensor.vzdump_failures_in_7_days') %}
+          {% if not is_number(n) %}disabled{% elif n | int > 0 %}amber{% else %}green{% endif %}
+        entity: sensor.vzdump_failures_in_7_days
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Orphan archives
+        secondary: >
+          {% set n = states('sensor.orphan_backup_archives') %}
+          {% if not is_number(n) %}no data{% elif n | int == 0 %}none{% else %}{{ n }} of deleted guests{% endif %}
+        icon: mdi:archive-alert-outline
+        icon_color: >
+          {% set n = states('sensor.orphan_backup_archives') %}
+          {% if not is_number(n) %}disabled{% elif n | int > 0 %}yellow{% else %}green{% endif %}
+        entity: sensor.orphan_backup_archives
+        tap_action: { action: more-info }
+
+      - type: heading
+        heading: Home Assistant, neptune and copies
+        heading_style: subtitle
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Home Assistant backups
+        secondary: >
+          {% set ok = as_datetime(states('sensor.backup_last_successful_automatic_backup'), none) %}
+          {% set nxt = as_datetime(states('sensor.backup_next_scheduled_automatic_backup'), none) %}
+          {% if ok %}{{ relative_time(ok) }} ago · {{ states('sensor.backup_last_successful_automatic_backup_size') | float(0) | round(0) | int }} MiB{% else %}none yet{% endif %}
+          {%- if nxt and nxt > now() %} · next in {{ time_until(nxt) }}{% endif %}
+        icon: mdi:home-import-outline
+        icon_color: >
+          {% set t = as_datetime(states('sensor.backup_last_attempted_automatic_backup'), none) %}
+          {% set ok = as_datetime(states('sensor.backup_last_successful_automatic_backup'), none) %}
+          {% if t and ok and t > ok and is_state('sensor.backup_backup_manager_state', 'idle') %}red
+          {% elif ok is none or (now() - ok).total_seconds() > 26 * 3600 %}amber{% else %}green{% endif %}
+        entity: sensor.backup_last_successful_automatic_backup
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: neptune storage
+        secondary: >
+          {% set u = states('sensor.storage_neptune_storage_usage_percentage') %}
+          {% set f = states('sensor.storage_neptune_available_storage') %}
+          {% if is_number(u) %}{{ u | float | round(0) | int }}% used · {{ (f | float(0) / 1024) | round(1) }} TiB free{% else %}no data{% endif %}
+        icon: mdi:nas
+        icon_color: >
+          {% set u = states('sensor.storage_neptune_storage_usage_percentage') %}
+          {% if not is_number(u) %}disabled{% elif u | float > 90 %}red{% elif u | float > 80 %}amber{% else %}green{% endif %}
+        entity: sensor.storage_neptune_storage_usage_percentage
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: NAS pool
+        secondary: >
+          {% set p = states('sensor.ugreen_nas_pool_1_status') %}{% set h = states('sensor.ugreen_nas_pool_1_volume_1_health') %}
+          {% if has_value('sensor.ugreen_nas_pool_1_status') %}{{ p }} · {{ states('sensor.ugreen_nas_pool_1_level') | upper }}{{ ' · volume ' ~ h if h != 'Normal' }}{% else %}no data{% endif %}
+        icon: mdi:database-check-outline
+        icon_color: >
+          {% set s = ['sensor.ugreen_nas_pool_1_status', 'sensor.ugreen_nas_pool_1_volume_1_status', 'sensor.ugreen_nas_pool_1_volume_1_health'] | map('states') | list %}
+          {% if not has_value('sensor.ugreen_nas_pool_1_status') %}disabled{% elif s | reject('eq', 'Normal') | list %}red{% else %}green{% endif %}
+        entity: sensor.ugreen_nas_pool_1_status
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: NAS disks
+        secondary: >
+          {% set s = ['sensor.ugreen_nas_pool_1_disk_1_status', 'sensor.ugreen_nas_pool_1_disk_2_status'] | map('states') | list %}
+          {% set t = ['sensor.ugreen_nas_pool_1_disk_1_temperature', 'sensor.ugreen_nas_pool_1_disk_2_temperature'] | map('states') | select('is_number') | map('int') | list %}
+          {% if has_value('sensor.ugreen_nas_pool_1_disk_1_status') %}{{ s | select('eq', 'Normal') | list | count }} of {{ s | count }} normal{{ ' · up to ' ~ t | max ~ ' °C' if t }}{% else %}no data{% endif %}
+        icon: mdi:harddisk
+        icon_color: >
+          {% set s = ['sensor.ugreen_nas_pool_1_disk_1_status', 'sensor.ugreen_nas_pool_1_disk_2_status'] | map('states') | list %}
+          {% set t = ['sensor.ugreen_nas_pool_1_disk_1_temperature', 'sensor.ugreen_nas_pool_1_disk_2_temperature'] | map('states') | select('is_number') | map('int') | list %}
+          {% if not has_value('sensor.ugreen_nas_pool_1_disk_1_status') %}disabled{% elif s | reject('eq', 'Normal') | list %}red
+          {% elif t and t | max > 50 %}amber{% else %}green{% endif %}
+        entity: sensor.ugreen_nas_pool_1_disk_1_status
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: btrfs scrub
+        secondary: >
+          {% set nas = state_attr('sensor.backup_status_feed', 'nas') %}{% set sc = (nas or {}).get('scrub') or {} %}{% set t = as_datetime(sc.get('last_run'), none) %}
+          {% if not nas %}no data{% elif sc.get('status') == 'never' %}never run · monthly from the first Saturday
+          {%- elif t %}{{ sc.status }} {{ relative_time(t) }} ago · {{ sc.errors_found if sc.errors_found is not none else '?' }} errors{% else %}{{ sc.get('status', '?') }}{% endif %}
+        icon: mdi:magnify-scan
+        icon_color: >
+          {% set nas = state_attr('sensor.backup_status_feed', 'nas') %}{% set sc = (nas or {}).get('scrub') or {} %}{% set t = as_datetime(sc.get('last_run'), none) %}
+          {% if not nas %}disabled{% elif (sc.get('errors_found') or 0) > 0 %}red{% elif sc.get('status') == 'never' %}yellow
+          {% elif sc.get('status') == 'aborted' or nas.get('fragment_stale') or (t and (now() - t).days > 35) %}amber{% else %}green{% endif %}
+        entity: sensor.backup_status_feed
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Off-site copy
+        secondary: >
+          {% if not has_value('sensor.backup_status_feed') %}no data
+          {% elif state_attr('sensor.backup_status_feed', 'offsite') is none %}none · one copy, on neptune{% else %}reported{% endif %}
+        icon: mdi:cloud-lock-outline
+        icon_color: >
+          {% if not has_value('sensor.backup_status_feed') %}disabled
+          {% elif state_attr('sensor.backup_status_feed', 'offsite') is none %}yellow{% else %}green{% endif %}
+        entity: sensor.backup_status_feed
+        tap_action: { action: more-info }
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Backup problems, last 30 days
+        heading_style: subtitle
+        icon: mdi:chart-bar
+      - type: custom:apexcharts-card
+        grid_options: { columns: full }
+        graph_span: 30d
+        span: { end: day }
+        header: { show: true, show_states: true, colorize_states: true }
+        apex_config:
+          chart: { height: 220 }
+          legend: { show: false }
+        yaxis:
+          - min: 0
+            decimals: 0
+        series:
+          - entity: sensor.guests_with_a_stale_backup
+            name: Overdue
+            type: column
+            color: "#ff9800"
+            float_precision: 0
+            statistics: { type: max, period: day }
+          - entity: sensor.vzdump_failures_in_7_days
+            name: Failed (7 d)
+            type: column
+            color: "#f44336"
+            float_precision: 0
+            statistics: { type: max, period: day }
+          - entity: sensor.guests_in_no_backup_job
+            name: No job
+            type: line
+            stroke_width: 2
+            color: "#2196f3"
+            float_precision: 0
+            statistics: { type: max, period: day }
+          - entity: sensor.orphan_backup_archives
+            name: Orphans
+            type: line
+            stroke_width: 2
+            color: "#9e9e9e"
+            float_precision: 0
+            statistics: { type: max, period: day }
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: neptune use and HAOS backup time, last 30 days
+        heading_style: subtitle
+        icon: mdi:nas
+      - type: custom:apexcharts-card
+        grid_options: { columns: full }
+        graph_span: 30d
+        span: { end: day }
+        header: { show: true, show_states: true, colorize_states: true }
+        apex_config:
+          chart: { height: 220 }
+          legend: { show: false }
+        yaxis:
+          - id: pct
+            min: 0
+            max: 100
+            decimals: 0
+          - id: min
+            opposite: true
+            min: 0
+            decimals: 0
+        series:
+          - entity: sensor.storage_neptune_storage_usage_percentage
+            name: neptune used
+            yaxis_id: pct
+            type: area
+            opacity: 0.3
+            stroke_width: 2
+            unit: "%"
+            float_precision: 1
+            statistics: { type: mean, period: day }
+          # pve3 runs only the HAOS VM's job (LXC 127 there is in no job), so its
+          # newest backup task is always the HAOS backup.
+          - entity: sensor.pve3_backup_duration
+            name: HAOS backup
+            yaxis_id: min
+            type: column
+            color: "#03a9f4"
+            float_precision: 1
+            statistics: { type: max, period: day }
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Node backup results, last 7 days
+        heading_style: subtitle
+        icon: mdi:server
+      - type: history-graph
+        grid_options: { columns: full }
+        hours_to_show: 168
+        entities:
+          - entity: binary_sensor.pve_backup_status
+            name: pve
+          - entity: binary_sensor.pve2_backup_status_2
+            name: pve2
+          - entity: binary_sensor.pve3_backup_status
+            name: pve3 (HAOS)
+          - entity: binary_sensor.pve4_backup_status
+            name: pve4
+          - entity: binary_sensor.pve5_backup_status
+            name: pve5
+
+  - type: grid
+    column_span: 2
+    cards:
+      - type: heading
+        heading: Every guest, most at risk first
+        heading_style: subtitle
+        icon: mdi:format-list-numbered
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          {%- set vz = state_attr('sensor.backup_status_feed', 'vzdump') or {} -%}
+          {%- set stale = state_attr('sensor.guests_with_a_stale_backup', 'vmids') or [] -%}
+          {%- set nm = namespace(d={}) -%}
+          {%- for dev in integration_entities('proxmoxve') | map('device_id') | reject('none') | unique -%}
+            {%- for i in device_attr(dev, 'identifiers') | list -%}
+              {%- set k = i[1] | regex_findall('_(?:vm|container)_(\d+)$') -%}
+              {%- if k %}{% set nm.d = dict(nm.d, **{k[0]: device_attr(dev, 'name_by_user') or device_attr(dev, 'name')}) %}{% endif -%}
+            {%- endfor -%}
+          {%- endfor -%}
+          {%- set rows = namespace(v=[]) -%}
+          {%- for g in vz.get('guests', []) -%}
+            {%- set rank = 0 if g.vmid in stale else (1 if g.result == 'none' else (2 if g.covered else 3)) -%}
+            {%- set rows.v = rows.v + [dict(g, name=nm.d.get(g.vmid | string, '—'), rank=rank, neg=-(g.age_hours or 0))] -%}
+          {%- endfor -%}
+          {%- if not rows.v %}
+          No data: the backup status feed is not reaching HA.
+          {%- else %}
+          Newest archive per guest on neptune. *Copies* counts the archives neptune holds for the guest; a guest in a job keeps as many as its retention allows.
+
+          | Guest | VMID | Job | Newest archive | Copies | Size |
+          |---|---|---|---|---|---|
+          {%- for r in rows.v | sort(attribute='rank,neg') %}
+          {%- set job = ['🟠 overdue', '🟡 none, never backed up', 'yes', 'none'][r.rank] -%}
+          {%- set newest = (as_timestamp(r.last_backup) | timestamp_custom('%b %-d, %H:%M') ~ ' · ' ~ relative_time(as_datetime(r.last_backup)) ~ ' ago') if r.last_backup else '—' %}
+          | {{ r.name }} | {{ r.vmid }} | {{ job }} | {{ newest }} | {{ r.count }} | {{ (r.size_bytes / 1e9) | round(1) ~ ' GB' if r.size_bytes else '—' }} |
+          {%- endfor %}
+          {%- endif %}
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Backup jobs
+        heading_style: subtitle
+        icon: mdi:calendar-sync-outline
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          {%- set jobs = (state_attr('sensor.backup_status_feed', 'vzdump') or {}).get('jobs', []) -%}
+          {%- set lim = state_attr('sensor.guests_with_a_stale_backup', 'limit_hours') or {} -%}
+          {%- if not jobs %}
+          No data: the backup status feed is not reaching HA.
+          {%- else %}
+          | Job | Schedule | Keeps |
+          |---|---|---|
+          {%- for j in jobs | sort(attribute='id') %}
+          | {{ j.id }}{{ ' (disabled)' if not j.enabled }} | `{{ j.schedule }}` | {{ j.prune_backups.items() | map('join', ' ') | map('replace', 'keep-', '') | join(', ') }} |
+          {%- endfor %}
+
+          {% set rest = ((state_attr('sensor.guests_with_a_stale_backup', 'default_limit_hours') or 0) / 24) | round(0) | int %}
+          Overdue after {{ lim.get('100', '?') }} h for the HAOS VM, {{ lim.get('102', '?') }} h for the workstation,
+          and {{ rest }} days for the rest. Jobs are Terraform-managed in kalmia (`terraform/backup-jobs.tf`).
+          {%- endif %}
