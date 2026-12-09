@@ -63,8 +63,8 @@ sections:
           {%- if vz.get('task_failures_7d', 0) > 0 -%}
             {%- set ns.items = ns.items + ['🟠 ' ~ vz.task_failures_7d ~ ' vzdump task(s) failed in the last 7 days; the node history below shows where'] -%}
           {%- endif -%}
-          {%- for id, node in [('binary_sensor.pve_backup_status', 'pve'), ('binary_sensor.pve2_backup_status_2', 'pve2'), ('binary_sensor.pve3_backup_status', 'pve3'),
-                               ('binary_sensor.pve4_backup_status', 'pve4'), ('binary_sensor.pve5_backup_status', 'pve5')] -%}
+          {%- for id, node in [('binary_sensor.pve3_backup_status', 'pve3'), ('binary_sensor.pve4_backup_status', 'pve4'),
+                               ('binary_sensor.pve5_backup_status', 'pve5')] -%}
             {%- if is_state(id, 'on') %}{% set ns.items = ns.items + ['🔴 ' ~ node ~ ' reports its last backup task failed'] %}{% endif -%}
           {%- endfor -%}
           {#- "Excluded by design" holds only while guests-weekly (all + exclude) runs. -#}
@@ -412,10 +412,6 @@ sections:
         grid_options: { columns: full }
         hours_to_show: 168
         entities:
-          - entity: binary_sensor.pve_backup_status
-            name: pve
-          - entity: binary_sensor.pve2_backup_status_2
-            name: pve2
           - entity: binary_sensor.pve3_backup_status
             name: pve3 (HAOS)
           - entity: binary_sensor.pve4_backup_status
