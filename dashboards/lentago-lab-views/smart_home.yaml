@@ -41,7 +41,8 @@ sections:
 
       - type: markdown
         grid_options: { columns: 24 }
-        content: >
+        # Literal block: a folded (>) block would join the list items onto one line.
+        content: |
           {%- set doors = [
             ('binary_sensor.main_panel_front_door', 'Front door'),
             ('binary_sensor.main_panel_sliding_door', 'Sliding door'),
@@ -77,8 +78,7 @@ sections:
           {% if ns.items | count == 0 -%}
           🟢 Nothing: doors and garage closed, no water, temperatures and humidity in range.
           {%- else -%}
-          {%- for i in ns.items %}- {{ i }}
-          {% endfor -%}
+          - {{ ns.items | join('\n- ') }}
           {%- endif %}
 
       - type: heading
