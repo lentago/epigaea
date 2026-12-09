@@ -62,14 +62,14 @@ cards:
       - type: custom:mushroom-template-card
         primary: grafana-stack
         secondary: >
-          {% if states('sensor.grafana_stack_status_2') == 'running' %}
-            LXC 105 · cpu {{ states('sensor.grafana_stack_cpu_usage_2') | int(0) }}% ·
-            mem {{ states('sensor.grafana_stack_memory_usage_percentage_2') | int(0) }}%
-          {% else %}LXC 105 · {{ states('sensor.grafana_stack_status_2') }}{% endif %}
+          {% if states('sensor.grafana_stack_status') == 'running' %}
+            LXC 105 · cpu {{ states('sensor.grafana_stack_cpu_usage') | int(0) }}% ·
+            mem {{ states('sensor.grafana_stack_memory_usage_percentage') | int(0) }}%
+          {% else %}LXC 105 · {{ states('sensor.grafana_stack_status') }}{% endif %}
         icon: mdi:chart-line
         icon_color: >
-          {% if states('sensor.grafana_stack_status_2') == 'running' %}green{% else %}red{% endif %}
-        entity: sensor.grafana_stack_status_2
+          {% if states('sensor.grafana_stack_status') == 'running' %}green{% else %}red{% endif %}
+        entity: sensor.grafana_stack_status
         tap_action: { action: more-info }
 
       - type: grid

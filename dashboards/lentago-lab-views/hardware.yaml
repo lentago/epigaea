@@ -94,14 +94,14 @@ cards:
           - type: custom:mushroom-template-card
             primary: grafana-stack
             secondary: >
-              {% if states('sensor.grafana_stack_status_2') == 'running' %}
+              {% if states('sensor.grafana_stack_status') == 'running' %}
                 LXC 105 on pve5 · Alloy + collectors
-              {% else %}LXC 105 · {{ states('sensor.grafana_stack_status_2') }}{% endif %}
+              {% else %}LXC 105 · {{ states('sensor.grafana_stack_status') }}{% endif %}
             icon: mdi:chart-line
             icon_color: >
-              {% if states('sensor.grafana_stack_status_2') == 'running' %}green
+              {% if states('sensor.grafana_stack_status') == 'running' %}green
               {% else %}red{% endif %}
-            entity: sensor.grafana_stack_status_2
+            entity: sensor.grafana_stack_status
             tap_action: { action: navigate, navigation_path: /dashboard-lentago-lab-status/grafana-stack-detail }
             hold_action: { action: more-info }
 
