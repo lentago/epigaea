@@ -10,7 +10,6 @@ polls. Keys:
   runs       {repo: [{"id", "run_attempt", "created_at", "updated_at"}]}
   jobs       {"<run id>": [{"name", "conclusion", "completed_at", "html_url"}]}
   remaining  X-RateLimit-Remaining to send (default 4999)
-  page_size  runs per page (default 100; the script always asks for 100)
   fail       {"<path prefix>": status}: answer that status instead
   slow       {"<path prefix>": seconds}: wait that long before answering
 Run lists honour `created=A..B` and paginate with a Link header. Every
@@ -70,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
             runs = self.scenario.get("runs", {}).get(repo, [])
             lo, hi = query["created"].split("..")
             runs = [r for r in runs if ts(lo) <= ts(r["created_at"]) <= ts(hi)]
-            per, page = self.scenario.get("page_size", 100), int(query.get("page", 1))
+            per, page = int(query.get("per_page", 100)), int(query.get("page", 1))
             chunk = runs[(page - 1) * per:page * per]
             link = None
             if page * per < len(runs):

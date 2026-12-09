@@ -142,7 +142,7 @@ jobs_reads() {
   grep -q 'filter=all' "$REQLOG"
 }
 
-@test "a run is read once, and read again when it gets a new attempt" {
+@test "a run is read once, and a re-run of a recent run is read at the next poll" {
   poll >/dev/null
   [ "$(jobs_reads)" -eq 3 ]
   : > "$REQLOG"
@@ -150,21 +150,60 @@ jobs_reads() {
   [ "$(jobs_reads)" -eq 0 ]
   echo "$output" | jq -e '.total == 5' >/dev/null
 
-  scenario '.runs["lentago/alpha"][1].run_attempt = 3
-    | .jobs["102"] += [{"name": "lint", "conclusion": "timed_out", "completed_at": "2026-12-09T11:00:00Z"}]'
+  scenario '.runs["lentago/alpha"][0].run_attempt = 2
+    | .jobs["101"] += [{"name": "lint", "conclusion": "timed_out", "completed_at": "2026-12-09T11:00:00Z"}]'
   : > "$REQLOG"
   run poll
   [ "$(jobs_reads)" -eq 1 ]
-  grep -q '/runs/102/jobs' "$REQLOG"
+  grep -q '/runs/101/jobs' "$REQLOG"
   echo "$output" | jq -e '.total == 6 and .by_repo["lentago/alpha"] == 5' >/dev/null
 }
 
+@test "a re-run of an older run waits for the daily full listing" {
+  poll >/dev/null
+  # Run 102 was created 27 hours before; re-run it and fail again.
+  scenario '.runs["lentago/alpha"][1].run_attempt = 3
+    | .jobs["102"] += [{"name": "lint", "conclusion": "failure", "completed_at": "2026-12-09T13:00:00Z"}]'
+  at 2026-12-09T14:00:00Z
+  run poll
+  echo "$output" | jq -e '.listing == "recent" and .total == 5' >/dev/null
+  at 2026-12-10T12:00:00Z
+  run poll
+  echo "$output" | jq -e '.listing == "full" and .full_listing_at == "2026-12-10T12:00:00Z"' >/dev/null
+  echo "$output" | jq -e '.by_repo["lentago/alpha"] == 5' >/dev/null
+}
+
+@test "between full listings a poll lists only the last 6 hours and merges them in" {
+  run poll
+  echo "$output" | jq -e '.listing == "full" and .full_listing_at == "2026-12-09T12:00:00Z"' >/dev/null
+  grep -q 'created=2026-12-02T12:00:00Z..2026-12-09T12:00:00Z' "$REQLOG"
+  scenario '.runs["lentago/beta"] += [{"id": 202, "run_attempt": 1, "created_at": "2026-12-09T15:00:00Z", "updated_at": "2026-12-09T15:10:00Z"}]
+    | .jobs["202"] = [{"name": "lint", "conclusion": "failure", "completed_at": "2026-12-09T15:05:00Z"}]'
+  : > "$REQLOG"
+  at 2026-12-09T16:00:00Z
+  local out
+  out=$(poll)
+  echo "$out" | jq -e '.listing == "recent" and .full_listing_at == "2026-12-09T12:00:00Z"' >/dev/null
+  echo "$out" | jq -e '.runs == 4 and .total == 6 and .by_repo["lentago/beta"] == 2' >/dev/null
+  grep -q 'created=2026-12-09T10:00:00Z..2026-12-09T16:00:00Z' "$REQLOG"
+  run grep -q 'created=2026-12-02' "$REQLOG"
+  [ "$status" -eq 1 ]
+}
+
 @test "a run list over GitHub's cap is split until each part fits" {
-  export LAB_CI_LIST_CAP=1
-  scenario '.page_size = 1'
+  export LAB_CI_LIST_CAP=1 LAB_CI_PER_PAGE=1
   run poll
   echo "$output" | jq -e '.runs == 3 and .total == 5 and .error == null' >/dev/null
-  [ "$(grep -c 'lentago/alpha/actions/runs?' "$REQLOG")" -gt 1 ]
+  [ "$(grep -c 'lentago/alpha/actions/runs?' "$REQLOG")" -gt 2 ]
+}
+
+@test "a long run list's pages after the first are fetched by number" {
+  export LAB_CI_PER_PAGE=1
+  run poll
+  echo "$output" | jq -e '.runs == 3 and .total == 5' >/dev/null
+  grep -q 'lentago/alpha/actions/runs?.*page=2' "$REQLOG"
+  run grep -q 'lentago/alpha/actions/runs?.*page=3' "$REQLOG"
+  [ "$status" -eq 1 ]
 }
 
 @test "the read cap leaves runs pending, newest first, and later polls finish them" {
