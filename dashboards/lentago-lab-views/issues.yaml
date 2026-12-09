@@ -1,7 +1,143 @@
 title: Issues
 path: issues
 icon: mdi:alert-circle-outline
-type: masonry
+type: panel
 cards:
-  - type: markdown
-    content: "## Lens 7 · Issues queue (placeholder)"
+  - type: vertical-stack
+    cards:
+
+      - type: markdown
+        content: >
+          ## Lens 7 · Issues
+
+          The queue in three parts: the home alarm, depleted batteries, and
+          open GitHub issues across [lentago](https://github.com/lentago)
+          (public repos, polled every 5 minutes; `packages/github_activity.yaml`).
+
+      # Alarm + depletion
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Home alarm
+            secondary: "{{ states('alarm_control_panel.home_alarm') | replace('_', ' ') }}"
+            icon: mdi:shield-home
+            icon_color: >
+              {% set s = states('alarm_control_panel.home_alarm') %}
+              {% if s in ['triggered', 'pending'] %}red
+              {% elif s in ['unavailable', 'unknown'] %}disabled
+              {% elif s == 'disarmed' %}green{% else %}amber{% endif %}
+            entity: alarm_control_panel.home_alarm
+            tap_action: { action: more-info }
+
+          - type: custom:mushroom-template-card
+            primary: Batteries
+            secondary: >
+              {% set low = states.binary_sensor
+                   | selectattr('attributes.device_class', 'defined')
+                   | selectattr('attributes.device_class', 'eq', 'battery')
+                   | selectattr('state', 'eq', 'on') | list %}
+              {% set ns = namespace(weak=[]) %}{% for s in states.sensor if s.attributes.device_class is defined and s.attributes.device_class == 'battery' and is_number(s.state) and s.state | float < 20 %}{% set ns.weak = ns.weak + [s] %}{% endfor %}{% set weak = ns.weak %}
+              {% set n = (low | count) + (weak | count) %}
+              {% if n == 0 %}all fine{% else %}{{ n }} low{% endif %}
+            icon: mdi:battery-alert-variant-outline
+            icon_color: >
+              {% set low = states.binary_sensor
+                   | selectattr('attributes.device_class', 'defined')
+                   | selectattr('attributes.device_class', 'eq', 'battery')
+                   | selectattr('state', 'eq', 'on') | list %}
+              {% set ns = namespace(weak=[]) %}{% for s in states.sensor if s.attributes.device_class is defined and s.attributes.device_class == 'battery' and is_number(s.state) and s.state | float < 20 %}{% set ns.weak = ns.weak + [s] %}{% endfor %}{% set weak = ns.weak %}
+              {% if (low | count) + (weak | count) == 0 %}green{% else %}amber{% endif %}
+            tap_action: { action: none }
+
+      - type: markdown
+        title: Low batteries
+        content: >
+          {% set low = states.binary_sensor
+               | selectattr('attributes.device_class', 'defined')
+               | selectattr('attributes.device_class', 'eq', 'battery')
+               | selectattr('state', 'eq', 'on') | list %}
+          {% set ns = namespace(weak=[]) %}{% for s in states.sensor if s.attributes.device_class is defined and s.attributes.device_class == 'battery' and is_number(s.state) and s.state | float < 20 %}{% set ns.weak = ns.weak + [s] %}{% endfor %}{% set weak = ns.weak %}
+          {% for s in low %}- {{ s.name }}: low
+          {% endfor %}{% for s in weak %}- {{ s.name }}: {{ s.state }}%
+          {% endfor %}{% if (low | count) + (weak | count) == 0 %}Nothing below 20% and no low-battery flags.{% endif %}
+
+      # GitHub queue by type
+      - type: grid
+        columns: 4
+        square: false
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Bugs
+            secondary: "{{ states('sensor.github_open_bugs') if is_number(states('sensor.github_open_bugs')) else 'no data' }}"
+            icon: mdi:bug-outline
+            icon_color: "{{ 'disabled' if not is_number(states('sensor.github_open_bugs')) else 'red' }}"
+            entity: sensor.github_open_bugs
+            tap_action: { action: url, url_path: "https://github.com/issues?q=is%3Aopen+is%3Aissue+org%3Alentago+type%3ABug" }
+            hold_action: { action: more-info }
+          - type: custom:mushroom-template-card
+            primary: Risks
+            secondary: "{{ states('sensor.github_open_risks') if is_number(states('sensor.github_open_risks')) else 'no data' }}"
+            icon: mdi:shield-alert-outline
+            icon_color: "{{ 'disabled' if not is_number(states('sensor.github_open_risks')) else 'amber' }}"
+            entity: sensor.github_open_risks
+            tap_action: { action: url, url_path: "https://github.com/issues?q=is%3Aopen+is%3Aissue+org%3Alentago+type%3ARisk" }
+            hold_action: { action: more-info }
+          - type: custom:mushroom-template-card
+            primary: Features
+            secondary: "{{ states('sensor.github_open_features') if is_number(states('sensor.github_open_features')) else 'no data' }}"
+            icon: mdi:star-outline
+            icon_color: "{{ 'disabled' if not is_number(states('sensor.github_open_features')) else 'blue' }}"
+            entity: sensor.github_open_features
+            tap_action: { action: url, url_path: "https://github.com/issues?q=is%3Aopen+is%3Aissue+org%3Alentago+type%3AFeature" }
+            hold_action: { action: more-info }
+          - type: custom:mushroom-template-card
+            primary: Debt
+            secondary: "{{ states('sensor.github_open_debt') if is_number(states('sensor.github_open_debt')) else 'no data' }}"
+            icon: mdi:wrench-outline
+            icon_color: "{{ 'disabled' if not is_number(states('sensor.github_open_debt')) else 'blue' }}"
+            entity: sensor.github_open_debt
+            tap_action: { action: url, url_path: "https://github.com/issues?q=is%3Aopen+is%3Aissue+org%3Alentago+type%3ADebt" }
+            hold_action: { action: more-info }
+
+      # Hygiene
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Untyped
+            secondary: >
+              {% if not is_number(states('sensor.github_untyped_issues')) %}no data
+              {% elif states('sensor.github_untyped_issues') | int == 0 %}none{% else %}{{ states('sensor.github_untyped_issues') }} to triage{% endif %}
+            icon: mdi:tag-off-outline
+            icon_color: >
+              {% if not is_number(states('sensor.github_untyped_issues')) %}disabled
+              {% elif states('sensor.github_untyped_issues') | int == 0 %}green{% else %}amber{% endif %}
+            entity: sensor.github_untyped_issues
+            tap_action: { action: more-info }
+          - type: custom:mushroom-template-card
+            primary: Untouched 14 days
+            secondary: >
+              {% if not is_number(states('sensor.github_stale_issues_14d')) %}no data
+              {% elif states('sensor.github_stale_issues_14d') | int == 0 %}none{% else %}{{ states('sensor.github_stale_issues_14d') }} stale{% endif %}
+            icon: mdi:clock-alert-outline
+            icon_color: >
+              {% if not is_number(states('sensor.github_stale_issues_14d')) %}disabled
+              {% elif states('sensor.github_stale_issues_14d') | int == 0 %}green{% else %}amber{% endif %}
+            entity: sensor.github_stale_issues_14d
+            tap_action: { action: more-info }
+
+      - type: history-graph
+        title: Open issues by type, last 14 days
+        hours_to_show: 336
+        entities:
+          - entity: sensor.github_open_bugs
+            name: Bugs
+          - entity: sensor.github_open_risks
+            name: Risks
+          - entity: sensor.github_open_features
+            name: Features
+          - entity: sensor.github_open_debt
+            name: Debt

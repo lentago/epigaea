@@ -1,5 +1,5 @@
 # GitHub activity — org-wide counts for the Lentago Lab Status dashboard
-# (Lens 2 · Repos, dashboards/lentago-lab-views/repos.yaml). Part of #674.
+# (Lens 2 · Repos, repos.yaml; Lens 7 · Issues, issues.yaml). Part of #674.
 #
 # Source
 # ------
@@ -18,8 +18,8 @@
 #
 # Rate limit
 # ----------
-# The search API allows 30 requests a minute. Six queries every 300 s is about
-# 1.2 a minute. The rolling windows (last 7 days) are computed from now() each
+# The search API allows 30 requests a minute. Twelve queries every 300 s is
+# about 2.4 a minute. The rolling windows (last 7 days) are computed from now() each
 # poll; each window is a single day-granularity date, so counts shift at the
 # daily boundary and between polls.
 #
@@ -117,3 +117,83 @@ rest:
         unit_of_measurement: commits
         state_class: measurement
         icon: mdi:source-commit
+
+  # Issues lens (Lens 7): the open queue by issue type, untyped, and stale.
+  - resource: "https://api.github.com/search/issues?per_page=1&q=org:lentago+is:issue+is:open+type:Bug"
+    scan_interval: 300
+    timeout: 20
+    headers: *github_headers
+    sensor:
+      - name: GitHub open bugs
+        unique_id: github_lab_open_bugs
+        value_template: "{{ value_json.total_count }}"
+        availability: "{{ value_json.total_count is defined }}"
+        unit_of_measurement: issues
+        state_class: measurement
+        icon: mdi:bug-outline
+
+  - resource: "https://api.github.com/search/issues?per_page=1&q=org:lentago+is:issue+is:open+type:Risk"
+    scan_interval: 300
+    timeout: 20
+    headers: *github_headers
+    sensor:
+      - name: GitHub open risks
+        unique_id: github_lab_open_risks
+        value_template: "{{ value_json.total_count }}"
+        availability: "{{ value_json.total_count is defined }}"
+        unit_of_measurement: issues
+        state_class: measurement
+        icon: mdi:shield-alert-outline
+
+  - resource: "https://api.github.com/search/issues?per_page=1&q=org:lentago+is:issue+is:open+type:Feature"
+    scan_interval: 300
+    timeout: 20
+    headers: *github_headers
+    sensor:
+      - name: GitHub open features
+        unique_id: github_lab_open_features
+        value_template: "{{ value_json.total_count }}"
+        availability: "{{ value_json.total_count is defined }}"
+        unit_of_measurement: issues
+        state_class: measurement
+        icon: mdi:star-outline
+
+  - resource: "https://api.github.com/search/issues?per_page=1&q=org:lentago+is:issue+is:open+type:Debt"
+    scan_interval: 300
+    timeout: 20
+    headers: *github_headers
+    sensor:
+      - name: GitHub open debt
+        unique_id: github_lab_open_debt
+        value_template: "{{ value_json.total_count }}"
+        availability: "{{ value_json.total_count is defined }}"
+        unit_of_measurement: issues
+        state_class: measurement
+        icon: mdi:wrench-outline
+
+  - resource: "https://api.github.com/search/issues?per_page=1&q=org:lentago+is:issue+is:open+-type:Bug+-type:Risk+-type:Feature+-type:Debt"
+    scan_interval: 300
+    timeout: 20
+    headers: *github_headers
+    sensor:
+      - name: GitHub untyped issues
+        unique_id: github_lab_untyped_issues
+        value_template: "{{ value_json.total_count }}"
+        availability: "{{ value_json.total_count is defined }}"
+        unit_of_measurement: issues
+        state_class: measurement
+        icon: mdi:tag-off-outline
+
+  - resource_template: >-
+      https://api.github.com/search/issues?per_page=1&q=org:lentago+is:issue+is:open+updated:<{{ (now() - timedelta(days=14)).strftime('%Y-%m-%d') }}
+    scan_interval: 300
+    timeout: 20
+    headers: *github_headers
+    sensor:
+      - name: GitHub stale issues 14d
+        unique_id: github_lab_stale_issues_14d
+        value_template: "{{ value_json.total_count }}"
+        availability: "{{ value_json.total_count is defined }}"
+        unit_of_measurement: issues
+        state_class: measurement
+        icon: mdi:clock-alert-outline
