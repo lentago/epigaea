@@ -140,16 +140,16 @@ cards:
             hold_action: { action: more-info }
 
           - type: custom:mushroom-template-card
-            primary: xubuntu-ws
+            primary: xws
             secondary: >
-              {% if is_state('binary_sensor.xubuntu_ws_status', 'on') %}
+              {% if is_state('binary_sensor.xws_status', 'on') %}
                 VM 102 on pve5 · Ubuntu 26.04 KDE
               {% else %}VM 102 on pve5 · off{% endif %}
             icon: mdi:ubuntu
             icon_color: >
-              {% if is_state('binary_sensor.xubuntu_ws_status', 'on') %}green
+              {% if is_state('binary_sensor.xws_status', 'on') %}green
               {% else %}disabled{% endif %}
-            entity: binary_sensor.xubuntu_ws_status
+            entity: binary_sensor.xws_status
             tap_action: { action: more-info }
 
       # Row 4 — Power

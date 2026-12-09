@@ -11,7 +11,7 @@ cards:
         secondary: >
           {% if is_state('binary_sensor.pve5_status', 'on') %}
             Dell OptiPlex 7060 · i5-8500T · 32 GiB · 238 GB NVMe ·
-            hosts xubuntu-ws (VM 102) + grafana-stack LXC 105
+            hosts xws (VM 102) + grafana-stack LXC 105
           {% else %}DOWN{% endif %}
         icon: mdi:server
         icon_color: >
@@ -47,15 +47,15 @@ cards:
 
       # Workstation VM pinned here
       - type: custom:mushroom-template-card
-        primary: xubuntu-ws
+        primary: xws
         secondary: >
-          {% if is_state('binary_sensor.xubuntu_ws_status', 'on') %}
+          {% if is_state('binary_sensor.xws_status', 'on') %}
             VM 102 · Ubuntu 26.04 KDE · 192.168.139.81
           {% else %}VM 102 · off{% endif %}
         icon: mdi:ubuntu
         icon_color: >
-          {% if is_state('binary_sensor.xubuntu_ws_status', 'on') %}green{% else %}disabled{% endif %}
-        entity: binary_sensor.xubuntu_ws_status
+          {% if is_state('binary_sensor.xws_status', 'on') %}green{% else %}disabled{% endif %}
+        entity: binary_sensor.xws_status
         tap_action: { action: more-info }
 
       # grafana-stack LXC 105 (Alloy shipper)

@@ -2,11 +2,13 @@
 # intentionally absent from context/entities.json (the entity-registry snapshot).
 # scripts/check-dashboard-entities.py exempts these from the --strict gate.
 #
-# Two legitimate reasons an entity is here:
+# Three legitimate reasons an entity is here:
 #   1. Valid but unregistered — a YAML entity with no unique_id never gets a
 #      registry entry, so it can't appear in the snapshot.
 #   2. Pending integration — the card is intentional but the integration that
 #      provides the entity isn't set up in HA yet.
+#   3. Pending rename — the new id of an entity being renamed live
+#      (docs/cross-layer-changes.md), until the next snapshot carries it.
 #
 # The checker prints a "can be removed" note once an allowlisted entity appears
 # in the snapshot, so prune this file as integrations come online.
@@ -40,3 +42,8 @@ sensor.guests_in_no_backup_job
 sensor.vzdump_failures_in_7_days
 sensor.orphan_backup_archives
 sensor.guests_with_a_stale_backup
+
+# --- Pending rename: xubuntu-ws → xws (#708, kalmia#439) ---
+# The live rename of binary_sensor.xubuntu_ws_status lands before the snapshot
+# catches up; prune this entry once the checker says it can be removed.
+binary_sensor.xws_status
