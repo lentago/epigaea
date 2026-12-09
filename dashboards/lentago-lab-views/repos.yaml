@@ -140,7 +140,7 @@ cards:
           graph_span: 7d
           span: { end: hour }
           stacked: true
-          header: { show: true, title: Failed checks per hour, by repo }
+          header: { show: true, title: "Failed checks per hour, by repo" }
           apex_config:
             chart: { height: 240 }
             legend: { show: true }
