@@ -1,0 +1,358 @@
+#!/usr/bin/env python3
+"""Failed CI checks across the public lentago repos, for Lens 2 of the Lentago
+Lab Status dashboard (#699). Behind `sensor.ci_checks_feed`
+(packages/lab_status_ci_checks.yaml), polled every 15 minutes.
+
+The counting matches drosera's "Failed checks" panels on the GitHub — Actions
+dashboard (drosera#349), so the two can be compared:
+
+- a check is a GitHub Actions job;
+- it failed when its conclusion is `failure` or `timed_out` (not cancelled,
+  skipped, neutral or action_required);
+- every attempt counts, so a re-run that fails again counts again;
+- a job is dated by its `completed_at` and counted when that falls in the last
+  7 days.
+
+How it gets the jobs
+--------------------
+Each poll lists the public, non-archived repos of the `lentago` org, then each
+repo's completed workflow runs created in the last 7 days. GitHub returns at
+most 1,000 runs for a filtered list, so a range holding more is split in two
+until each part fits. For every run attempt it has not seen, it reads the
+run's jobs with `filter=all` (every attempt's jobs, one call per run) and keeps
+only the failed ones. What it has read is cached in the state file, so a run
+costs one jobs call once. A run whose attempt number goes up is read again.
+
+A poll reads at most LAB_CI_MAX_READS (200) runs, newest first, and stops
+early when its time budget (LAB_CI_BUDGET_S, 25 s) runs out or GitHub's
+remaining rate drops below LAB_CI_MIN_REMAINING (1,000); the next poll carries
+on. The first fill after the package deploys has about 2,000 runs to read, so
+it takes ten or more polls, two and a half hours or so, at no more than about
+1,000 requests an hour. Until then `pending_runs` is above
+0 and the lens says it is filling in. A poll within LAB_CI_FRESH_S (300 s) of
+the last good listing, with nothing pending, reads the cache only, so a Home
+Assistant restart does not wait on GitHub.
+
+Budget, at the 7 days to 2026-12-09 (25 repos, about 2,000 runs a week): about
+45 listing calls a poll (one repos call, one or more runs calls per repo) and
+a jobs call per new run, about 12 an hour. At four polls an hour that is
+about 200 requests an hour, 4% of the token's 5,000. The first fill reads
+about 2,000 jobs over its polls.
+
+Token: LAB_CI_AUTH in the environment (the full header value, for tests), else
+`github_lab_status_auth` in /config/secrets.yaml, the read-only, public-repos
+token packages/github_activity.yaml already uses. It is never printed.
+
+Output: one JSON object (schema 1) on stdout.
+  generated_at   when the last complete listing ran (the data's "as of"),
+                 null until one has
+  checked_at     this poll
+  window_start   now minus 7 days
+  total          failed checks in the window
+  by_repo        {repo: count}, repos with failures only, most first
+  hourly         {repo: [[ms, count], ...]}: per UTC hour, stamped at the
+                 middle of the hour so a bar sits over its hour
+  top            the 15 checks that failed most: check ("repo / job"), repo,
+                 job, count, last_failed_at, last_url (the newest failure)
+  repos, runs    repos listed and runs in the window at the last listing
+  pending_runs   runs listed but not read yet
+  requests       GitHub calls this poll; rate_remaining after them
+  error          null, or what stopped this poll (no token value in it)
+Job names and repo names are public; no actor, commit or log text is kept.
+
+State: LAB_CI_STATE (default /config/.lab-status/ci-checks.json, gitignored).
+Environment for tests: LAB_CI_API_ROOT, LAB_CI_NOW (epoch seconds),
+LAB_CI_SECRETS, LAB_CI_BUDGET_S, LAB_CI_FRESH_S, LAB_CI_MIN_REMAINING,
+LAB_CI_MAX_READS, LAB_CI_WORKERS, LAB_CI_LIST_CAP, LAB_CI_REPOS (a comma list:
+only these repos, for a cheap check by hand). Stdlib only, so it runs in the Home Assistant container.
+Exit 0 whenever it printed JSON; 1 only if it could not.
+"""
+import fcntl
+import json
+import os
+import re
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+
+OWNER = "lentago"
+WINDOW_S = 7 * 86400
+FAILED = ("failure", "timed_out")
+TOP_N = 15
+SECRET_KEY = "github_lab_status_auth"
+
+API_ROOT = os.environ.get("LAB_CI_API_ROOT", "https://api.github.com").rstrip("/")
+STATE_PATH = Path(os.environ.get("LAB_CI_STATE", "/config/.lab-status/ci-checks.json"))
+SECRETS_PATH = Path(os.environ.get("LAB_CI_SECRETS", "/config/secrets.yaml"))
+BUDGET_S = float(os.environ.get("LAB_CI_BUDGET_S", "25"))
+FRESH_S = float(os.environ.get("LAB_CI_FRESH_S", "300"))
+MIN_REMAINING = int(os.environ.get("LAB_CI_MIN_REMAINING", "1000"))
+LIST_CAP = int(os.environ.get("LAB_CI_LIST_CAP", "1000"))  # GitHub's cap on a filtered run list
+MAX_READS = int(os.environ.get("LAB_CI_MAX_READS", "200"))
+WORKERS = int(os.environ.get("LAB_CI_WORKERS", "4"))
+ONLY_REPOS = set(filter(None, os.environ.get("LAB_CI_REPOS", "").split(",")))
+LINK_NEXT_RE = re.compile(r'<([^>]+)>;\s*rel="next"')
+
+
+class GitHubError(Exception):
+    def __init__(self, status, what):
+        super().__init__(f"GitHub HTTP {status} on {what}")
+        self.status = status
+
+
+def iso(epoch):
+    return datetime.fromtimestamp(epoch, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_ts(value):
+    if not value:
+        return None
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+
+
+def read_token():
+    token = os.environ.get("LAB_CI_AUTH", "")
+    if token:
+        return token
+    try:
+        text = SECRETS_PATH.read_text()
+    except OSError:
+        return ""
+    for line in text.splitlines():
+        if line.startswith(SECRET_KEY + ":"):
+            value = line[len(SECRET_KEY) + 1:].strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]
+            return value
+    return ""
+
+
+class GitHub:
+    def __init__(self, auth):
+        self.headers = {
+            "Authorization": auth,
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "epigaea-home-assistant",
+        }
+        self.requests = 0
+        self.remaining = None
+        self._lock = threading.Lock()
+
+    def get(self, url, what):
+        """GET a URL; return (json, next_url). Raises GitHubError."""
+        with self._lock:
+            self.requests += 1
+        req = urllib.request.Request(url, headers=self.headers)
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                body = resp.read()
+                headers = resp.headers
+        except urllib.error.HTTPError as exc:
+            self._note_rate(exc.headers)
+            raise GitHubError(exc.code, what) from None
+        except (urllib.error.URLError, OSError) as exc:
+            raise GitHubError(type(exc).__name__, what) from None
+        self._note_rate(headers)
+        try:
+            data = json.loads(body)
+        except ValueError:
+            raise GitHubError("bad JSON", what) from None
+        match = LINK_NEXT_RE.search(headers.get("Link") or "")
+        return data, (match.group(1) if match else None)
+
+    def _note_rate(self, headers):
+        value = (headers or {}).get("X-RateLimit-Remaining")
+        if value is not None and value.isdigit():
+            with self._lock:
+                self.remaining = int(value) if self.remaining is None else min(self.remaining, int(value))
+
+    def url(self, path, params):
+        return f"{API_ROOT}{path}?" + urllib.parse.urlencode({**params, "per_page": 100}, safe=":.")
+
+    def public_repos(self):
+        out = []
+        url = self.url(f"/orgs/{OWNER}/repos", {"type": "public"})
+        while url:
+            data, url = self.get(url, "the repos list")
+            out.extend(r["full_name"] for r in data if not r.get("archived"))
+        if ONLY_REPOS:
+            out = [r for r in out if r in ONLY_REPOS]
+        return sorted(out)
+
+    def completed_runs(self, repo, start, end):
+        """Completed runs created in [start, end]; splits ranges over the cap."""
+        params = {"status": "completed", "exclude_pull_requests": "true",
+                  "created": f"{iso(start)}..{iso(end)}"}
+        url = self.url(f"/repos/{repo}/actions/runs", params)
+        data, url = self.get(url, f"{repo} runs")
+        if data.get("total_count", 0) > LIST_CAP and end - start > 60:
+            mid = start + (end - start) // 2
+            return self.completed_runs(repo, start, mid) + self.completed_runs(repo, mid + 1, end)
+        runs = list(data.get("workflow_runs", []))
+        while url:
+            data, url = self.get(url, f"{repo} runs")
+            runs.extend(data.get("workflow_runs", []))
+        return runs
+
+    def run_jobs(self, repo, run_id):
+        jobs = []
+        url = self.url(f"/repos/{repo}/actions/runs/{run_id}/jobs", {"filter": "all"})
+        while url:
+            data, url = self.get(url, f"{repo} run jobs")
+            jobs.extend(data.get("jobs", []))
+        return jobs
+
+
+def load_state():
+    try:
+        state = json.loads(STATE_PATH.read_text())
+        if state.get("version") == 1:
+            return state
+    except (OSError, ValueError):
+        pass
+    return {"version": 1, "listed_at": None, "repos": 0, "listed": {}, "runs": {}}
+
+
+def save_state(state):
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = STATE_PATH.with_name(STATE_PATH.name + ".tmp")
+    tmp.write_text(json.dumps(state, separators=(",", ":")))
+    os.replace(tmp, STATE_PATH)
+
+
+def failed_jobs(jobs, run_updated):
+    out = []
+    for job in jobs:
+        if job.get("conclusion") not in FAILED:
+            continue
+        ts = parse_ts(job.get("completed_at")) or run_updated
+        out.append([job.get("name") or "?", int(ts), job["conclusion"], job.get("html_url")])
+    return out
+
+
+def refresh(state, gh, now, started):
+    """List runs and read new ones into state. Returns an error string or None."""
+    start = int(now - WINDOW_S)
+    try:
+        repos = gh.public_repos()
+        listed = {}
+        with ThreadPoolExecutor(WORKERS) as pool:
+            for repo, runs in zip(repos, pool.map(
+                    lambda r: gh.completed_runs(r, start, int(now)), repos)):
+                for run in runs:
+                    key = f"{repo}#{run['id']}"
+                    listed[key] = [run.get("run_attempt", 1),
+                                   int(parse_ts(run.get("updated_at")) or now)]
+    except GitHubError as exc:
+        return str(exc)
+    state["listed"], state["repos"], state["listed_at"] = listed, len(repos), int(now)
+    # A run no longer listed was created before the window (or deleted).
+    state["runs"] = {k: v for k, v in state["runs"].items() if k in listed}
+
+    todo = sorted((k for k, (attempt, _) in listed.items()
+                   if state["runs"].get(k, {}).get("a") != attempt),
+                  key=lambda k: listed[k][1], reverse=True)[:MAX_READS]
+    error = None
+    with ThreadPoolExecutor(WORKERS) as pool:
+        for i in range(0, len(todo), WORKERS * 2):
+            if time.monotonic() - started > BUDGET_S:
+                break
+            if gh.remaining is not None and gh.remaining < MIN_REMAINING:
+                error = f"GitHub rate below {MIN_REMAINING}; reading resumes next poll"
+                break
+            batch = todo[i:i + WORKERS * 2]
+
+            def read(key):
+                repo, run_id = key.split("#")
+                try:
+                    return key, gh.run_jobs(repo, run_id), None
+                except GitHubError as exc:
+                    return key, None, exc
+
+            for key, jobs, exc in pool.map(read, batch):
+                if exc is None:
+                    attempt, updated = listed[key]
+                    state["runs"][key] = {"a": attempt, "f": failed_jobs(jobs, updated)}
+                elif exc.status != 404:  # a deleted run drops out of the next listing
+                    error = error or str(exc)
+            if error:
+                break
+    return error
+
+
+def summarise(state, gh, now, error):
+    start = now - WINDOW_S
+    by_repo, hourly, checks = {}, {}, {}
+    for key, run in state["runs"].items():
+        repo = key.split("#")[0]
+        for name, ts, _conclusion, url in run["f"]:
+            if not start < ts <= now:
+                continue
+            by_repo[repo] = by_repo.get(repo, 0) + 1
+            hour = int(ts // 3600 * 3600 + 1800) * 1000
+            buckets = hourly.setdefault(repo, {})
+            buckets[hour] = buckets.get(hour, 0) + 1
+            check = checks.setdefault((repo, name), {"count": 0, "last": 0, "url": None})
+            check["count"] += 1
+            if ts >= check["last"]:
+                check["last"], check["url"] = ts, url
+    order = sorted(by_repo, key=lambda r: (-by_repo[r], r))
+    top = sorted(checks.items(), key=lambda kv: (-kv[1]["count"], f"{kv[0][0]} / {kv[0][1]}"))
+    pending = sum(1 for k, (attempt, _) in state["listed"].items()
+                  if state["runs"].get(k, {}).get("a") != attempt)
+    return {
+        "schema": 1,
+        "generated_at": iso(state["listed_at"]) if state["listed_at"] else None,
+        "checked_at": iso(now),
+        "window_start": iso(start),
+        "total": sum(by_repo.values()),
+        "by_repo": {r: by_repo[r] for r in order},
+        "hourly": {r: sorted([h, n] for h, n in hourly[r].items()) for r in order},
+        "top": [{"check": f"{repo} / {name}", "repo": repo, "job": name,
+                 "count": c["count"], "last_failed_at": iso(c["last"]), "last_url": c["url"]}
+                for (repo, name), c in top[:TOP_N]],
+        "repos": state["repos"],
+        "runs": len(state["listed"]),
+        "pending_runs": pending,
+        "requests": gh.requests if gh else 0,
+        "rate_remaining": gh.remaining if gh else None,
+        "error": error,
+    }
+
+
+def main():
+    started = time.monotonic()
+    now = float(os.environ.get("LAB_CI_NOW") or time.time())
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    lock = open(STATE_PATH.with_name(STATE_PATH.name + ".lock"), "w")
+    state = load_state()
+    gh, error = None, None
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        error = "another poll is running; showing the cache"
+    else:
+        pending = any(state["runs"].get(k, {}).get("a") != a
+                      for k, (a, _) in state["listed"].items())
+        fresh = state["listed_at"] and now - state["listed_at"] < FRESH_S and not pending
+        if not fresh:
+            token = read_token()
+            if not token:
+                error = f"no {SECRET_KEY} value in {SECRETS_PATH}"
+            else:
+                gh = GitHub(token)
+                error = refresh(state, gh, now, started)
+                save_state(state)
+    print(json.dumps(summarise(state, gh, now, error), separators=(",", ":")))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -156,6 +156,17 @@ Co-authored with Claude: Chris directs and reviews this package; Claude wrote th
 
 Twelve REST sensors against GitHub's search API, all `org:lentago`: open PRs, open issues, and over the last 7 days commits, merged PRs, opened issues and closed issues (Lens 2, Repos), plus open issues by type (bug, risk, feature, debt), untyped open issues and open issues untouched for 14 days (Lens 7, Issues), on the Lentago Lab Status dashboard (#674). HA's core `github` integration is set up alongside them from the UI; nothing in this repo reads its entities yet. Counts only, public repos only. Auth is a read-only fine-grained PAT for the `lentago` owner, kept as `github_lab_status_auth` in `secrets.yaml` (full `Bearer ...` header value; see `secrets.yaml.example`). Polled every 300 s, about 2.4 of the 30 requests a minute the search API allows. A response without a count (no or wrong token, rate limit) makes the sensor unavailable, not 0, and the card shows "no data".
 
+## `lab_status_ci_checks.yaml` — Failed CI checks (Lens 2)
+
+Co-authored with Claude: Chris directs and reviews this package; Claude wrote the sensors, the collector script, its tests, the dashboard cards and this section.
+
+Failed CI checks across the public lentago repos for Lens 2 (Repos) of the Lentago Lab Status dashboard (#699), built in parallel with drosera's failed-checks panels on Grafana's GitHub — Actions dashboard (drosera#349) and counting the same way: a check is an Actions job, failed means `failure` or `timed_out`, every attempt counts, and a job falls in the last 7 days by its completion time.
+
+- `sensor.ci_checks_feed` is a command_line sensor, polled every 15 minutes, that runs `scripts/lab-status-ci-checks.py`. Its state is when the last complete listing of runs ran. Its attributes hold the failed checks per hour by repo (`hourly`), the totals by repo, the 15 checks that failed most, and the poll's health (`pending_runs`, `requests`, `rate_remaining`, `error`). The attributes change every poll, so `configuration.yaml` excludes it from the recorder. It stays unavailable until a listing has succeeded, so a missing or wrong token never reads as 0.
+- `sensor.ci_failed_checks_7d` is the total, with history. It is unavailable while the first fill is still reading runs.
+
+The script reuses the read-only `github_lab_status_auth` token from `github_activity.yaml`, reading it from `secrets.yaml`. Budget: about 45 listing calls a poll and one jobs call per new run, about 200 requests an hour, 4% of the token's 5,000. The first fill after deploy reads about 2,000 runs, at most 200 a poll, over two and a half hours or so. The script keeps its cache in `/config/.lab-status/` (gitignored) and stops reading when the token's remaining rate falls below 1,000.
+
 ## `lab_status_smart_home.yaml` — Smart Home lens sensors
 
 Co-authored with Claude: Chris directs and reviews this package; Claude wrote the sensors, the dashboard lens and this section.

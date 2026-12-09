@@ -1,0 +1,87 @@
+# Lab Status — failed CI checks (Lens 2 · Repos, repos.yaml). #699.
+#
+# A histogram of failed CI checks across the public lentago repos and the
+# checks that failed most, built in parallel with drosera's "Failed checks"
+# panels on Grafana's GitHub — Actions dashboard (drosera#349) so the two can
+# be compared. The counting is the same:
+#
+# - a check is a GitHub Actions job;
+# - failed means a job conclusion of `failure` or `timed_out` (cancelled,
+#   skipped, neutral and action_required don't count);
+# - every attempt counts, so a re-run that fails again counts again;
+# - the window is the last 7 days, by each job's completion time.
+#
+# Source
+# ------
+# scripts/lab-status-ci-checks.py asks GitHub's REST API, with the read-only,
+# public-repos token `github_lab_status_auth` that packages/github_activity.yaml
+# already uses (it reads the value from secrets.yaml; no new credential). Each
+# poll lists the completed workflow runs of the last 7 days in every public,
+# non-archived lentago repo, reads the jobs of each run it has not seen (one
+# call per run, every attempt), and keeps only the failed ones in
+# /config/.lab-status/ci-checks.json (gitignored). The script header documents
+# the output.
+#
+# Budget
+# ------
+# About 45 listing calls a poll plus one call per new run (about 12 an hour),
+# at four polls an hour: about 200 requests an hour, 4% of the token's 5,000.
+# The first fill after deploy reads about 2,000 runs, at most 200 a poll, so
+# it takes two and a half hours or so at about 1,000 requests an hour. The
+# script stops reading when the token's remaining rate drops below 1,000, so
+# the other Lens 2 and Lens 5 sensors keep their share.
+#
+# Entities
+# --------
+# `sensor.ci_checks_feed` (command_line, every 15 min): its state is when the
+# last complete listing ran, and its attributes carry the per-hour
+# counts by repo (`hourly`), the totals by repo, the top 15 checks, and the
+# poll's own health (`pending_runs`, `requests`, `rate_remaining`, `error`).
+# configuration.yaml keeps it out of the recorder: the attributes change every
+# poll. It is unavailable until a listing has succeeded, so a missing or wrong
+# token never reads as a quiet, healthy org. When GitHub fails, the poll serves
+# the cache with `error` set, and the lens flags the feed as stale after 45
+# minutes.
+#
+# `sensor.ci_failed_checks_7d` (template): the total, with history. It is
+# unavailable while the first fill is still reading runs, so its history never
+# starts with a partial count.
+
+command_line:
+  - sensor:
+      name: CI checks feed
+      unique_id: lab_ci_checks_feed
+      command: "python3 /config/scripts/lab-status-ci-checks.py"
+      command_timeout: 60
+      scan_interval: 900
+      icon: mdi:github
+      device_class: timestamp
+      value_template: "{{ value_json.generated_at }}"
+      availability: >-
+        {{ value_json is defined and value_json.schema is defined and value_json.schema == 1
+           and value_json.generated_at is not none }}
+      json_attributes:
+        - checked_at
+        - window_start
+        - total
+        - by_repo
+        - hourly
+        - top
+        - repos
+        - runs
+        - pending_runs
+        - requests
+        - rate_remaining
+        - error
+
+template:
+  - sensor:
+      - name: CI failed checks 7d
+        unique_id: lab_ci_failed_checks_7d
+        state: "{{ state_attr('sensor.ci_checks_feed', 'total') }}"
+        availability: >-
+          {{ has_value('sensor.ci_checks_feed')
+             and state_attr('sensor.ci_checks_feed', 'pending_runs') == 0 }}
+        unit_of_measurement: checks
+        state_class: measurement
+        icon: mdi:close-circle-outline

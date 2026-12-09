@@ -13,7 +13,8 @@ cards:
 
           Org-wide counts for [lentago](https://github.com/lentago), public
           repositories only. Polled every 5 minutes from GitHub's search API
-          (`packages/github_activity.yaml`).
+          (`packages/github_activity.yaml`). Failed CI checks are polled every
+          15 minutes from the Actions API (`packages/lab_status_ci_checks.yaml`).
 
       # Right now
       - type: grid
@@ -93,3 +94,93 @@ cards:
             name: Open PRs
           - entity: sensor.github_open_issues
             name: Open issues
+
+      # Failed CI checks, last 7 days (#699). Built in parallel with drosera's
+      # "Failed checks" panels on Grafana's GitHub — Actions dashboard, with
+      # the same counting: a check is an Actions job, failed means `failure`
+      # or `timed_out`, every attempt counts, by completion time.
+      - type: markdown
+        content: |
+          {%- set f = 'sensor.ci_checks_feed' -%}
+          {%- set g = as_datetime(states(f), none) -%}
+          {%- set pending = state_attr(f, 'pending_runs') or 0 -%}
+          {%- set err = state_attr(f, 'error') -%}
+          ### Failed CI checks · last 7 days
+
+          {% if not has_value(f) -%}
+          No data: the feed has not completed a listing yet.
+          {%- else -%}
+          {%- set by = state_attr(f, 'by_repo') or {} -%}
+          **{{ state_attr(f, 'total') }}** failed checks in **{{ by | count }}** of {{ state_attr(f, 'repos') }} repos
+          · listed {{ relative_time(g) }} ago · {{ state_attr(f, 'runs') }} runs
+          {%- if pending > 0 %}
+
+          🟠 Filling in: {{ pending }} of {{ state_attr(f, 'runs') }} runs still to read, so the counts below are partial.
+          {%- endif %}
+          {%- if (now() - g).total_seconds() > 2700 %}
+
+          🟠 The feed is stale (last complete listing {{ relative_time(g) }} ago){{ ': ' ~ err if err }}.
+          {%- endif %}
+          {%- endif %}
+
+          A check is an Actions job; failed means `failure` or `timed_out`, and a
+          failed re-run counts again. The same view from betula's feed is in
+          Grafana: [GitHub — Actions](https://lentago.grafana.net/d/github-actions).
+
+      # One stacked series per repo with failures, built by auto-entities from
+      # the feed's `by_repo` (most failures first). Each series draws its
+      # repo's per-hour counts from the `hourly` attribute.
+      - type: custom:auto-entities
+        card:
+          type: custom:apexcharts-card
+          graph_span: 7d
+          span: { end: hour }
+          stacked: true
+          header: { show: true, title: Failed checks per hour, by repo }
+          apex_config:
+            chart: { height: 240 }
+            legend: { show: true }
+          yaxis:
+            - min: 0
+              decimals: 0
+          all_series_config:
+            type: column
+            float_precision: 0
+            show: { legend_value: false, in_header: false }
+        card_param: series
+        filter:
+          template: >-
+            {%- set ns = namespace(s=[]) -%}
+            {%- for repo in (state_attr('sensor.ci_checks_feed', 'by_repo') or {}) -%}
+              {%- set ns.s = ns.s + [{
+                'entity': 'sensor.ci_checks_feed',
+                'name': repo.split('/')[-1],
+                'data_generator': 'return (entity.attributes.hourly || {})[' ~ (repo | tojson) ~ '] || [];'
+              }] -%}
+            {%- endfor -%}
+            {{ ns.s }}
+        else:
+          type: markdown
+          content: >-
+            {% if has_value('sensor.ci_checks_feed') %}No failed checks in the
+            last 7 days.{% else %}No data.{% endif %}
+
+      - type: markdown
+        content: |
+          {%- set top = state_attr('sensor.ci_checks_feed', 'top') or [] -%}
+          ### Most-failed checks · last 7 days
+
+          {% if not has_value('sensor.ci_checks_feed') -%}
+          No data.
+          {%- elif not top -%}
+          No failed checks in the last 7 days.
+          {%- else -%}
+          {%- set most = top[0].count -%}
+          | # | Repo / check | Failures | |
+          |--:|:--|--:|:--|
+          {% for c in top -%}
+          {%- set job = c.job | replace('|', '¦') | replace('[', '(') | replace(']', ')') -%}
+          | {{ loop.index }} | [{{ c.repo.split('/')[-1] }}](https://github.com/{{ c.repo }}/actions?query=is%3Afailure) / [{{ job }}]({{ c.last_url }}) | {{ c.count }} | {{ '█' * ((c.count * 16 / most) | round(0, 'ceil') | int) }} |
+          {% endfor %}
+          The job name links to its newest failure; the repo links to its failed runs.
+          {%- endif %}
