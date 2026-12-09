@@ -42,8 +42,3 @@ sensor.guests_in_no_backup_job
 sensor.vzdump_failures_in_7_days
 sensor.orphan_backup_archives
 sensor.guests_with_a_stale_backup
-
-# --- Pending rename: xubuntu-ws → xws (#708, kalmia#439) ---
-# The live rename of binary_sensor.xubuntu_ws_status lands before the snapshot
-# catches up; prune this entry once the checker says it can be removed.
-binary_sensor.xws_status
