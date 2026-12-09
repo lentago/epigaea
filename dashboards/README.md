@@ -173,7 +173,7 @@ dashboards/
 ├── lentago-lab-status.yaml      ← manifest: just a list of !include lines
 └── lentago-lab-views/
     ├── hardware.yaml            ← Lens 1: physical fleet
-    ├── repos.yaml               ← Lens 2: lentago/* commit / PR / issue counts (packages/github_activity.yaml, #674)
+    ├── repos.yaml               ← Lens 2: lentago/* commit / PR / issue counts (packages/github_activity.yaml, #674); failed CI checks per hour by repo and the most-failed checks, 7 d (packages/lab_status_ci_checks.yaml, #699)
     ├── smart_home.yaml          ← Lens 3: alarm, needs-attention list, rooms; 24 h doors and lights; 7 d temperature, humidity, furnace runtime (packages/lab_status_smart_home.yaml, #674)
     ├── networks.yaml            ← Lens 4: internet link, Firewalla segments, LAN inventory, Zigbee and Z-Wave meshes, Wi-Fi access points, devices unreachable for a day (packages/lab_status_networks.yaml, #674)
     ├── automations.yaml         ← Lens 5: silent failures: deploy loop, context snapshot, CI on main, HA errors, automations off or broken, missing references (packages/lab_status_automations.yaml, #674)

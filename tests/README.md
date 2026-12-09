@@ -180,6 +180,21 @@ bats tests/
   log read first, context-dump outcomes, the 7-day saved-copy window, version pin, and
   that missing logs give nulls rather than a failure.
 
+- **`lab_status_ci_checks.bats`** (co-authored with Claude) — tests
+  `scripts/lab-status-ci-checks.py`, the collector behind `sensor.ci_checks_feed`
+  on Lens 2 of the Lentago Lab Status dashboard (#699). Starts a fake GitHub
+  (`fixtures/ci_checks/fake_github.py`) on a free local port and polls it with a
+  fixed clock. Checks that only `failure` and `timed_out` jobs count, every
+  attempt, by completion time, over 7 days; the ranking and the per-hour
+  buckets; that archived repos and runs created before the window are never
+  read; that a run is read once and again on a new attempt; the split of a run
+  list over GitHub's cap; the per-poll read cap; the token read from
+  `secrets.yaml` and never printed; no data (not 0) before a listing succeeds;
+  the cache kept through a later failure; the rate floor; a run whose jobs keep
+  failing skipped and then set aside, while a 401 stops the poll; what a poll
+  read surviving the poll being killed mid-read; and that the package reads
+  every field the script prints.
+
 ## Play Room lights simulation (`playroom_sim/`)
 
 Not part of the `Tests` workflow. It needs Docker and takes about 8 minutes, so

@@ -28,6 +28,8 @@ deps/
 
 # Runtime artifacts
 .gitops-sync-saved/
+# scripts/lab-status-ci-checks.py's cache of failed CI jobs (#699)
+.lab-status/
 .cache/
 .ha_run.lock
 *.log
