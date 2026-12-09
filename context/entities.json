@@ -5792,6 +5792,22 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.ci_checks_feed",
+    "friendly_name": "CI checks feed",
+    "area_id": null,
+    "device_id": null,
+    "platform": "command_line",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.ci_failed_checks_7d",
+    "friendly_name": "CI failed checks 7d",
+    "area_id": null,
+    "device_id": null,
+    "platform": "template",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.claude_runner_2_cpu_usage",
     "friendly_name": "CPU usage",
     "area_id": null,
