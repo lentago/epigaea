@@ -5248,6 +5248,14 @@
     "hidden": false
   },
   {
+    "entity_id": "select.jake_s_fire_drop_in",
+    "friendly_name": "Drop In",
+    "area_id": null,
+    "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "select.master_bedroom_dot_drop_in",
     "friendly_name": "Drop In",
     "area_id": null,
@@ -12656,6 +12664,22 @@
     "hidden": false
   },
   {
+    "entity_id": "switch.christopher_s_sonos_arc_announcements",
+    "friendly_name": "Announcements",
+    "area_id": null,
+    "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.christopher_s_sonos_arc_communications",
+    "friendly_name": "Communications",
+    "area_id": null,
+    "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "switch.christopher_s_sonos_arc_do_not_disturb",
     "friendly_name": "Do not disturb",
     "area_id": null,
@@ -12933,6 +12957,22 @@
     "area_id": null,
     "device_id": "04cb05a83db52d973dfba8adb51f2f96",
     "platform": "tuya",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.jake_s_fire_announcements",
+    "friendly_name": "Announcements",
+    "area_id": null,
+    "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.jake_s_fire_communications",
+    "friendly_name": "Communications",
+    "area_id": null,
+    "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
