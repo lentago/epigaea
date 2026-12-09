@@ -22,9 +22,10 @@ sections:
           kalmia's backup status feed (`pub.lan/status/backups.json`,
           [kalmia#428](https://github.com/lentago/kalmia/issues/428));
           Home Assistant's own backups; and neptune's pool, disks and btrfs
-          scrub. Guests in no backup job are listed but not flagged: the
-          runner pools are rebuilt from code and left out by design. A guest
-          that has never been backed up is flagged until someone decides.
+          scrub. Guests in no backup job are excluded by design and not
+          flagged: kalmia's weekly job takes every guest except an explicit
+          list, and the CI runners and agent workers on it are rebuilt from
+          code ([kalmia#377](https://github.com/lentago/kalmia/issues/377)).
           Sensors: `packages/lab_status_backups.yaml`.
 
       - type: markdown
@@ -46,7 +47,7 @@ sections:
               {%- if k %}{% set nm.d = dict(nm.d, **{k[0]: device_attr(dev, 'name_by_user') or device_attr(dev, 'name')}) %}{% endif -%}
             {%- endfor -%}
           {%- endfor -%}
-          {%- set ns = namespace(items=[], overdue=[], never=[]) -%}
+          {%- set ns = namespace(items=[], overdue=[]) -%}
           {%- set written = as_datetime(states('sensor.backup_status_feed'), none) -%}
           {%- if not has_value('sensor.backup_status_feed') -%}
             {%- set ns.items = ns.items + ['🟠 The backup status feed is not reaching HA, so per-guest backups are unknown'] -%}
@@ -72,15 +73,10 @@ sections:
               {%- set ns.items = ns.items + ['🔴 The HAOS VM\'s newest backup is ' ~ ('missing' if g.age_hours is none else age(g.age_hours) ~ ' old') ~ ', past its ' ~ lim.get('100', '?') ~ '-hour limit'] -%}
             {%- elif g.vmid in stale -%}
               {%- set ns.overdue = ns.overdue + [label] -%}
-            {%- elif not g.covered and g.result == 'none' -%}
-              {%- set ns.never = ns.never + [nm.d.get(g.vmid | string, 'guest') ~ ' (' ~ g.vmid ~ ')'] -%}
             {%- endif -%}
           {%- endfor -%}
           {%- if ns.overdue -%}
             {%- set ns.items = ns.items + ['🟠 Backups are overdue for ' ~ ns.overdue | join(', ')] -%}
-          {%- endif -%}
-          {%- if ns.never -%}
-            {%- set ns.items = ns.items + ['🟡 ' ~ ns.never | join(', ') ~ (' is' if ns.never | count == 1 else ' are') ~ ' in no backup job and never backed up: fine if rebuilt from code, otherwise add to a job'] -%}
           {%- endif -%}
           {%- if vz.get('orphan_archives', 0) > 0 -%}
             {%- set ns.items = ns.items + ['🟡 ' ~ vz.orphan_archives ~ ' archive(s) on neptune belong to guests that no longer exist'] -%}
@@ -170,16 +166,12 @@ sections:
 
       - type: custom:mushroom-template-card
         grid_options: { columns: 6 }
-        primary: In no job
+        primary: Excluded by design
         secondary: >
-          {% set g = (state_attr('sensor.backup_status_feed', 'vzdump') or {}).get('guests', []) | rejectattr('covered') | list %}
-          {% set never = g | selectattr('result', 'eq', 'none') | list | count %}
-          {% if has_value('sensor.guests_in_no_backup_job') %}{{ g | count }} guests{{ ' · ' ~ never ~ ' never backed up' if never }}{% else %}no data{% endif %}
+          {% set n = states('sensor.guests_in_no_backup_job') %}
+          {% if is_number(n) %}{{ n }} guests · rebuilt from code{% else %}no data{% endif %}
         icon: mdi:shield-off-outline
-        icon_color: >
-          {% set g = (state_attr('sensor.backup_status_feed', 'vzdump') or {}).get('guests', []) | rejectattr('covered') | list %}
-          {% if not has_value('sensor.guests_in_no_backup_job') %}disabled
-          {% elif g | selectattr('result', 'eq', 'none') | list %}yellow{% else %}blue{% endif %}
+        icon_color: "{{ 'blue' if has_value('sensor.guests_in_no_backup_job') else 'disabled' }}"
         entity: sensor.guests_in_no_backup_job
         tap_action: { action: more-info }
 
@@ -345,7 +337,7 @@ sections:
             float_precision: 0
             statistics: { type: max, period: day }
           - entity: sensor.guests_in_no_backup_job
-            name: No job
+            name: Excluded
             type: line
             stroke_width: 2
             color: "#2196f3"
@@ -444,7 +436,8 @@ sections:
           {%- endfor -%}
           {%- set rows = namespace(v=[]) -%}
           {%- for g in vz.get('guests', []) -%}
-            {%- set rank = 0 if g.vmid in stale else (1 if g.result == 'none' else (2 if g.covered else 3)) -%}
+            {#- A guest outside every job is in guests-weekly's exclude list (all + exclude, kalmia#377). -#}
+            {%- set rank = 0 if g.vmid in stale else (1 if g.covered else 2) -%}
             {%- set rows.v = rows.v + [dict(g, name=nm.d.get(g.vmid | string, '—'), rank=rank, neg=-(g.age_hours or 0))] -%}
           {%- endfor -%}
           {%- if not rows.v %}
@@ -455,7 +448,7 @@ sections:
           | Guest | VMID | Job | Newest archive | Copies | Size |
           |---|---|---|---|---|---|
           {%- for r in rows.v | sort(attribute='rank,neg') %}
-          {%- set job = ['🟠 overdue', '🟡 none, never backed up', 'yes', 'none'][r.rank] -%}
+          {%- set job = ['🟠 overdue', 'yes', 'excluded by design'][r.rank] -%}
           {%- set newest = (as_timestamp(r.last_backup) | timestamp_custom('%b %-d, %H:%M') ~ ' · ' ~ relative_time(as_datetime(r.last_backup)) ~ ' ago') if r.last_backup else '—' %}
           | {{ r.name }} | {{ r.vmid }} | {{ job }} | {{ newest }} | {{ r.count }} | {{ (r.size_bytes / 1e9) | round(1) ~ ' GB' if r.size_bytes else '—' }} |
           {%- endfor %}
