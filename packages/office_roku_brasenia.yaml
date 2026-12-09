@@ -35,6 +35,20 @@
 #
 # The sensor's history is also the record of when the wall was not showing
 # brasenia.
+#
+# Quiet when offline (#688): the stick drops off the network for hours most
+# days, and every 30 s poll then logs an ERROR from rest.data ("... failed with
+# Cannot connect to host ..."). Those records filled the HA log and kept
+# Lens 5's errors-today count (sensor.ha_errors_today) from ever reading zero.
+# The logger filter below drops exactly that message for this one URL. The
+# sensor going unavailable already records the outage. A timeout, a bad reply,
+# a failed launch (rest_command logs under its own logger) and every other
+# rest resource still log as before.
+
+logger:
+  filters:
+    homeassistant.components.rest.data:
+      - "^Error fetching data: http://192\\.168\\.139\\.21:8060/query/active-app failed with Cannot connect to host "
 
 rest:
   - resource: http://192.168.139.21:8060/query/active-app

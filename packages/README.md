@@ -112,6 +112,8 @@ The office Roku Streaming Stick Plus (192.168.139.21, a static DHCP reservation)
 
 **`sensor.office_roku_active_app`** — `rest` sensor polling `query/active-app` every 30 s. Its state is the foreground app's name: `brasenia` (the sideloaded dev channel) when the wall is up, `Roku Dynamic Menu` on the home screen (`Roku` on older Roku OS), unavailable while the stick is off the network. Its history is the record of when the wall was not on brasenia.
 
+**Logger filter** — drops rest.data's "Cannot connect to host" ERROR for `query/active-app` only, which the stick logs every 30 s while it is off the network (#688). The sensor's unavailable state already records the outage. Timeouts, bad replies, failed launches and other rest resources still log, so Lens 5's errors-today count stays meaningful.
+
 **`rest_command.office_roku_launch_brasenia`** — POSTs `launch/dev`, which starts the sideloaded channel.
 
 **`automation.office_roku_relaunch_brasenia_from_the_home_screen`** — fires once the sensor has read the home screen for 30 s, and on HA start if it already does. It launches the channel and refreshes the sensor to check. While the stick stays on the home screen it keeps trying, three times 15 s apart and then every 5 minutes, so a failing launch never leaves the wall dark for good. It never acts while another app is in the foreground. To pause it for work on the stick, turn the automation off in the HA UI. Changes to the brasenia channel itself belong in the brasenia repo, not here.
