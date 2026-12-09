@@ -51,6 +51,9 @@ logger:
       - "^Error fetching data: http://192\\.168\\.139\\.21:8060/query/active-app failed with Cannot connect to host "
 
 rest:
+  # The logger filter above repeats this URL as a regex. Change both together:
+  # if they drift apart, the offline ERRORs come back and show up in Lens 5's
+  # errors-today count.
   - resource: http://192.168.139.21:8060/query/active-app
     scan_interval: 30
     timeout: 5
