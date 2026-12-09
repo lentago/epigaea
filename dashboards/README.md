@@ -175,7 +175,7 @@ dashboards/
     ├── hardware.yaml            ← Lens 1: physical fleet
     ├── repos.yaml               ← Lens 2: lentago/* commit / PR / issue counts (packages/github_activity.yaml, #674)
     ├── smart_home.yaml          ← Lens 3: alarm, needs-attention list, rooms; 24 h doors and lights; 7 d temperature, humidity, furnace runtime (packages/lab_status_smart_home.yaml, #674)
-    ├── networks.yaml            ← Lens 4: internet link, Firewalla segments, LAN inventory, Zigbee and Z-Wave meshes, devices unreachable for a day (packages/lab_status_networks.yaml, #674)
+    ├── networks.yaml            ← Lens 4: internet link, Firewalla segments, LAN inventory, Zigbee and Z-Wave meshes, Wi-Fi access points, devices unreachable for a day (packages/lab_status_networks.yaml, #674)
     ├── automations.yaml         ← Lens 5: silent failures: deploy loop, context snapshot, CI on main, HA errors, automations off or broken, missing references (packages/lab_status_automations.yaml, #674)
     ├── backups.yaml             ← Lens 6: vzdump per guest, overdue and uncovered guests, HA backups, neptune pool, disks and scrub, off-site copy (packages/lab_status_backups.yaml, #674)
     ├── issues.yaml              ← Lens 7: queue (alarm + low batteries + GitHub issues by type, #674)
