@@ -1984,7 +1984,7 @@
     "hidden": false
   },
   {
-    "entity_id": "binary_sensor.xubuntu_ws_status",
+    "entity_id": "binary_sensor.xws_status",
     "friendly_name": "Status",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -3368,7 +3368,7 @@
     "hidden": false
   },
   {
-    "entity_id": "button.xubuntu_ws_create_snapshot",
+    "entity_id": "button.xws_create_snapshot",
     "friendly_name": "Create snapshot",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -3376,7 +3376,7 @@
     "hidden": false
   },
   {
-    "entity_id": "button.xubuntu_ws_hibernate",
+    "entity_id": "button.xws_hibernate",
     "friendly_name": "Hibernate",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -3384,7 +3384,7 @@
     "hidden": false
   },
   {
-    "entity_id": "button.xubuntu_ws_reset",
+    "entity_id": "button.xws_reset",
     "friendly_name": "Reset",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -3392,7 +3392,7 @@
     "hidden": false
   },
   {
-    "entity_id": "button.xubuntu_ws_restart",
+    "entity_id": "button.xws_restart",
     "friendly_name": "Restart",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -3400,7 +3400,7 @@
     "hidden": false
   },
   {
-    "entity_id": "button.xubuntu_ws_shut_down",
+    "entity_id": "button.xws_shut_down",
     "friendly_name": "Shut down",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -3408,7 +3408,7 @@
     "hidden": false
   },
   {
-    "entity_id": "button.xubuntu_ws_start",
+    "entity_id": "button.xws_start",
     "friendly_name": "Start",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -3416,7 +3416,7 @@
     "hidden": false
   },
   {
-    "entity_id": "button.xubuntu_ws_stop",
+    "entity_id": "button.xws_stop",
     "friendly_name": "Stop",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -12408,7 +12408,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.xubuntu_ws_cpu_usage",
+    "entity_id": "sensor.xws_cpu_usage",
     "friendly_name": "CPU usage",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -12416,7 +12416,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.xubuntu_ws_disk_usage",
+    "entity_id": "sensor.xws_disk_usage",
     "friendly_name": "Disk usage",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -12424,7 +12424,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.xubuntu_ws_max_cpu",
+    "entity_id": "sensor.xws_max_cpu",
     "friendly_name": "Max CPU",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -12432,7 +12432,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.xubuntu_ws_max_disk_usage",
+    "entity_id": "sensor.xws_max_disk_usage",
     "friendly_name": "Max disk usage",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -12440,7 +12440,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.xubuntu_ws_max_memory_usage",
+    "entity_id": "sensor.xws_max_memory_usage",
     "friendly_name": "Max memory usage",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -12448,7 +12448,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.xubuntu_ws_memory_usage",
+    "entity_id": "sensor.xws_memory_usage",
     "friendly_name": "Memory usage",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -12456,7 +12456,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.xubuntu_ws_memory_usage_percentage",
+    "entity_id": "sensor.xws_memory_usage_percentage",
     "friendly_name": "Memory usage percentage",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -12464,7 +12464,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.xubuntu_ws_network_input",
+    "entity_id": "sensor.xws_network_input",
     "friendly_name": "Network input",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -12472,7 +12472,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.xubuntu_ws_network_output",
+    "entity_id": "sensor.xws_network_output",
     "friendly_name": "Network output",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -12480,7 +12480,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.xubuntu_ws_status",
+    "entity_id": "sensor.xws_status",
     "friendly_name": "Status",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
@@ -12488,7 +12488,7 @@
     "hidden": false
   },
   {
-    "entity_id": "sensor.xubuntu_ws_uptime",
+    "entity_id": "sensor.xws_uptime",
     "friendly_name": "Uptime",
     "area_id": null,
     "device_id": "915775ccecd22835605a71e047e57aea",
