@@ -18,10 +18,20 @@
 # to hardware on the LAN or a mesh. A device flapping on wall power (the play
 # room bulbs) stays off the list. It checks every 10 minutes and remembers when
 # each device was first seen offline, because a restart resets last_changed.
-# The list fills 24 hours after this package first deploys. Phones, presence trackers, Alexa devices and
-# Withings are left out on purpose: whether a phone or a person's device is
-# reachable is presence, and this lens does not show presence. The Firewalla's
-# own WAN and LAN entities are shown on the lens directly.
+# The list fills 24 hours after this package first deploys. Phones, presence
+# trackers, Alexa devices and Withings are left out on purpose: whether a
+# phone or a person's device is reachable is presence, and this lens does not
+# show presence. The Firewalla's own WAN and LAN entities are shown on the lens
+# directly.
+#
+# Coverage is the fixed list of integrations in `offline_now`, so a device on
+# an integration missing from it is never counted. On 2026-12-09 every
+# integration here with hardware devices was either on the list or left out
+# for a reason: firewalla_local (on the lens directly), proxmoxve and ugreen
+# (the hosts and the NAS, on the Hardware and Backups lenses), the ZBT-2
+# Zigbee coordinator (if it fails, every ZHA device shows up instead), and the
+# presence integrations above. When a new integration brings hardware
+# (Hue, Matter, ...), add it to the list.
 #
 # Wi-Fi mesh: drosera's wifi-mesh feed (drosera#348) is not published yet. Its
 # REST sensors join this package when it is, so a 404 does not log an error

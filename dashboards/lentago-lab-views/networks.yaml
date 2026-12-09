@@ -55,7 +55,9 @@ sections:
           {%- set down = states('sensor.office_firewalla_isp_1_speed_test_download') -%}
           {%- set up = states('sensor.office_firewalla_isp_1_speed_test_upload') -%}
           {%- if (is_number(down) and down | float < 500) or (is_number(up) and up | float < 20) -%}
-            {%- set ns.items = ns.items + ['🟡 The last speed test was slow: ' ~ down | float(0) | round(0) ~ ' down, ' ~ up | float(0) | round(0) ~ ' up (Mbit/s)'] -%}
+            {%- set fmt = namespace(d=(down | float | round(0)) if is_number(down) else 'no reading',
+                                    u=(up | float | round(0)) if is_number(up) else 'no reading') -%}
+            {%- set ns.items = ns.items + ['🟡 The last speed test was slow: ' ~ fmt.d ~ ' down, ' ~ fmt.u ~ ' up (Mbit/s)'] -%}
           {%- endif -%}
           {%- set inv = as_datetime(state_attr('sensor.lan_devices_online', 'generated_at'), none) -%}
           {%- if not has_value('sensor.lan_devices_online') -%}
@@ -78,12 +80,17 @@ sections:
           {%- if off -%}
             {%- set ns.items = ns.items + ['🟠 ' ~ off | count ~ ' device(s) unreachable for over a day: ' ~ off[:6] | map(attribute='device') | join(', ') ~ (' and ' ~ (off | count - 6) ~ ' more (table below)' if off | count > 6 else '')] -%}
           {%- endif -%}
-          {%- set lq = namespace(weak=[]) -%}
+          {%- set lq = namespace(weak=[], read=0) -%}
           {%- for e in integration_entities('zha') | select('match', 'sensor\\..*_lqi$') -%}
+            {%- if is_number(states(e)) -%}{%- set lq.read = lq.read + 1 -%}{%- endif -%}
             {%- if is_number(states(e)) and states(e) | int < 100 -%}{%- set lq.weak = lq.weak + [state_attr(e, 'friendly_name') | replace(' LQI', '') ~ ' (' ~ states(e) ~ ')'] -%}{%- endif -%}
           {%- endfor -%}
           {%- if lq.weak -%}
             {%- set ns.items = ns.items + ['🟡 Weak Zigbee link(s), LQI under 100: ' ~ lq.weak | join(', ')] -%}
+          {%- endif -%}
+          {#- The LQI sensors are enabled in the entity registry, not in YAML (#682). -#}
+          {%- if lq.read == 0 -%}
+            {%- set ns.items = ns.items + ['🟡 No Zigbee device reports an LQI: the ZHA LQI sensors are disabled (re-enable them in the entity registry) or the Zigbee network is down'] -%}
           {%- endif -%}
           **Needs attention**
 
