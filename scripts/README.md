@@ -8,7 +8,7 @@ GitOps auto-deploy script. Called every 5 minutes by the `gitops_sync_poll` auto
 
 ### What it does
 
-1. **Lock acquisition** — creates `.gitops-sync.lock` to prevent concurrent runs from overlapping polls
+1. **Lock acquisition** — creates `.gitops-sync.lock` to prevent concurrent runs from overlapping polls. `ha-context-dump.sh` holds the same lock around its own fetch and checkout, because its `/config/.context-mirror` worktree shares this repo's refs and two fetches at once can fail on a ref lock (#683). A poll that finds the dump's fetch running skips; the dump waits up to 20 s for a running deploy, then skips with a WARN until its next trigger.
 2. **Branch guard** — verifies the working tree is on `main` before touching anything; aborts if not
 3. **Fetch** — runs `git fetch origin main`
 4. **Drift check** — compares `HEAD` to `origin/main`; exits silently if already up to date (no-op polls produce no log entries)
