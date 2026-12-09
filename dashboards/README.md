@@ -173,7 +173,7 @@ dashboards/
 ├── lentago-lab-status.yaml      ← manifest: just a list of !include lines
 └── lentago-lab-views/
     ├── hardware.yaml            ← Lens 1: physical fleet
-    ├── repos.yaml               ← Lens 2: lentago/* commit / PR / issue activity
+    ├── repos.yaml               ← Lens 2: lentago/* commit / PR / issue counts (packages/github_activity.yaml, #674)
     ├── smart_home.yaml          ← Lens 3: rooms as objects, alarm hero
     ├── networks.yaml            ← Lens 4: Zigbee / Z-Wave / WiFi / LAN meshes
     ├── automations.yaml         ← Lens 5: silent-failure detection
