@@ -500,16 +500,6 @@
     ]
   },
   {
-    "device_id": "0a6647718a0292e693aab2afb449b75d",
-    "name": "Hannah's Room",
-    "manufacturer": "Ecolink",
-    "model": "4655BC0-R",
-    "area_id": "upstairs",
-    "integrations": [
-      "zha"
-    ]
-  },
-  {
     "device_id": "f36e043ce521b8af4f4b1c5cd33eef60",
     "name": "Hannah's door",
     "manufacturer": "Ecolink",
@@ -690,16 +680,6 @@
     ]
   },
   {
-    "device_id": "fd24e357ce92c31bd980dd7705fbb599",
-    "name": "Jacob's Room",
-    "manufacturer": "Ecolink",
-    "model": "4655BC0-R",
-    "area_id": "upstairs",
-    "integrations": [
-      "zha"
-    ]
-  },
-  {
     "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
     "name": "Jake's Fire",
     "manufacturer": "Amazon",
@@ -847,16 +827,6 @@
     "area_id": null,
     "integrations": [
       "marketplace"
-    ]
-  },
-  {
-    "device_id": "3504eda3610de47f0931ce02e7a510a1",
-    "name": "Node 4",
-    "manufacturer": null,
-    "model": null,
-    "area_id": null,
-    "integrations": [
-      "zwave_js"
     ]
   },
   {
