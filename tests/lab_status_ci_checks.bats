@@ -6,7 +6,7 @@
 # a free local port, polls it with a fixed clock, and checks the JSON printed.
 # The counting must match drosera's failed-checks panels: a check is a job,
 # failed is `failure` or `timed_out`, every attempt counts, by completion time,
-# over the last 7 days.
+# over the last 7 days, and `agent-pr-gate` approval holds are left out (#717).
 
 NOW_ISO=2026-12-09T12:00:00Z
 
@@ -112,6 +112,31 @@ jobs_reads() {
   echo "$output" | jq -e '(.by_repo | keys_unsorted) == ["lentago/alpha", "lentago/beta"]' >/dev/null
   echo "$output" | jq -e '.generated_at == "2026-12-09T12:00:00Z" and .window_start == "2026-12-02T12:00:00Z"' >/dev/null
   echo "$output" | jq -e '.repos == 2 and .runs == 3 and .pending_runs == 0 and .error == null' >/dev/null
+}
+
+@test "agent-pr-gate approval holds are neither counted nor stored" {
+  scenario '.jobs["201"] += [
+    {"name": "agent-pr-gate / agent-pr-gate", "conclusion": "failure", "completed_at": "2026-12-09T10:21:00Z"},
+    {"name": "agent-pr-gate", "conclusion": "failure", "completed_at": "2026-12-09T10:22:00Z"}]'
+  run poll
+  [ "$status" -eq 0 ]
+  echo "$output" | jq -e '.total == 5 and .by_repo["lentago/beta"] == 1' >/dev/null
+  echo "$output" | jq -e '[.top[].job | select(startswith("agent-pr-gate"))] == []' >/dev/null
+  jq -e '[.runs[].f[][0] | select(startswith("agent-pr-gate"))] == []' "$LAB_CI_STATE" >/dev/null
+}
+
+@test "agent-pr-gate failures cached before #717 stop counting at the next poll" {
+  run poll
+  [ "$status" -eq 0 ]
+  # A state file written before the change still holds a gate failure.
+  local ts
+  ts=$(date -u -d 2026-12-09T10:21:00Z +%s)
+  jq --argjson ts "$ts" '.runs["lentago/beta#201"].f += [["agent-pr-gate / agent-pr-gate", $ts, "failure", null]]' \
+    "$LAB_CI_STATE" > "$LAB_CI_STATE.new" && mv "$LAB_CI_STATE.new" "$LAB_CI_STATE"
+  run poll
+  [ "$status" -eq 0 ]
+  echo "$output" | jq -e '.total == 5 and .by_repo["lentago/beta"] == 1 and .pending_runs == 0' >/dev/null
+  [ "$(jobs_reads)" -eq 3 ]
 }
 
 @test "the top checks rank by count, then by name, with the newest failure's link" {

@@ -184,7 +184,8 @@ bats tests/
   `scripts/lab-status-ci-checks.py`, the collector behind `sensor.ci_checks_feed`
   on Lens 2 of the Lentago Lab Status dashboard (#699). Starts a fake GitHub
   (`fixtures/ci_checks/fake_github.py`) on a free local port and polls it with a
-  fixed clock. Checks that only `failure` and `timed_out` jobs count, every
+  fixed clock. Checks that only `failure` and `timed_out` jobs count, never
+  `agent-pr-gate` approval holds (new or already cached), every
   attempt, by completion time, over 7 days; the ranking and the per-hour
   buckets; that archived repos and runs created before the window are never
   read; that a run is read once and again on a new attempt (at the next poll
