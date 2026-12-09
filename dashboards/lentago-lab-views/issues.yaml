@@ -38,7 +38,11 @@ cards:
                    | selectattr('attributes.device_class', 'defined')
                    | selectattr('attributes.device_class', 'eq', 'battery')
                    | selectattr('state', 'eq', 'on') | list %}
-              {% set ns = namespace(weak=[]) %}{% for s in states.sensor if s.attributes.device_class is defined and s.attributes.device_class == 'battery' and is_number(s.state) and s.state | float < 20 %}{% set ns.weak = ns.weak + [s] %}{% endfor %}{% set weak = ns.weak %}
+              {% set ns = namespace(weak=[]) %}
+              {% for s in states.sensor if s.attributes.device_class is defined
+                   and s.attributes.device_class == 'battery' and is_number(s.state) and s.state | float < 20 %}
+                {% set ns.weak = ns.weak + [s] %}
+              {% endfor %}{% set weak = ns.weak %}
               {% set n = (low | count) + (weak | count) %}
               {% if n == 0 %}all fine{% else %}{{ n }} low{% endif %}
             icon: mdi:battery-alert-variant-outline
@@ -47,21 +51,33 @@ cards:
                    | selectattr('attributes.device_class', 'defined')
                    | selectattr('attributes.device_class', 'eq', 'battery')
                    | selectattr('state', 'eq', 'on') | list %}
-              {% set ns = namespace(weak=[]) %}{% for s in states.sensor if s.attributes.device_class is defined and s.attributes.device_class == 'battery' and is_number(s.state) and s.state | float < 20 %}{% set ns.weak = ns.weak + [s] %}{% endfor %}{% set weak = ns.weak %}
+              {% set ns = namespace(weak=[]) %}
+              {% for s in states.sensor if s.attributes.device_class is defined
+                   and s.attributes.device_class == 'battery' and is_number(s.state) and s.state | float < 20 %}
+                {% set ns.weak = ns.weak + [s] %}
+              {% endfor %}{% set weak = ns.weak %}
               {% if (low | count) + (weak | count) == 0 %}green{% else %}amber{% endif %}
             tap_action: { action: none }
 
       - type: markdown
         title: Low batteries
-        content: >
-          {% set low = states.binary_sensor
+        # Literal block: a folded (>) block would join the list items onto one line (#681).
+        content: |
+          {%- set low = states.binary_sensor
                | selectattr('attributes.device_class', 'defined')
                | selectattr('attributes.device_class', 'eq', 'battery')
-               | selectattr('state', 'eq', 'on') | list %}
-          {% set ns = namespace(weak=[]) %}{% for s in states.sensor if s.attributes.device_class is defined and s.attributes.device_class == 'battery' and is_number(s.state) and s.state | float < 20 %}{% set ns.weak = ns.weak + [s] %}{% endfor %}{% set weak = ns.weak %}
-          {% for s in low %}- {{ s.name }}: low
-          {% endfor %}{% for s in weak %}- {{ s.name }}: {{ s.state }}%
-          {% endfor %}{% if (low | count) + (weak | count) == 0 %}Nothing below 20% and no low-battery flags.{% endif %}
+               | selectattr('state', 'eq', 'on') | list -%}
+          {%- set it = namespace(v=[]) -%}
+          {%- for s in low %}{% set it.v = it.v + [s.name ~ ': low'] %}{% endfor -%}
+          {%- for s in states.sensor if s.attributes.device_class is defined
+                and s.attributes.device_class == 'battery' and is_number(s.state) and s.state | float < 20 -%}
+            {%- set it.v = it.v + [s.name ~ ': ' ~ s.state ~ '%'] -%}
+          {%- endfor -%}
+          {%- if it.v -%}
+          - {{ it.v | join('\n- ') }}
+          {%- else -%}
+          Nothing below 20% and no low-battery flags.
+          {%- endif %}
 
       # GitHub queue by type
       - type: grid
