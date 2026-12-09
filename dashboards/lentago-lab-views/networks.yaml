@@ -19,11 +19,11 @@ sections:
         content: >
           Is the network up, and can Home Assistant reach its devices? The
           internet link, the Firewalla's two segments, the Zigbee and Z-Wave
-          meshes, and every device that has been unreachable for over a day.
-          Device counts per segment come from betula's LAN inventory
-          (`pub.lan/status/lan-inventory.json`); the Wi-Fi mesh joins when
-          drosera's feed is published
-          ([drosera#348](https://github.com/lentago/drosera/issues/348)).
+          meshes, the Wi-Fi access points, and every device that has been
+          unreachable for over a day. Device counts per segment come from
+          betula's LAN inventory (`pub.lan/status/lan-inventory.json`), the
+          access points and client count from drosera's Wi-Fi mesh feed
+          (`pub.lan/status/wifi-mesh.json`).
           Sensors: `packages/lab_status_networks.yaml`.
 
       - type: markdown
@@ -64,6 +64,24 @@ sections:
             {%- set ns.items = ns.items + ['🟠 The LAN inventory feed is not reaching HA'] -%}
           {%- elif inv is none or (now() - inv).total_seconds() > 2 * 3600 -%}
             {%- set ns.items = ns.items + ['🟠 The LAN inventory feed is stale (written ' ~ (relative_time(inv) ~ ' ago' if inv else 'at an unknown time') ~ ')'] -%}
+          {%- endif -%}
+          {%- set m = 'sensor.wi_fi_mesh_aps_up' -%}
+          {%- set mg = as_datetime(state_attr(m, 'generated_at'), none) -%}
+          {%- if not has_value(m) -%}
+            {%- set ns.items = ns.items + ['🟠 The Wi-Fi mesh feed is not reaching HA'] -%}
+          {%- else -%}
+            {%- if mg is none or (now() - mg).total_seconds() > 1800 -%}
+              {%- set ns.items = ns.items + ['🟠 The Wi-Fi mesh feed is stale (written ' ~ (relative_time(mg) ~ ' ago' if mg else 'at an unknown time') ~ ')'] -%}
+            {%- endif -%}
+            {%- set aps = state_attr(m, 'nodes') or [] -%}
+            {%- set apdown = aps | rejectattr('up') | map(attribute='name') | list -%}
+            {%- if apdown -%}
+              {%- set ns.items = ns.items + ['🔴 Wi-Fi access point(s) down: ' ~ apdown | join(', ')] -%}
+            {%- endif -%}
+            {%- set apweak = aps | selectattr('up') | selectattr('backhaul_quality', 'eq', 'degraded') | map(attribute='name') | list -%}
+            {%- if apweak -%}
+              {%- set ns.items = ns.items + ['🟠 Degraded Wi-Fi backhaul: ' ~ apweak | join(', ')] -%}
+            {%- endif -%}
           {%- endif -%}
           {%- set new = states('sensor.lan_devices_new_in_24_hours') | int(0) -%}
           {%- if new > 0 -%}
@@ -267,6 +285,34 @@ sections:
         entity: sensor.home_assistant_connect_zwa_2_status
         tap_action: { action: more-info }
 
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Wi-Fi mesh
+        secondary: >
+          {% set m = 'sensor.wi_fi_mesh_aps_up' %}{% set aps = state_attr(m, 'nodes') or [] %}
+          {% set weak = aps | selectattr('up') | selectattr('backhaul_quality', 'eq', 'degraded') | list %}
+          {% if has_value(m) %}{{ states(m) }} of {{ aps | count }} APs up{{ ' · ' ~ weak | count ~ ' degraded' if weak }}{% else %}feed unavailable{% endif %}
+        icon: mdi:access-point-network
+        icon_color: >
+          {% set m = 'sensor.wi_fi_mesh_aps_up' %}{% set aps = state_attr(m, 'nodes') or [] %}
+          {% set g = as_datetime(state_attr(m, 'generated_at'), none) %}
+          {% if not has_value(m) or g is none %}disabled{% elif aps | rejectattr('up') | list %}red
+          {% elif aps | selectattr('up') | selectattr('backhaul_quality', 'eq', 'degraded') | list
+             or (now() - g).total_seconds() > 1800 %}amber{% else %}green{% endif %}
+        entity: sensor.wi_fi_mesh_aps_up
+        tap_action: { action: more-info }
+
+      - type: custom:mushroom-template-card
+        grid_options: { columns: 6 }
+        primary: Wi-Fi clients
+        secondary: >
+          {% set e = 'sensor.wi_fi_clients' %}{% set g = as_datetime(state_attr('sensor.wi_fi_mesh_aps_up', 'generated_at'), none) %}
+          {% if has_value(e) %}{{ states(e) }} connected · {{ relative_time(g) ~ ' ago' if g else 'age unknown' }}{% else %}feed unavailable{% endif %}
+        icon: mdi:wifi
+        icon_color: "{{ 'blue' if has_value('sensor.wi_fi_clients') else 'disabled' }}"
+        entity: sensor.wi_fi_clients
+        tap_action: { action: more-info }
+
   # Over time
   - type: grid
     cards:
@@ -346,7 +392,7 @@ sections:
   - type: grid
     cards:
       - type: heading
-        heading: Devices online by segment, last 7 days
+        heading: Devices online by segment, and Wi-Fi clients, last 7 days
         heading_style: subtitle
         icon: mdi:devices
       - type: custom:apexcharts-card
@@ -368,6 +414,8 @@ sections:
             name: LAN-1
           - entity: sensor.iot_devices_online
             name: IoT
+          - entity: sensor.wi_fi_clients
+            name: Wi-Fi clients
 
   - type: grid
     cards:
@@ -390,6 +438,27 @@ sections:
           {%- endfor %}
 
           {{ now_off - off | count }} more offline for less than a day.
+          {%- endif %}
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Wi-Fi access points
+        heading_style: subtitle
+        icon: mdi:access-point-network
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          {%- set aps = state_attr('sensor.wi_fi_mesh_aps_up', 'nodes') or [] -%}
+          {%- set q = {'good': '🟢 good', 'degraded': '🟠 degraded', 'down': '🔴 down', 'none': '—'} -%}
+          {%- if not aps %}
+          No access-point data: the Wi-Fi mesh feed is not reaching HA.
+          {%- else %}
+          | Access point | State | Backhaul | Link | Clients |
+          |---|---|---|---|---|
+          {%- for a in aps | sort(attribute='name') %}
+          | {{ a.name }} | {{ 'up' if a.up else '🔴 down' }} | {{ a.backhaul if a.backhaul != 'none' else 'primary' }} | {{ q.get(a.backhaul_quality, a.backhaul_quality) }} | {{ a.clients }} |
+          {%- endfor %}
           {%- endif %}
 
   - type: grid

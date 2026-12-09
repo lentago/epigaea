@@ -31,6 +31,8 @@ sensor.lan_1_devices_online
 sensor.iot_devices_online
 sensor.lan_devices_new_in_24_hours
 sensor.devices_offline_over_a_day
+sensor.wi_fi_mesh_aps_up
+sensor.wi_fi_clients
 
 # --- Pending: packages/lab_status_backups.yaml (Lens 6 · Backups, #674) ---
 sensor.backup_status_feed

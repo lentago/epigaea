@@ -33,9 +33,16 @@
 # presence integrations above. When a new integration brings hardware
 # (Hue, Matter, ...), add it to the list.
 #
-# Wi-Fi mesh: drosera's wifi-mesh feed (drosera#348) is not published yet. Its
-# REST sensors join this package when it is, so a 404 does not log an error
-# every poll in the meantime.
+# Wi-Fi mesh
+# ----------
+# drosera's wifi-mesh exporter (drosera#348) writes the access points to
+# http://pub.lan/status/wifi-mesh.json every 5 minutes: per AP its name, up,
+# backhaul (none, wired or wireless), backhaul_quality (none, good, degraded or
+# down; any AP that is down reads down) and client count, plus a summary. It
+# carries counts only, no client names or addresses. A partial scrape leaves
+# the old file in place, so a broken exporter shows up as a stale
+# generated_at, which the lens flags after 30 minutes. A response that is not
+# schema 1 marks the sensors unavailable rather than reading 0.
 
 rest:
   - resource: http://pub.lan/status/lan-inventory.json
@@ -74,6 +81,31 @@ rest:
         unit_of_measurement: devices
         state_class: measurement
         icon: mdi:new-box
+
+  - resource: http://pub.lan/status/wifi-mesh.json
+    scan_interval: 300
+    timeout: 15
+    sensor:
+      - name: Wi-Fi mesh APs up
+        unique_id: lab_wifi_mesh_aps_up
+        value_template: "{{ value_json.summary.nodes_up }}"
+        availability: &wifi_mesh_ok >-
+          {{ value_json is defined and value_json.schema is defined and value_json.schema == 1
+             and value_json.summary is defined and value_json.nodes is defined }}
+        json_attributes:
+          - generated_at
+          - summary
+          - nodes
+        unit_of_measurement: APs
+        state_class: measurement
+        icon: mdi:access-point-network
+      - name: Wi-Fi clients
+        unique_id: lab_wifi_clients
+        value_template: "{{ value_json.summary.clients }}"
+        availability: *wifi_mesh_ok
+        unit_of_measurement: clients
+        state_class: measurement
+        icon: mdi:wifi
 
 template:
   - triggers:
