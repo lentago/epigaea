@@ -12304,6 +12304,22 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.wi_fi_clients",
+    "friendly_name": "Wi-Fi clients",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.wi_fi_mesh_aps_up",
+    "friendly_name": "Wi-Fi mesh APs up",
+    "area_id": null,
+    "device_id": null,
+    "platform": "rest",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.withings_active_calories_burnt_today",
     "friendly_name": "Active calories burnt today",
     "area_id": null,
