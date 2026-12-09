@@ -108,9 +108,13 @@ Each scene calls `playroom_lights_power_on` first and then `playroom_stop_loops`
 
 ## `office_roku_brasenia.yaml` — Office Roku brasenia watchdog
 
+Co-authored with Claude: Chris directs and reviews this package; Claude wrote the watchdog (#568), the logger filter (#688) and this section.
+
 The office Roku Streaming Stick Plus (192.168.139.21, a static DHCP reservation) is the brasenia wall display, and it is only for the wall (Chris, 2026-11-04, lentago/brasenia#140). When the stick reboots or the channel exits, it lands on the Roku home screen, and nothing on the brasenia side brings it back. This package does, over ECP on port 8060. No HA integration is involved.
 
 **`sensor.office_roku_active_app`** — `rest` sensor polling `query/active-app` every 30 s. Its state is the foreground app's name: `brasenia` (the sideloaded dev channel) when the wall is up, `Roku Dynamic Menu` on the home screen (`Roku` on older Roku OS), unavailable while the stick is off the network. Its history is the record of when the wall was not on brasenia.
+
+**Logger filter** — drops rest.data's "Cannot connect to host" ERROR for `query/active-app` only, which the stick logs every 30 s while it is off the network (#688). The sensor's unavailable state already records the outage. Timeouts, bad replies, failed launches and other rest resources still log, so Lens 5's errors-today count stays meaningful.
 
 **`rest_command.office_roku_launch_brasenia`** — POSTs `launch/dev`, which starts the sideloaded channel.
 
