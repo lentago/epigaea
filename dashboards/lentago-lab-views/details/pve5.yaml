@@ -11,7 +11,7 @@ cards:
         secondary: >
           {% if is_state('binary_sensor.pve5_status', 'on') %}
             Dell OptiPlex 7060 · i5-8500T · 32 GiB · 238 GB NVMe ·
-            hosts xubuntu-ws (VM 102)
+            hosts xubuntu-ws (VM 102) + grafana-stack LXC 105
           {% else %}DOWN{% endif %}
         icon: mdi:server
         icon_color: >
@@ -56,6 +56,20 @@ cards:
         icon_color: >
           {% if is_state('binary_sensor.xubuntu_ws_status', 'on') %}green{% else %}disabled{% endif %}
         entity: binary_sensor.xubuntu_ws_status
+        tap_action: { action: more-info }
+
+      # grafana-stack LXC 105 (Alloy shipper)
+      - type: custom:mushroom-template-card
+        primary: grafana-stack
+        secondary: >
+          {% if states('sensor.grafana_stack_status_2') == 'running' %}
+            LXC 105 · cpu {{ states('sensor.grafana_stack_cpu_usage_2') | int(0) }}% ·
+            mem {{ states('sensor.grafana_stack_memory_usage_percentage_2') | int(0) }}%
+          {% else %}LXC 105 · {{ states('sensor.grafana_stack_status_2') }}{% endif %}
+        icon: mdi:chart-line
+        icon_color: >
+          {% if states('sensor.grafana_stack_status_2') == 'running' %}green{% else %}red{% endif %}
+        entity: sensor.grafana_stack_status_2
         tap_action: { action: more-info }
 
       - type: grid
