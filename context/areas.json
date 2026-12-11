@@ -8,10 +8,6 @@
     "name": "Bedroom"
   },
   {
-    "area_id": "dining_room",
-    "name": "Dining Room"
-  },
-  {
     "area_id": "downstairs",
     "name": "Downstairs"
   },

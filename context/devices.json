@@ -1320,6 +1320,16 @@
     ]
   },
   {
+    "device_id": "22c3ff243b5565c373e32734e5d9877b",
+    "name": "Voice Support",
+    "manufacturer": "Official apps",
+    "model": "Home Assistant App",
+    "area_id": null,
+    "integrations": [
+      "hassio"
+    ]
+  },
+  {
     "device_id": "54aa9a26d90cc6dd75026830728e93f8",
     "name": "Watchman",
     "manufacturer": "dummylabs",
