@@ -5008,6 +5008,14 @@
     "hidden": false
   },
   {
+    "entity_id": "select.hannah_s_fire_drop_in",
+    "friendly_name": "Drop In",
+    "area_id": null,
+    "device_id": "3e4de7b6ea1bb7ddc873d7d304cfc207",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "select.holiday_lights_outlet_power_on_behavior",
     "friendly_name": "Power-on behavior",
     "area_id": null,
@@ -5020,6 +5028,14 @@
     "friendly_name": "Drop In",
     "area_id": null,
     "device_id": "01d9a8d660425b39e6c49cdf1f0bd88a",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "select.main_echo_pop_drop_in",
+    "friendly_name": "Drop In",
+    "area_id": null,
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
     "platform": "alexa_devices",
     "hidden": false
   },
@@ -12080,10 +12096,42 @@
     "hidden": false
   },
   {
+    "entity_id": "switch.christopher_s_s13_announcements",
+    "friendly_name": "Announcements",
+    "area_id": null,
+    "device_id": "74d082eda67f60564fb1ae15136de8e9",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.christopher_s_s13_communications",
+    "friendly_name": "Communications",
+    "area_id": null,
+    "device_id": "74d082eda67f60564fb1ae15136de8e9",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "switch.christopher_s_s13_do_not_disturb",
     "friendly_name": "Do not disturb",
     "area_id": null,
     "device_id": "74d082eda67f60564fb1ae15136de8e9",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.christopher_s_s17_announcements",
+    "friendly_name": "Announcements",
+    "area_id": null,
+    "device_id": "f8e6628907bd47e391a1cc9f0b0cb31d",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.christopher_s_s17_communications",
+    "friendly_name": "Communications",
+    "area_id": null,
+    "device_id": "f8e6628907bd47e391a1cc9f0b0cb31d",
     "platform": "alexa_devices",
     "hidden": false
   },
@@ -12116,6 +12164,22 @@
     "friendly_name": "Do not disturb",
     "area_id": null,
     "device_id": "c6fc38c55d898ecf7aae3a8683be4718",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.christopher_s_sonos_one_announcements",
+    "friendly_name": "Announcements",
+    "area_id": null,
+    "device_id": "82d099990ec02c7c8b4a71f10c224f32",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.christopher_s_sonos_one_communications",
+    "friendly_name": "Communications",
+    "area_id": null,
+    "device_id": "82d099990ec02c7c8b4a71f10c224f32",
     "platform": "alexa_devices",
     "hidden": false
   },
@@ -12328,6 +12392,22 @@
     "hidden": false
   },
   {
+    "entity_id": "switch.hannah_s_fire_announcements",
+    "friendly_name": "Announcements",
+    "area_id": null,
+    "device_id": "3e4de7b6ea1bb7ddc873d7d304cfc207",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.hannah_s_fire_communications",
+    "friendly_name": "Communications",
+    "area_id": null,
+    "device_id": "3e4de7b6ea1bb7ddc873d7d304cfc207",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
     "entity_id": "switch.hannah_s_fire_do_not_disturb",
     "friendly_name": "Do not disturb",
     "area_id": null,
@@ -12469,6 +12549,22 @@
     "area_id": null,
     "device_id": "12c8ae2c56930eed864c0da47972132b",
     "platform": "sonos",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.main_echo_pop_announcements",
+    "friendly_name": "Announcements",
+    "area_id": null,
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
+    "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.main_echo_pop_communications",
+    "friendly_name": "Communications",
+    "area_id": null,
+    "device_id": "f63c12f686d8b42f68702cd559e4abe0",
+    "platform": "alexa_devices",
     "hidden": false
   },
   {
