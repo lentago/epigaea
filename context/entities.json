@@ -13480,6 +13480,14 @@
     "hidden": false
   },
   {
+    "entity_id": "update.voice_support_update",
+    "friendly_name": "Update",
+    "area_id": null,
+    "device_id": "22c3ff243b5565c373e32734e5d9877b",
+    "platform": "hassio",
+    "hidden": false
+  },
+  {
     "entity_id": "update.watchman_update",
     "friendly_name": null,
     "area_id": null,
