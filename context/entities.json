@@ -13176,14 +13176,6 @@
     "hidden": false
   },
   {
-    "entity_id": "update.better_thermostat_update",
-    "friendly_name": null,
-    "area_id": null,
-    "device_id": "7e5bc28cefae42176e747f6b0cd8823f",
-    "platform": "marketplace",
-    "hidden": false
-  },
-  {
     "entity_id": "update.bookcase_lamp_firmware",
     "friendly_name": "Firmware",
     "area_id": null,
