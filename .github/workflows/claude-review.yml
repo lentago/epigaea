@@ -79,11 +79,8 @@ jobs:
           YAML, scripts, or logs; `!secret` references must match keys in
           `secrets.yaml.example` and `secrets.fake.yaml`.
         - **Generated and layered state**: `context/` is a read-only snapshot
-          and must not be hand-edited. `dashboards/home-codesign.yaml` is
-          generated from `dashboards/home.yaml` by
-          `scripts/sync-home-codesign.sh`, so a change to one without the other
-          is drift. Things that must survive a rebuild belong in git, not
-          `.storage/`.
+          and must not be hand-edited. Things that must survive a rebuild
+          belong in git, not `.storage/`.
         - **Dashboards and ESPHome**: dashboard cards must reference entities
           that exist and keep the `sections` layout (no fixed-pixel fitting);
           HACS cards must not be added to `frontend.extra_module_url`. ESPHome

@@ -143,7 +143,7 @@ Proxmox VE (hypervisor)
 │   │   ├── automations/ — git-managed automations (meeting indicator)
 │   │   ├── packages/ — HA version sync (startup dispatch to GitHub)
 │   │   ├── scripts/gitops-sync.sh — fetch → validate → smart reload or rollback
-│   │   ├── dashboards/ — Home (mobile) + Home Co-design + Lentago Lab Status
+│   │   ├── dashboards/ — Home + Portrait + Lentago Lab Status
 │   │   └── themes/noctis_home.yaml — global card-mod state styling
 │   └── .storage/ — HA-managed runtime state (excluded from git)
 ├── Firewalla Gold SE — network firewall
@@ -352,7 +352,7 @@ Portfolio-grade infrastructure status page surfacing NAS health, Proxmox VM metr
 │   └── dashboards-storage.json  Storage-mode Lovelace dashboards
 ├── dashboards/
 │   ├── home.yaml             Home dashboard (master; HA-native `sections`)
-│   ├── home-codesign.yaml    Home Co-design — generated clone of home.yaml
+│   ├── portrait.yaml         Portrait — tablet-sized Home for the Fire Max 11
 │   └── lentago-lab-status.yaml   Lentago Lab Status: NAS, Proxmox, coordinators, battery, printer
 ├── themes/
 │   ├── noctis_home.yaml      Active theme with global card-mod state styling

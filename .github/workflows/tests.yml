@@ -27,19 +27,6 @@ jobs:
       - name: Run bats suite
         run: bats tests/
 
-  codesign-sync:
-    name: Codesign Sync
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      # dashboards/home-codesign.yaml is a generated mirror of home.yaml.
-      # Fail the build if production moved ahead without the mirror being
-      # regenerated (run scripts/sync-home-codesign.sh and commit). Keeps
-      # the co-design preview from silently drifting behind the live home dashboard.
-      - name: Check codesign mirrors production home dashboard
-        run: scripts/sync-home-codesign.sh --check
-
   dashboard-entities:
     name: Dashboard Entities
     runs-on: ubuntu-latest
