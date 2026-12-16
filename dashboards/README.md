@@ -8,6 +8,8 @@ storage dashboard were retired on 2026-12-16 because neither was in use.
 
 ## `home.yaml` — Home view (`/dashboard-home/home`)
 
+Co-authored with Claude: Chris directs and reviews this dashboard; Claude wrote much of the YAML and this section.
+
 Mobile-first control interface. Design principle: show only what's active.
 
 - **Masonry layout** — standard scrollable column layout

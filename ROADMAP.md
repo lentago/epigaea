@@ -6,15 +6,17 @@ work actually starts.
 
 ## Integrations
 
-- **Firewalla HA integration** — Kept for the Kids-TVs internet
-  block (rule 758, #666). The old kids' TV switches and the Screen Break script
+- **Firewalla HA integration** — Kept for the Kids-TVs internet and
+  YouTube blocks (rules 767 and 752; 767 replaced 758 from #666). The old kids' TV switches and the Screen Break script
   were retired (#647); tablet screen time is in Google Family Link. Rachel's
   presence now comes from the Companion app (#650), so the integration's
   presence trackers feed nothing.
 - **`firewalla-network-guardian`** — Anomaly detection module (planned
   Lentago Labs repo).
-- **Roku integration** — Two Rokus unreachable; possible Firewalla Smart
-  Protect interference. Diagnose, then decide whether to whitelist or drop.
+- **Roku integration** — The Upstairs and Basement Roku TVs are integrated
+  (2026-12-16). The office Roku Streaming Stick is unreachable (entry in
+  `setup_retry` against .21; the stick was last seen on .197); possible
+  Firewalla Smart Protect interference. Diagnose, then repoint or drop.
 
 ## Presence
 
