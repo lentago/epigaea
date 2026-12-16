@@ -50,6 +50,16 @@
     ]
   },
   {
+    "device_id": "3975009f7ff3f2aab784c22ebc523421",
+    "name": "Basement TV",
+    "manufacturer": "TCL",
+    "model": "75R7D",
+    "area_id": "basement",
+    "integrations": [
+      "roku"
+    ]
+  },
+  {
     "device_id": "408b1fc93e2e314421a1e463a9072e27",
     "name": "Basement lamp 1",
     "manufacturer": "Ecosmart",
@@ -1307,6 +1317,16 @@
     "area_id": "office",
     "integrations": [
       "nut"
+    ]
+  },
+  {
+    "device_id": "a69a066850b35ae5334e36e45f71d273",
+    "name": "Upstairs TV",
+    "manufacturer": "Philips",
+    "model": "43PUL7975/F7",
+    "area_id": "upstairs",
+    "integrations": [
+      "roku"
     ]
   },
   {

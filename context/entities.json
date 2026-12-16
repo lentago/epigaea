@@ -432,6 +432,38 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.basement_tv_headphones_connected",
+    "friendly_name": "Headphones connected",
+    "area_id": null,
+    "device_id": "3975009f7ff3f2aab784c22ebc523421",
+    "platform": "roku",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.basement_tv_supports_airplay",
+    "friendly_name": "Supports AirPlay",
+    "area_id": null,
+    "device_id": "3975009f7ff3f2aab784c22ebc523421",
+    "platform": "roku",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.basement_tv_supports_ethernet",
+    "friendly_name": "Supports Ethernet",
+    "area_id": null,
+    "device_id": "3975009f7ff3f2aab784c22ebc523421",
+    "platform": "roku",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.basement_tv_supports_find_remote",
+    "friendly_name": "Supports find remote",
+    "area_id": null,
+    "device_id": "3975009f7ff3f2aab784c22ebc523421",
+    "platform": "roku",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.brasenia_status",
     "friendly_name": "Status",
     "area_id": null,
@@ -1813,6 +1845,38 @@
     "area_id": null,
     "device_id": null,
     "platform": "template",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.upstairs_tv_headphones_connected",
+    "friendly_name": "Headphones connected",
+    "area_id": null,
+    "device_id": "a69a066850b35ae5334e36e45f71d273",
+    "platform": "roku",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.upstairs_tv_supports_airplay",
+    "friendly_name": "Supports AirPlay",
+    "area_id": null,
+    "device_id": "a69a066850b35ae5334e36e45f71d273",
+    "platform": "roku",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.upstairs_tv_supports_ethernet",
+    "friendly_name": "Supports Ethernet",
+    "area_id": null,
+    "device_id": "a69a066850b35ae5334e36e45f71d273",
+    "platform": "roku",
+    "hidden": false
+  },
+  {
+    "entity_id": "binary_sensor.upstairs_tv_supports_find_remote",
+    "friendly_name": "Supports find remote",
+    "area_id": null,
+    "device_id": "a69a066850b35ae5334e36e45f71d273",
+    "platform": "roku",
     "hidden": false
   },
   {
@@ -3984,6 +4048,14 @@
     "hidden": false
   },
   {
+    "entity_id": "media_player.basement_tv",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "3975009f7ff3f2aab784c22ebc523421",
+    "platform": "roku",
+    "hidden": false
+  },
+  {
     "entity_id": "media_player.christopher_s_s13",
     "friendly_name": null,
     "area_id": null,
@@ -4109,6 +4181,14 @@
     "area_id": null,
     "device_id": "d22a2157481f05f7921cf8f6be0b2f1a",
     "platform": "alexa_devices",
+    "hidden": false
+  },
+  {
+    "entity_id": "media_player.upstairs_tv",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "a69a066850b35ae5334e36e45f71d273",
+    "platform": "roku",
     "hidden": false
   },
   {
@@ -4816,10 +4896,26 @@
     "hidden": false
   },
   {
+    "entity_id": "remote.basement_tv",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "3975009f7ff3f2aab784c22ebc523421",
+    "platform": "roku",
+    "hidden": false
+  },
+  {
     "entity_id": "remote.office_roku_streaming_stick_plus",
     "friendly_name": null,
     "area_id": null,
     "device_id": "c282fccf8f4b16eabac4c92ef09c88c2",
+    "platform": "roku",
+    "hidden": false
+  },
+  {
+    "entity_id": "remote.upstairs_tv",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "a69a066850b35ae5334e36e45f71d273",
     "platform": "roku",
     "hidden": false
   },
@@ -5293,6 +5389,22 @@
     "area_id": null,
     "device_id": "cb68ea7df77c3d66c3ffcfd06a319065",
     "platform": "hubspace",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.basement_tv_active_app",
+    "friendly_name": "Active app",
+    "area_id": null,
+    "device_id": "3975009f7ff3f2aab784c22ebc523421",
+    "platform": "roku",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.basement_tv_active_app_id",
+    "friendly_name": "Active app ID",
+    "area_id": null,
+    "device_id": "3975009f7ff3f2aab784c22ebc523421",
+    "platform": "roku",
     "hidden": false
   },
   {
@@ -11616,6 +11728,22 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.upstairs_tv_active_app",
+    "friendly_name": "Active app",
+    "area_id": null,
+    "device_id": "a69a066850b35ae5334e36e45f71d273",
+    "platform": "roku",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.upstairs_tv_active_app_id",
+    "friendly_name": "Active app ID",
+    "area_id": null,
+    "device_id": "a69a066850b35ae5334e36e45f71d273",
+    "platform": "roku",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.upstairs_upstairs_thermostat_fan_timer_timeout",
     "friendly_name": "Fan timer timeout",
     "area_id": null,
@@ -12717,6 +12845,14 @@
     "area_id": null,
     "device_id": "d723e430ed6d2075e0600b409be85201",
     "platform": "sonos",
+    "hidden": false
+  },
+  {
+    "entity_id": "switch.office_firewalla_block_category_youtube_for_kids_tvs",
+    "friendly_name": "block category Youtube for Kids-TVs",
+    "area_id": null,
+    "device_id": "08d60c9c455ee297c1a4e9e820e8b479",
+    "platform": "firewalla_local",
     "hidden": false
   },
   {
