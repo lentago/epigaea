@@ -73,14 +73,6 @@ lovelace:
       title: Portrait
       icon: mdi:cellphone
       show_in_sidebar: true
-    # Co-design sandbox copy — same content as dashboard-home, used as
-    # an iteration target so changes don't disturb the live dashboard.
-    dashboard-home-codesign:
-      mode: yaml
-      title: Home (Co-design)
-      icon: mdi:monitor-edit
-      show_in_sidebar: true
-      filename: dashboards/home-codesign.yaml
 
 # Prometheus — /api/prometheus, scraped by drosera's Alloy into Grafana Cloud.
 # The filter keeps text-message content off that path: the companion app's

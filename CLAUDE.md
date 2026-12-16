@@ -28,7 +28,7 @@ to them when implementing:
 | `esphome/README.md` | Konnected alarm panels, ESPHome firmware, RTTTL annunciator |
 | `automations/README.md` | UI-vs-git authorship split for automations |
 | `packages/README.md` | HA Version Sync, Meeting Indicator, scene controllers |
-| `dashboards/README.md` | All four Lovelace dashboards (Home, Home Co-design, Portrait, Lentago Lab Status) |
+| `dashboards/README.md` | All three Lovelace dashboards (Home, Portrait, Lentago Lab Status) |
 | `themes/README.md` | Noctis Home theme, home_polish tokens |
 | `scripts/README.md` | gitops-sync.sh, ha-context-dump.sh, Script auth conventions |
 | `context/README.md` | What each `context/*.json` file is |
@@ -389,7 +389,7 @@ Repo conventions for where each kind of object lives:
 - **Helpers** → `.storage/` is the normal home (no YAML helpers exist in this
   repo). Using `ha_config_set_helper` is aligned with existing pattern; the
   snapshot captures helpers in `context/helpers.json`.
-- **Dashboards** → `/config/dashboards/*.yaml` (git). The four YAML
+- **Dashboards** → `/config/dashboards/*.yaml` (git). The three YAML
   dashboards this repo ships are NOT captured in
   `context/dashboards-storage.json` — git is their source of truth.
   `ha_config_set_dashboard` would create a storage-mode dashboard, which is

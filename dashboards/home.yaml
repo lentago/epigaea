@@ -58,8 +58,6 @@
 # integration does not serve a still snapshot, so camera_view:snapshot
 # rendered a dead black box dead-center.
 #
-# Iterate via the codesign sandbox (/dashboard-home-codesign/home),
-# a CI-mirrored copy; see scripts/sync-home-codesign.sh.
 # =================================================================
 
 kiosk_mode:
