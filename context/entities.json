@@ -4928,6 +4928,14 @@
     "hidden": false
   },
   {
+    "entity_id": "script.kids_tvs_youtube_toggle",
+    "friendly_name": "Kids TVs: block or unblock YouTube",
+    "area_id": null,
+    "device_id": null,
+    "platform": "script",
+    "hidden": false
+  },
+  {
     "entity_id": "script.meeting_indicator_clear",
     "friendly_name": "Meeting: clear indicator",
     "area_id": null,
