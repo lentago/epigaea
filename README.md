@@ -289,7 +289,7 @@ A `time_pattern` automation (`GitOps: Poll and deploy`) triggers `shell_command.
 
 **Why a manual alarm platform instead of an integration?** The manual platform gives explicit control over every timing parameter and state transition. The alarm behavior is defined entirely in YAML — arming delays, entry delays, trigger duration, which sensors are active in which arm mode — making it auditable, version-controlled, and reproducible.
 
-**Why typed Lovelace cards on the home dashboard instead of html-template-card?** An earlier iteration used `custom:html-template-card` so each cell was Jinja-templated HTML — maximum layout control but no schema validation, shadow-DOM CSS fights, and string-concatenation on every change. The current home dashboard uses typed cards (`mushroom-light-card`, `button-card`, `mini-media-player`, `clock-weather-card`, `better-thermostat-ui-card`) with declarative `state` blocks for color logic. Adding a new light is one extra card block.
+**Why typed Lovelace cards on the home dashboard instead of html-template-card?** An earlier iteration used `custom:html-template-card` so each cell was Jinja-templated HTML — maximum layout control but no schema validation, shadow-DOM CSS fights, and string-concatenation on every change. The current home dashboard uses typed cards (`mushroom-light-card`, `button-card`, `mini-media-player`, `clock-weather-card`, the native `thermostat` dial) with declarative `state` blocks for color logic. Adding a new light is one extra card block.
 
 **Why conditional cards on the mobile view?** The Home view shows only what's active — if all kitchen lights are off, you see "All off" instead of four disabled tiles. The dashboard reflects the current state of the house, not its full capability.
 
@@ -396,7 +396,6 @@ Cards are auto-loaded by HACS — do **not** add them to `frontend.extra_module_
 
 | Integration | Purpose |
 |------|---------|
-| [Better Thermostat](https://github.com/KartoffelToby/better_thermostat) | Smart TRV control feeding the home dashboard thermostat dials |
 | [Hubspace](https://github.com/jdeath/Hubspace-Homeassistant) | Hubspace (Afero) device integration |
 | [UGreen NAS](https://github.com/Tom-Bom-badil/home-assistant_ugreen-nas) | UGREEN NAS telemetry on the Lentago Lab Status dashboard |
 | [HA MCP Tools](https://github.com/homeassistant-ai/ha-mcp) | MCP server exposing HA to AI agents (the "Live" layer) |
