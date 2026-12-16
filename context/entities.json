@@ -9744,6 +9744,70 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.spook_happiness",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "9881d16217e822f190016f75e641ab24",
+    "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.spook_happiness_configuration",
+    "friendly_name": "Configuration",
+    "area_id": null,
+    "device_id": "9881d16217e822f190016f75e641ab24",
+    "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.spook_happiness_recoverable",
+    "friendly_name": "Recoverable",
+    "area_id": null,
+    "device_id": "9881d16217e822f190016f75e641ab24",
+    "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.spook_happiness_reliable",
+    "friendly_name": "Reliable",
+    "area_id": null,
+    "device_id": "9881d16217e822f190016f75e641ab24",
+    "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.spook_happiness_secure",
+    "friendly_name": "Secure",
+    "area_id": null,
+    "device_id": "9881d16217e822f190016f75e641ab24",
+    "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.spook_happiness_system",
+    "friendly_name": "System",
+    "area_id": null,
+    "device_id": "9881d16217e822f190016f75e641ab24",
+    "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.spook_happiness_up_to_date",
+    "friendly_name": "Up to date",
+    "area_id": null,
+    "device_id": "9881d16217e822f190016f75e641ab24",
+    "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.spook_mood",
+    "friendly_name": "Mood",
+    "area_id": null,
+    "device_id": "9881d16217e822f190016f75e641ab24",
+    "platform": "spook",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.storage_local_available_storage_2",
     "friendly_name": "Available storage",
     "area_id": null,

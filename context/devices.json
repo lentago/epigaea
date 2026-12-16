@@ -510,6 +510,16 @@
     ]
   },
   {
+    "device_id": "9881d16217e822f190016f75e641ab24",
+    "name": "Happiness",
+    "manufacturer": "Spook 👻",
+    "model": null,
+    "area_id": null,
+    "integrations": [
+      "spook"
+    ]
+  },
+  {
     "device_id": "f0867698e5c5780106a30fc140b34555",
     "name": "HeatStorm Infrared heater",
     "manufacturer": "Tuya",
