@@ -5,9 +5,13 @@
 # Target: Fire Max 11 in portrait mode (1200×2000 @ 213 dpi),
 # handheld use in the kitchen/family area. Pinned in the HA
 # Companion app with Android screen-pinning on. kiosk_mode hides
-# HA's header/sidebar only for the "Kiosk" user; every other
-# account (the tablet's admin login, Rachel's non-admin phone) keeps
-# its sidebar so it can still reach the Companion app settings.
+# HA's header/sidebar for the "Kiosk" user and for Rachel's account,
+# which is locked to this dashboard (2026-12-16): with no sidebar she
+# can't navigate to another dashboard or panel, and Portrait is her
+# default dashboard. The trade-off: her phone can no longer reach the
+# Companion app settings from here, so a change there means removing
+# her from the list below for a moment. The tablet's admin login keeps
+# its sidebar.
 #
 # Layout: single scrolling view, type: sections, max_columns: 2.
 # Each column caps at ~500px, two fills the viewport cleanly with
@@ -16,7 +20,9 @@
 # Vertical order (top → bottom):
 #   1. Weather | Status (span 1 each) — clock-weather-card beside
 #                                        alarm state + presence
-#   2. Media    (span 2) — Sonos coordinator strips; only while playing
+#   2. Media    (span 2) — Sonos coordinator strips and the two Roku
+#                          TVs; only while playing / on
+#   2b. Kids TVs (span 2) — internet and YouTube block buttons
 #   3. Climate  (span 2) — Upstairs | Downstairs thermostat dials
 #   4. Openings (span 2) — doors/garage/motion; always shown
 #   5. Lights   (span 2) — per-room; always shown
@@ -54,6 +60,7 @@ kiosk_mode:
   user_settings:
     - users:
         - "Kiosk"
+        - "Rachel Morse"
       kiosk: true
 
 views:
@@ -144,6 +151,12 @@ views:
               - condition: state
                 entity: binary_sensor.sonos_office_leader
                 state: "on"
+              - condition: state
+                entity: media_player.upstairs_tv
+                state_not: ["off", "standby", "unavailable", "unknown"]
+              - condition: state
+                entity: media_player.basement_tv
+                state_not: ["off", "standby", "unavailable", "unknown"]
         cards:
           - type: conditional
             conditions:
@@ -197,6 +210,70 @@ views:
                 source: true
               artwork: cover
               info: scroll
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: media_player.upstairs_tv
+                state_not: ["off", "standby", "unavailable", "unknown"]
+            card:
+              type: custom:mini-media-player
+              entity: media_player.upstairs_tv
+              hide:
+                power: true
+              artwork: cover
+              info: scroll
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: media_player.basement_tv
+                state_not: ["off", "standby", "unavailable", "unknown"]
+            card:
+              type: custom:mini-media-player
+              entity: media_player.basement_tv
+              hide:
+                power: true
+              artwork: cover
+              info: scroll
+
+      # ================= Kids TVs (span 2) =================
+      # Block or unblock internet, and block or unblock YouTube, on the
+      # Upstairs and Basement TVs (Firewalla rules 767 and 752, via
+      # packages/kids_tvs_internet.yaml). Tap runs the toggle script,
+      # which also syncs the integration so the card shows the box's
+      # real state; hold opens more-info. Red = blocked, green = allowed.
+      - type: grid
+        column_span: 2
+        cards:
+          - type: custom:mushroom-template-card
+            entity: switch.office_firewalla_block_internet_for_kids_tvs
+            primary: Kids TVs internet
+            secondary: >-
+              {{ {'on': 'Blocked', 'off': 'Allowed'}.get(states(entity), 'Unavailable') }}
+            icon: >-
+              {{ 'mdi:television-off' if is_state(entity, 'on') else 'mdi:television' }}
+            icon_color: >-
+              {{ {'on': 'red', 'off': 'green'}.get(states(entity), 'grey') }}
+            fill_container: true
+            tap_action:
+              action: perform-action
+              perform_action: script.kids_tvs_internet_toggle
+            hold_action:
+              action: more-info
+          - type: custom:mushroom-template-card
+            entity: switch.office_firewalla_block_category_youtube_for_kids_tvs
+            primary: Kids TVs YouTube
+            secondary: >-
+              {{ {'on': 'Blocked', 'off': 'Allowed'}.get(states(entity), 'Unavailable') }}
+            icon: >-
+              {{ 'mdi:youtube-tv' if is_state(entity, 'on') else 'mdi:youtube' }}
+            icon_color: >-
+              {{ {'on': 'red', 'off': 'green'}.get(states(entity), 'grey') }}
+            fill_container: true
+            tap_action:
+              action: perform-action
+              perform_action: script.kids_tvs_youtube_toggle
+            hold_action:
+              action: more-info
 
       # ================= Climate (span 2) =================
       # Both thermostats offer only the `none` and `eco` presets.

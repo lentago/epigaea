@@ -1,28 +1,35 @@
-# Kids TVs: one block/unblock-internet toggle
+# Kids TVs: block or unblock internet, and block or unblock YouTube
 #
-# The Firewalla has one rule for the Kids-TVs group (the Upstairs and Basement
-# TVs): rule 758, "block internet for Kids-TVs", scoped to tag:27, both
-# directions. It is created switched off, which means the TVs have internet.
-# LAN stays open, so the brasenia stream is unaffected.
+# The Kids-TVs group on the Firewalla holds the Upstairs and Basement TVs (both
+# Roku TVs, media_player.upstairs_tv and media_player.basement_tv). Two block
+# rules apply to it, each created paused, which means the TVs are unrestricted:
 #
-# The firewalla_local integration (HACS, set up in the UI) exposes the rule as
+#   rule 767  block internet for Kids-TVs (both directions)
+#   rule 752  block category YouTube for Kids-TVs (DNS only)
 #
-#   switch.office_firewalla_block_internet_for_kids_tvs
-#   on  = the block is enforced (TVs have no internet)
-#   off = the rule is paused (TVs have internet)
+# LAN stays open under both, so the brasenia stream is unaffected. Rule 767
+# replaced rule 758 on 2026-12-13; the switch kept its entity id.
 #
-# That switch's state is assumed between the integration's 2-minute polls. The
-# script below flips it and then presses the integration's runtime-sync button
-# so the switch reports the box's real state within seconds instead of minutes.
-# The Home dashboard tile calls this script.
+# The firewalla_local integration (HACS, set up in the UI) exposes each rule
+# selected under Configure > Manage rule selection as a switch:
 #
-# Voice access is deliberately off: the switch is not exposed to Alexa or
-# Assist, because voice is unauthenticated. It is a live registry setting, not
-# in git; HA Cloud auto-exposes new switches, so re-check it if the integration
-# recreates the entity.
+#   switch.office_firewalla_block_internet_for_kids_tvs           (767)
+#   switch.office_firewalla_block_category_youtube_for_kids_tvs   (752)
+#   on  = the block is enforced
+#   off = the rule is paused
 #
-# If the switch goes unavailable, the rule's pid on the box has probably
-# changed (deleting and recreating a rule changes it). Re-select the rule in
+# A switch's state is assumed between the integration's 2-minute polls. Each
+# script below syncs, flips its switch, and syncs again, so the switch reports
+# the box's real state within seconds instead of minutes. The Kids TVs tiles on
+# the Home and Portrait dashboards call these scripts.
+#
+# Voice access is deliberately off: neither switch is exposed to Alexa, Google
+# or Assist, because voice is unauthenticated. It is a live registry setting,
+# not in git; HA Cloud auto-exposes new switches, so re-check it if the
+# integration recreates an entity.
+#
+# If a switch goes unavailable, its rule's pid on the box has probably changed
+# (deleting and recreating a rule changes it). Re-select the rule in
 # Settings > Devices & services > Firewalla Local > Configure.
 
 script:
@@ -40,6 +47,22 @@ script:
       - action: switch.toggle
         target:
           entity_id: switch.office_firewalla_block_internet_for_kids_tvs
+      - delay: '00:00:02'
+      - action: button.press
+        target:
+          entity_id: button.firewalla_sync_runtime
+
+  kids_tvs_youtube_toggle:
+    alias: 'Kids TVs: block or unblock YouTube'
+    mode: single
+    sequence:
+      - action: button.press
+        target:
+          entity_id: button.firewalla_sync_runtime
+      - delay: '00:00:02'
+      - action: switch.toggle
+        target:
+          entity_id: switch.office_firewalla_block_category_youtube_for_kids_tvs
       - delay: '00:00:02'
       - action: button.press
         target:
