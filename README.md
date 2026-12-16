@@ -396,7 +396,6 @@ Cards are auto-loaded by HACS — do **not** add them to `frontend.extra_module_
 
 | Integration | Purpose |
 |------|---------|
-| [Better Thermostat](https://github.com/KartoffelToby/better_thermostat) | Smart TRV control feeding the home dashboard thermostat dials |
 | [Hubspace](https://github.com/jdeath/Hubspace-Homeassistant) | Hubspace (Afero) device integration |
 | [UGreen NAS](https://github.com/Tom-Bom-badil/home-assistant_ugreen-nas) | UGREEN NAS telemetry on the Lentago Lab Status dashboard |
 | [HA MCP Tools](https://github.com/homeassistant-ai/ha-mcp) | MCP server exposing HA to AI agents (the "Live" layer) |
