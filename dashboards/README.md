@@ -32,15 +32,17 @@ Mobile-first control interface. Design principle: show only what's active.
 | Presence | meeting-indicator `button-card` (taps `switch.meeting_button_in_meeting`) + Chris/Rachel presence tiles |
 | Climate | 2 `thermostat` dials (Upstairs/Downstairs), each with a `mushroom-chips-card` strip (humidity, setpoint, HVAC action); standby mode swaps the dial for a large current-temp tile |
 | Lights | 18 `mushroom-light-card` tiles grouped into 5 room sub-grids (Family, Kitchen, Office, Hallways, Outdoor) under `heading` subtitles |
-| Media | 5 `mini-media-player` cards (album art via `artwork: full-cover-fit`) in a 2-col grid + a TV `button-card` |
-| Kids TVs | One `button-card` tile for the Kids-TVs internet block (Firewalla rule 758), through `switch.office_firewalla_block_internet_for_kids_tvs`. Tap runs `script.kids_tvs_internet_toggle` ([`packages/kids_tvs_internet.yaml`](../packages/kids_tvs_internet.yaml)), which flips the rule and syncs the integration. Red "Internet blocked" means the block is on; green "Internet on" means it is off; hold opens more-info |
+| Media | `mini-media-player` cards (album art via `artwork: full-cover-fit`) in a 2-col grid: the Sonos rooms plus the Upstairs and Basement Roku TVs (`media_player.upstairs_tv`, `media_player.basement_tv`) |
+| Kids TVs | Two `button-card` tiles side by side for the Kids-TVs blocks: Internet (Firewalla rule 767, `switch.office_firewalla_block_internet_for_kids_tvs`) and YouTube (rule 752, `switch.office_firewalla_block_category_youtube_for_kids_tvs`). Tap runs `script.kids_tvs_internet_toggle` or `script.kids_tvs_youtube_toggle` ([`packages/kids_tvs_internet.yaml`](../packages/kids_tvs_internet.yaml)), which flips the rule and syncs the integration. Red "Blocked" means the block is on; green "Allowed" means it is off; hold opens more-info |
 | Shopping | native `todo-list` card for `todo.alexa_shopping_list` (Alexa Devices integration; Amazon pushes list changes, so voice-added items appear at once). Completed items hidden; tap checks an item off. The built-in `todo.shopping_list` is deliberately not shown — the Alexa list is the one in use |
 
 ### kiosk-mode (third-party HACS card)
 
-The `kiosk_mode` block at the top of `home.yaml` (and `portrait.yaml`) hides header and sidebar **only for the `Kiosk` non-admin user**, through `user_settings`. The pve2 wall display that used the Kiosk account was retired 2026-06-23; the block remains in place so it takes effect if a kiosk user is ever re-added. Every other account, admin or not, sees the sidebar and header as usual.
+The `kiosk_mode` block at the top of `home.yaml` hides header and sidebar **only for the `Kiosk` non-admin user**, through `user_settings`. The pve2 wall display that used the Kiosk account was retired 2026-06-23; the block remains in place so it takes effect if a kiosk user is ever re-added. Every other account, admin or not, sees the sidebar and header as usual.
 
-Don't add a `non_admin_settings` block. It applies to every non-admin account, not just Kiosk: until 2026-12-06 one hid the sidebar from Rachel's phone, which left her no way to reach the Companion app settings (and so no way to turn on location reporting).
+`portrait.yaml` lists the `Kiosk` user and **Rachel's account** (`Rachel Morse`). Since 2026-12-16 Rachel is locked to the Portrait dashboard: Portrait is her default dashboard, and with no sidebar there she can't reach another dashboard or panel. The trade-off is that her phone can't reach the Companion app settings while the lock holds; to change one, remove her from the list for a moment.
+
+Don't add a `non_admin_settings` block. It applies to every non-admin account, not just the ones you mean to lock; name each account in `user_settings` instead.
 
 ## `portrait.yaml` — Portrait (`/dashboard-portrait/home`)
 
@@ -50,7 +52,7 @@ A one-view dashboard for the Fire Max 11 tablet held in portrait (1200×2000 at 
 
 - **Native `sections` view, `max_columns: 2`** — one scrolling page, no tabs. Two columns fill the tablet's width.
 - **Items stay put, lit by status.** Every opening and light card is always on the page. Mushroom cards color their icon only while the entity is active (door open, motion seen, light on) and grey it out otherwise, so a control never disappears right after you switch it off. An earlier version hid inactive cards, and turning off the Entry lights made the Entry control vanish (2026-12-07).
-- **Media is the exception.** It holds one card per playing Sonos group, not one per item. Each player is a `conditional`, and the section carries a section-level `visibility` block that ORs the same conditions, so the whole section disappears when nothing plays. When you add or remove a player, change both lists.
+- **Media is the exception.** It holds one card per playing Sonos group or Roku TV, not one per item. Each player is a `conditional`, and the section carries a section-level `visibility` block that ORs the same conditions, so the whole section disappears when nothing plays. When you add or remove a player, change both lists.
 - **No section headings.** The sections carry no `heading` cards (dropped 2026-12-07). The cards explain themselves, and on the tablet the headings cost vertical space. The section names in the table below are labels for this README only.
 - **Card widths.** In a sections view a card takes its recommended width, which for several cards here (the weather card, the alarm card, nested `grid` cards) is half the section. `grid_options: columns: full` makes them fill it.
 
@@ -58,7 +60,8 @@ A one-view dashboard for the Fire Max 11 tablet held in portrait (1200×2000 at 
 |------|------|----------|
 | Weather | 1 | `clock-weather-card`: clock, current conditions, hourly and 5-day forecast |
 | Status | 1 | Alarm (`mushroom-alarm-control-panel-card`, Blink) and Who's home (two `mushroom-person-card`s), beside Weather |
-| Media | 2 | `mini-media-player` for the Arc and each Sonos group coordinator (`binary_sensor.sonos_*_leader`); shown only while something plays |
+| Media | 2 | `mini-media-player` for the Arc, each Sonos group coordinator (`binary_sensor.sonos_*_leader`) and the Upstairs and Basement Roku TVs (while not off or in standby); the section shows only while something plays |
+| Kids TVs | 2 | Two `mushroom-template-card`s: Kids TVs internet and Kids TVs YouTube. Tap runs the matching toggle script in [`packages/kids_tvs_internet.yaml`](../packages/kids_tvs_internet.yaml); red = blocked, green = allowed, hold opens more-info |
 | Climate | 2 | Upstairs and Downstairs `thermostat` dials, each with a preset dropdown (`none`, `eco`, the two presets the thermostats offer) |
 | Openings | 2 | Four doors, two garage covers (with open/stop/close buttons) and two motion sensors, always shown; a door lights red while open, motion amber while seen |
 | Lights | 2 | One `mushroom-light-card` per room light group (Kitchen, Family Room, Office, Entry, Outdoor) plus a Back Porch card for `switch.back_porch`, always shown; colored while on, grey while off, tap to toggle |
@@ -111,5 +114,5 @@ Edit any `lentago-lab-views/**` file and push. The GitOps loop deploys within 5 
 | [card-mod](https://github.com/thomasloven/lovelace-card-mod) | Theme-level CSS (`card-mod-root`) + per-card `card_mod` (e.g. the home media-tile group-dimming) |
 | [button-card](https://github.com/custom-cards/button-card) | Sensor tiles, alarm hero, heater, TVs row in home view |
 | [better-thermostat-ui-card](https://github.com/KartoffelToby/better-thermostat-ui-card) | No longer used by the home dashboard (native `thermostat` dial since #354); retained as a HACS dep |
-| [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) | Sidebar/header hiding for the Kiosk non-admin user |
+| [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) | Sidebar/header hiding for the Kiosk user, and for Rachel's account on Portrait |
 | [clock-weather-card](https://github.com/pkissling/clock-weather-card) | Combined clock + 4-day forecast on home dashboard top strip and the portrait dashboard |
