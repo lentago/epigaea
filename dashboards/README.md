@@ -61,7 +61,7 @@ A one-view dashboard for the Fire Max 11 tablet held in portrait (1200×2000 at 
 | Section | Span | Contents |
 |------|------|----------|
 | Weather | 1 | `clock-weather-card`: clock, current conditions, hourly and 5-day forecast |
-| Status | 1 | Alarm (`mushroom-alarm-control-panel-card`, Blink) and Who's home (two `mushroom-person-card`s), beside Weather |
+| Status | 1 | Alarm (`mushroom-alarm-control-panel-card`, Konnected `home_alarm`) and Who's home (two `mushroom-person-card`s), beside Weather |
 | Media | 2 | `mini-media-player` for the Arc, each Sonos group coordinator (`binary_sensor.sonos_*_leader`) and the Upstairs and Basement Roku TVs (while not off or in standby); the section shows only while something plays |
 | Kids TVs | 2 | Two `mushroom-template-card`s: Kids TVs internet and Kids TVs YouTube. Tap runs the matching toggle script in [`packages/kids_tvs_internet.yaml`](../packages/kids_tvs_internet.yaml); red = blocked, green = allowed, hold opens more-info |
 | Climate | 2 | Upstairs and Downstairs `thermostat` dials, each with a preset dropdown (`none`, `eco`, the two presets the thermostats offer) |
