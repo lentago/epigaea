@@ -102,11 +102,12 @@ views:
                         date_pattern: "EEEE, MMM d"
 
       # ================= Status (span 1) =================
-      # Alarm and presence share the column beside Weather.
+      # Alarm and presence share the column beside Weather. The alarm is the
+      # Konnected panel (home_alarm), not Blink's camera arming (blink_home).
       - type: grid
         cards:
           - type: custom:mushroom-alarm-control-panel-card
-            entity: alarm_control_panel.blink_home
+            entity: alarm_control_panel.home_alarm
             show_keypad: false
             states:
               - armed_home
