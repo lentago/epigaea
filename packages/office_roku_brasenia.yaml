@@ -3,7 +3,8 @@
 # Device:
 #   Roku Streaming Stick Plus in the office, the brasenia wall display.
 #   192.168.139.21, a static Firewalla DHCP reservation (Wi-Fi MAC
-#   d4:be:dc:ec:86:16). Not in any HA integration: this package talks to it
+#   ec:9b:75:9f:57:b6 since 2026-12-17; the stick was d4:be:dc:ec:86:16
+#   before). Not in any HA integration: this package talks to it
 #   over ECP (External Control Protocol, port 8060) directly.
 #
 # Why (lentago/brasenia#140): when the stick reboots, or the brasenia channel
