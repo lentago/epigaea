@@ -37,13 +37,19 @@ setup() {
   # GitHub API stub: record "GH <method> <url> <body>", write the mock body to
   # the -o file, print the mock status code.
   curl() {
-    local out="" method="" url="" body="" prev="" auth=""
+    local out="" method="" url="" body="" prev="" auth="" cfg
+    # The token arrives as a curl config file on stdin (-K -); it must never be
+    # an argument.
+    if [[ " $* " == *" -K - "* ]]; then
+      cfg=$(cat)
+      auth=$(sed -n 's/^header = "Authorization: \(.*\)"$/\1/p' <<<"$cfg")
+    fi
     for a in "$@"; do
+      [[ "$a" == *TEST* || "$a" == *sup_* ]] && echo "TOKEN ON COMMAND LINE: $a" >> "$CALLS_FILE"
       case "$prev" in
         -o) out="$a" ;;
         -X) method="$a" ;;
         -d) body="$a" ;;
-        -H) [[ "$a" == Authorization:* ]] && auth="${a#Authorization: }" ;;
       esac
       [[ "$a" == http://* || "$a" == https://* ]] && url="$a"
       prev="$a"
@@ -325,4 +331,34 @@ busybox_flock() {
   [ "$status" -eq 0 ]
   grep -q '^LOG WARN event gitops_deployed returned HTTP 401' "$CALLS_FILE"
   grep -q "^LOG WARN notify.mobile_app_sm_s926u1 returned HTTP 401" "$CALLS_FILE"
+}
+
+@test "read_secret accepts double-quoted, single-quoted and bare values" {
+  printf '%s\n' 'a: "Bearer one"' "b: 'two'" 'c: three   # note' 'd: "four" # note' > "$SECRETS_FILE"
+  [ "$(read_secret a)" = "one" ]
+  [ "$(read_secret b)" = "two" ]
+  [ "$(read_secret c)" = "three" ]
+  [ "$(read_secret d)" = "four" ]
+  [ -z "$(read_secret missing)" ]
+}
+
+@test "ha_api_post reads a single-quoted or bare ha_token" {
+  printf "ha_token: 'core_token_TEST'\n" > "$SECRETS_FILE"
+  run ha_api_post /events/x '{}'
+  grep -q '^CORE /events/x Bearer core_token_TEST$' "$CALLS_FILE"
+  : > "$CALLS_FILE"
+  printf 'ha_token: core_token_TEST\n' > "$SECRETS_FILE"
+  run ha_api_post /events/x '{}'
+  grep -q '^CORE /events/x Bearer core_token_TEST$' "$CALLS_FILE"
+}
+
+@test "no token ever appears on curl's command line" {
+  printf 'github_pat: "Bearer github_pat_TEST"\nha_token: "core_token_TEST"\n' > "$SECRETS_FILE"
+  SUPERVISOR_TOKEN=sup_TEST
+  run ha_api_post /events/x '{}'
+  run gh_deployment_create abc123 "Some change"
+  : > "$SECRETS_FILE"
+  run ha_api_post /events/x '{}'
+  ! grep -q '^TOKEN ON COMMAND LINE' "$CALLS_FILE"
+  grep -q 'Bearer github_pat_TEST' "$CALLS_FILE" || grep -q '^GH POST' "$CALLS_FILE"
 }

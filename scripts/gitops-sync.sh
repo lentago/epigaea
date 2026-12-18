@@ -48,6 +48,29 @@ rotate_log() {
   fi
 }
 
+# read_secret NAME: print a secrets.yaml value, bare: double-quoted,
+# single-quoted or unquoted (a trailing comment dropped), with any "Bearer "
+# prefix removed. Same parsing as sms-inbox-export.sh. Empty if absent.
+read_secret() {
+  local raw t
+  raw=$(awk -v k="$1" '$0 ~ "^" k ":" {sub("^" k ":[[:space:]]*", ""); print; exit}' "$SECRETS_FILE" 2>/dev/null) || raw=""
+  case "$raw" in
+    \"*) t="${raw#\"}"; t="${t%%\"*}" ;;
+    \'*) t="${raw#\'}"; t="${t%%\'*}" ;;
+    *) t="${raw%%[[:space:]]#*}"; t="${t%"${t##*[![:space:]]}"}" ;;
+  esac
+  printf '%s' "${t#Bearer }"
+}
+
+# curl_with_token TOKEN ARGS...: run curl with "Authorization: Bearer TOKEN"
+# passed as a config file on stdin (-K -), so the token never appears on a
+# command line or in a process list (scripts/README.md, Authentication).
+curl_with_token() {
+  local token="$1"
+  shift
+  printf 'header = "Authorization: Bearer %s"\n' "$token" | curl -K - "$@"
+}
+
 # ha_api_post PATH BODY: POST to HA's REST API (PATH after /api, e.g.
 # /services/automation/reload) and print the HTTP status ("000" if no answer).
 # Uses the ha_token secret against Core directly; with no ha_token it falls back
@@ -55,16 +78,14 @@ rotate_log() {
 # refuses, so the refusal is at least logged by the caller.
 ha_api_post() {
   local path="$1" body="$2" token url code
-  token=$(awk -F'"' '/^ha_token:/ {print $2; exit}' "$SECRETS_FILE" 2>/dev/null) || true
-  token="${token#Bearer }"
+  token=$(read_secret ha_token)
   if [[ -n "$token" && "$token" != "CHANGE_ME" ]]; then
     url="${HA_API_BASE}${path}"
   else
     token="${SUPERVISOR_TOKEN:-}"
     url="${SUPERVISOR_BASE}/core/api${path}"
   fi
-  code=$(curl -s -m 30 -o /dev/null -w "%{http_code}" -X POST \
-    -H "Authorization: Bearer ${token}" \
+  code=$(curl_with_token "$token" -s -m 30 -o /dev/null -w "%{http_code}" -X POST \
     -H "Content-Type: application/json" \
     -d "$body" \
     "$url") || true
@@ -123,16 +144,15 @@ ha_fire_event() {
 # gh_api METHOD PATH BODY: print the response body on a 2xx, else log and fail.
 # Its log lines go to stderr (and the log file): callers capture its stdout.
 gh_api() {
-  local method="$1" path="$2" body="$3" auth resp code
-  auth=$(awk -F'"' '/^github_pat:/ {print $2}' "$SECRETS_FILE" 2>/dev/null) || true
-  if [[ "$auth" != "Bearer "* ]]; then
+  local method="$1" path="$2" body="$3" token resp code
+  token=$(read_secret github_pat)
+  if [[ -z "$token" || "$token" == "CHANGE_ME" ]]; then
     log WARN "GitHub ${method} ${path} skipped: no usable github_pat in ${SECRETS_FILE}" >&2
     return 1
   fi
   resp=$(mktemp)
-  code=$(curl -s -m 10 -o "$resp" -w "%{http_code}" -X "$method" \
+  code=$(curl_with_token "$token" -s -m 10 -o "$resp" -w "%{http_code}" -X "$method" \
     -H "Accept: application/vnd.github+json" \
-    -H "Authorization: ${auth}" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
     -H "Content-Type: application/json" \
     -d "$body" \

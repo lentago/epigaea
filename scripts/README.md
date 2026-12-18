@@ -299,8 +299,11 @@ Current HA rejects `SUPERVISOR_TOKEN` on the Supervisor's Core proxy
 (`http://supervisor/core/api/...`) with **401**. Services, events and notify
 calls must go to `http://127.0.0.1:8123/api/...` with the `ha_token` secret, a
 long-lived access token. The live `ha_token` is stored as a bare token, without
-the `Bearer ` prefix the convention below asks for, so strip any prefix and add
-it yourself. `SUPERVISOR_TOKEN` still works for the Supervisor's own endpoints
+the `Bearer ` prefix the convention below asks for, so accept double-quoted,
+single-quoted or bare values, strip any prefix and add it yourself, as
+`read_secret` in `gitops-sync.sh` and `resolve_ha_token` in
+`sms-inbox-export.sh` do. Pass the token to `curl` on stdin (`-K -`), never on
+a command line. `SUPERVISOR_TOKEN` still works for the Supervisor's own endpoints
 (`/core/check`, `/core/restart`). `gitops-sync.sh` (`ha_api_post`) follows
 this since [#752](https://github.com/lentago/epigaea/issues/752). Before
 #752 its reloads, pushes and events had been refused silently, because it
