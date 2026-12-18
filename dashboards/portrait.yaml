@@ -20,10 +20,12 @@
 # Vertical order (top → bottom):
 #   1. Weather | Status (span 1 each) — clock-weather-card beside
 #                                        alarm state + presence
-#   2. Media    (span 2) — Sonos coordinator strips while playing;
-#                          the two Roku TVs always shown
+#   2. Media    (span 2) — Sonos coordinator strips while playing,
+#                          Roku TVs while on; off speakers and off
+#                          TVs grouped in one card each
 #   2b. Kids TVs (span 2) — internet and YouTube block buttons
-#   3. Climate  (span 2) — Upstairs | Downstairs thermostat dials
+#   3. Climate  (span 2) — Upstairs | Downstairs thermostat dials,
+#                          basement heater tile
 #   4. Openings (span 2) — doors/garage/motion; always shown
 #   5. Lights   (span 2) — per-room; always shown
 #
@@ -34,10 +36,11 @@
 # that just switched it off. (v2 hid inactive cards; turning the
 # Entry lights off made the Entry control vanish, 2026-12-07.)
 #
-# Sonos is the exception: one card per playing Sonos group, not one
-# per speaker. Each Sonos player wraps in `type: conditional`. The
-# Upstairs and Basement Roku TVs are always on the page, off or on,
-# so the Media section itself is always shown.
+# Media is the exception: one card per playing Sonos group or Roku TV
+# that is on, each wrapped in `type: conditional`. What is off is not
+# hidden: off speakers share one `entity-filter` "Speakers off" card
+# and off TVs one "TVs off" card. Keep each player's off-state list in
+# step with its group's.
 #
 # No section headings. Sections carry no `heading` cards on purpose
 # (dropped 2026-12-07): the cards are self-explanatory and the
@@ -134,8 +137,11 @@ views:
       # that speaker is playing and leads its group), so only the rooms
       # actually playing render. Arc is special-cased on its own entity
       # state because it's often the sole player. The Upstairs and
-      # Basement Roku TVs are always shown, off or on, so the section
-      # never hides.
+      # Basement Roku TVs get a card while they are on. Speakers that are
+      # off (idle, off, standby, unavailable) collect in one "Speakers
+      # off" card and off TVs in one "TVs off" card, so nothing is hidden;
+      # each group card hides when nothing in it is off, and together they
+      # keep the section from ever being empty.
       - type: grid
         column_span: 2
         cards:
@@ -191,18 +197,61 @@ views:
                 source: true
               artwork: cover
               info: scroll
-          - type: custom:mini-media-player
-            entity: media_player.upstairs_tv
-            hide:
-              power: true
-            artwork: cover
-            info: scroll
-          - type: custom:mini-media-player
-            entity: media_player.basement_tv
-            hide:
-              power: true
-            artwork: cover
-            info: scroll
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: media_player.upstairs_tv
+                state_not: &tv_off ["off", "standby", "unavailable", "unknown"]
+            card:
+              type: custom:mini-media-player
+              entity: media_player.upstairs_tv
+              hide:
+                power: true
+              artwork: cover
+              info: scroll
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: media_player.basement_tv
+                state_not: *tv_off
+            card:
+              type: custom:mini-media-player
+              entity: media_player.basement_tv
+              hide:
+                power: true
+              artwork: cover
+              info: scroll
+
+          - type: entity-filter
+            entities:
+              - media_player.christopher_s_sonos_arc
+              - media_player.kitchen
+              - media_player.master_bedroom
+              - media_player.office
+            conditions:
+              - condition: state
+                state: ["idle", "off", "standby", "unavailable", "unknown"]
+            show_empty: false
+            card:
+              type: glance
+              title: Speakers off
+              columns: 4
+              show_state: true
+              state_color: false
+          - type: entity-filter
+            entities:
+              - media_player.upstairs_tv
+              - media_player.basement_tv
+            conditions:
+              - condition: state
+                state: *tv_off
+            show_empty: false
+            card:
+              type: glance
+              title: TVs off
+              columns: 2
+              show_state: true
+              state_color: false
 
       # ================= Kids TVs (span 2) =================
       # Block or unblock internet, and block or unblock YouTube, on the
@@ -245,7 +294,9 @@ views:
               action: more-info
 
       # ================= Climate (span 2) =================
-      # Both thermostats offer only the `none` and `eco` presets.
+      # Both thermostats offer only the `none` and `eco` presets. The
+      # basement supplemental heater (HeatStorm infrared, off/heat only)
+      # is a full-width tile under the dials.
       - type: grid
         column_span: 2
         cards:
@@ -273,6 +324,20 @@ views:
                     preset_modes:
                       - none
                       - eco
+          - type: tile
+            entity: climate.heatstorm_infrared_heater
+            name: Basement heater
+            icon: mdi:radiator
+            grid_options:
+              columns: full
+            features:
+              - type: climate-hvac-modes
+                style: icons
+                hvac_modes:
+                  - "off"
+                  - heat
+              - type: target-temperature
+            tap_action: { action: more-info }
 
       # ================= Openings (span 2) =================
       # All eight always shown, lit by status: a door tile turns red
