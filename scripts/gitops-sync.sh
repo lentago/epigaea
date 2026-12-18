@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly LOCK_FILE="/config/.gitops-sync.lock"
+readonly LOCK_FILE="${GITOPS_LOCK_FILE:-/config/.gitops-sync.lock}"
 readonly LOG_FILE="/config/gitops-sync.log"
 readonly LOG_MAX_BYTES=1048576
 readonly SUPERVISOR_BASE="http://supervisor"
@@ -495,14 +495,20 @@ main_locked() {
   main
 }
 
-# `gitops-sync.sh finalize`, run by HA on start. Waits for the lock instead of
-# skipping, so it never races a poll.
+# `gitops-sync.sh finalize`, run by HA on start. Waits up to 20 s for the lock
+# instead of skipping, so it never races a poll. HA's BusyBox flock has no -w,
+# so it retries `flock -n` once a second, as ha-context-dump.sh does.
 finalize_locked() {
+  local waited=0
   exec 9>"$LOCK_FILE"
-  if ! flock -w 20 9; then
-    log WARN "finalize: deploy lock busy for 20 s; leaving the pending deploy to the next poll"
-    exit 0
-  fi
+  until flock -n 9; do
+    if (( waited >= 20 )); then
+      log WARN "finalize: deploy lock busy for 20 s; leaving the pending deploy to the next poll"
+      exit 0
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
   [[ -n "${SUPERVISOR_TOKEN:-}" ]] || { log ERROR "SUPERVISOR_TOKEN is not set."; exit 1; }
   cd /config || exit 0
   finalize
