@@ -136,6 +136,14 @@
     "hidden": false
   },
   {
+    "entity_id": "automation.gitops_report_a_deploy_once_ha_has_restarted",
+    "friendly_name": "GitOps: report a deploy once HA has restarted",
+    "area_id": null,
+    "device_id": null,
+    "platform": "automation",
+    "hidden": false
+  },
+  {
     "entity_id": "automation.ha_context_dump_trigger_on_button_press",
     "friendly_name": "HA Context Dump: Trigger on Button Press",
     "area_id": null,
@@ -6845,6 +6853,14 @@
     "area_id": null,
     "device_id": null,
     "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.gitops_deployed",
+    "friendly_name": "GitOps deployed",
+    "area_id": null,
+    "device_id": null,
+    "platform": "template",
     "hidden": false
   },
   {
