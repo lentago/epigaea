@@ -5,6 +5,12 @@ readonly LOCK_FILE="${GITOPS_LOCK_FILE:-/config/.gitops-sync.lock}"
 readonly LOG_FILE="/config/gitops-sync.log"
 readonly LOG_MAX_BYTES=1048576
 readonly SUPERVISOR_BASE="http://supervisor"
+# HA's own REST API, for services, events and notify (#752). Current HA rejects
+# SUPERVISOR_TOKEN on the Supervisor's Core proxy (/core/api/...) with 401, so
+# these calls use the ha_token secret (a long-lived access token) against Core
+# directly. Supervisor endpoints (/core/check, /core/restart) keep
+# SUPERVISOR_TOKEN.
+HA_API_BASE="${GITOPS_HA_API_BASE:-http://127.0.0.1:8123/api}"
 readonly NOTIFY_TARGET="mobile_app_sm_s926u1"
 # Untracked (and gitignored), so `git reset --hard` cannot reach it.
 SAVE_ROOT="${GITOPS_SAVE_ROOT:-/config/.gitops-sync-saved}"
@@ -42,26 +48,63 @@ rotate_log() {
   fi
 }
 
-ha_notify() {
-  local body
-  body=$(jq -n --arg msg "$1" '{"message": $msg}')
-  curl -s -X POST \
-    -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
+# read_secret NAME: print a secrets.yaml value, bare: double-quoted,
+# single-quoted or unquoted (a trailing comment dropped), with any "Bearer "
+# prefix removed. Same parsing as sms-inbox-export.sh. Empty if absent.
+read_secret() {
+  local raw t
+  raw=$(awk -v k="$1" '$0 ~ "^" k ":" {sub("^" k ":[[:space:]]*", ""); print; exit}' "$SECRETS_FILE" 2>/dev/null) || raw=""
+  case "$raw" in
+    \"*) t="${raw#\"}"; t="${t%%\"*}" ;;
+    \'*) t="${raw#\'}"; t="${t%%\'*}" ;;
+    *) t="${raw%%[[:space:]]#*}"; t="${t%"${t##*[![:space:]]}"}" ;;
+  esac
+  printf '%s' "${t#Bearer }"
+}
+
+# curl_with_token TOKEN ARGS...: run curl with "Authorization: Bearer TOKEN"
+# passed as a config file on stdin (-K -), so the token never appears on a
+# command line or in a process list (scripts/README.md, Authentication).
+curl_with_token() {
+  local token="$1"
+  shift
+  printf 'header = "Authorization: Bearer %s"\n' "$token" | curl -K - "$@"
+}
+
+# ha_api_post PATH BODY: POST to HA's REST API (PATH after /api, e.g.
+# /services/automation/reload) and print the HTTP status ("000" if no answer).
+# Uses the ha_token secret against Core directly; with no ha_token it falls back
+# to the Supervisor's Core proxy with SUPERVISOR_TOKEN, which current HA
+# refuses, so the refusal is at least logged by the caller.
+ha_api_post() {
+  local path="$1" body="$2" token url code
+  token=$(read_secret ha_token)
+  if [[ -n "$token" && "$token" != "CHANGE_ME" ]]; then
+    url="${HA_API_BASE}${path}"
+  else
+    token="${SUPERVISOR_TOKEN:-}"
+    url="${SUPERVISOR_BASE}/core/api${path}"
+  fi
+  code=$(curl_with_token "$token" -s -m 30 -o /dev/null -w "%{http_code}" -X POST \
     -H "Content-Type: application/json" \
     -d "$body" \
-    "${SUPERVISOR_BASE}/core/api/services/notify/${NOTIFY_TARGET}" \
-    > /dev/null || true
+    "$url") || true
+  printf '%s' "${code:-000}"
+}
+
+ha_notify() {
+  local body code
+  body=$(jq -n --arg msg "$1" '{"message": $msg}')
+  code=$(ha_api_post "/services/notify/${NOTIFY_TARGET}" "$body")
+  [[ "$code" == 2* ]] || log WARN "notify.${NOTIFY_TARGET} returned HTTP ${code}"
+  return 0
 }
 
 # A refused call (HTTP 4xx/5xx) is recorded in DEPLOY_LOAD_FAILED, so the
 # deploy is reported as load_failed instead of loaded (#746).
 ha_call_service() {
   local domain="$1" service="$2" code
-  code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
-    -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
-    -H "Content-Type: application/json" \
-    -d '{}' \
-    "${SUPERVISOR_BASE}/core/api/services/${domain}/${service}") || code="000"
+  code=$(ha_api_post "/services/${domain}/${service}" '{}')
   if [[ "$code" != 2* ]]; then
     log WARN "${domain}.${service} returned HTTP ${code}"
     DEPLOY_LOAD_FAILED="${domain}.${service} returned HTTP ${code}"
@@ -86,13 +129,10 @@ ha_core_restart() {
 }
 
 ha_fire_event() {
-  local event_type="$1" data="$2"
-  curl -s -m 15 -X POST \
-    -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
-    -H "Content-Type: application/json" \
-    -d "$data" \
-    "${SUPERVISOR_BASE}/core/api/events/${event_type}" \
-    > /dev/null || true
+  local event_type="$1" data="$2" code
+  code=$(ha_api_post "/events/${event_type}" "$data")
+  [[ "$code" == 2* ]] || log WARN "event ${event_type} returned HTTP ${code}"
+  return 0
 }
 
 # --- Deploy reporting (#746) -------------------------------------------------
@@ -104,16 +144,15 @@ ha_fire_event() {
 # gh_api METHOD PATH BODY: print the response body on a 2xx, else log and fail.
 # Its log lines go to stderr (and the log file): callers capture its stdout.
 gh_api() {
-  local method="$1" path="$2" body="$3" auth resp code
-  auth=$(awk -F'"' '/^github_pat:/ {print $2}' "$SECRETS_FILE" 2>/dev/null) || true
-  if [[ "$auth" != "Bearer "* ]]; then
+  local method="$1" path="$2" body="$3" token resp code
+  token=$(read_secret github_pat)
+  if [[ -z "$token" || "$token" == "CHANGE_ME" ]]; then
     log WARN "GitHub ${method} ${path} skipped: no usable github_pat in ${SECRETS_FILE}" >&2
     return 1
   fi
   resp=$(mktemp)
-  code=$(curl -s -m 10 -o "$resp" -w "%{http_code}" -X "$method" \
+  code=$(curl_with_token "$token" -s -m 10 -o "$resp" -w "%{http_code}" -X "$method" \
     -H "Accept: application/vnd.github+json" \
-    -H "Authorization: ${auth}" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
     -H "Content-Type: application/json" \
     -d "$body" \
