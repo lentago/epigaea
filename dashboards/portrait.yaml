@@ -37,10 +37,11 @@
 # Entry lights off made the Entry control vanish, 2026-12-07.)
 #
 # Media is the exception: one card per playing Sonos group or Roku TV
-# that is on, each wrapped in `type: conditional`. What is off is not
-# hidden: off speakers share one `entity-filter` "Speakers off" card
-# and off TVs one "TVs off" card. Keep each player's off-state list in
-# step with its group's.
+# that is on, each wrapped in `type: conditional`. Off speakers share
+# one `entity-filter` "Speakers off" card and off TVs one "TVs off"
+# card; the off-state lists are the `&speaker_off` and `&tv_off`
+# anchors, shared by the conditionals and the groups. A paused Sonos
+# room other than the Arc shows nowhere (see the Media section).
 #
 # No section headings. Sections carry no `heading` cards on purpose
 # (dropped 2026-12-07): the cards are self-explanatory and the
@@ -139,9 +140,10 @@ views:
       # state because it's often the sole player. The Upstairs and
       # Basement Roku TVs get a card while they are on. Speakers that are
       # off (idle, off, standby, unavailable) collect in one "Speakers
-      # off" card and off TVs in one "TVs off" card, so nothing is hidden;
-      # each group card hides when nothing in it is off, and together they
-      # keep the section from ever being empty.
+      # off" card and off TVs in one "TVs off" card; each group card hides
+      # when nothing in it is off. One gap: a paused Sonos room other than
+      # the Arc has no card (its leader sensor counts only playing) and is
+      # not off, so it shows nowhere.
       - type: grid
         column_span: 2
         cards:
@@ -149,7 +151,7 @@ views:
             conditions:
               - condition: state
                 entity: media_player.christopher_s_sonos_arc
-                state_not: ["idle", "off", "unavailable", "unknown"]
+                state_not: &speaker_off ["idle", "off", "standby", "unavailable", "unknown"]
             card:
               type: custom:mini-media-player
               entity: media_player.christopher_s_sonos_arc
@@ -230,7 +232,7 @@ views:
               - media_player.office
             conditions:
               - condition: state
-                state: ["idle", "off", "standby", "unavailable", "unknown"]
+                state: *speaker_off
             show_empty: false
             card:
               type: glance
