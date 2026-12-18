@@ -23,6 +23,16 @@ bats tests/
 
 ## What's covered
 
+- **`deploy_report.bats`** — the deploy reporting in `scripts/gitops-sync.sh`
+  (#746): the GitHub Deployment calls (`gh_api`, `gh_deployment_create`,
+  `gh_deployment_status`), the pending record and its phase (`deploy_begin`,
+  `set_pending_phase`), refused reloads and restarts (`ha_call_service`,
+  `ha_core_restart`), the report main() makes after `apply_reload`
+  (`deploy_conclude`: loaded now, pending for a restart, or load_failed) and
+  the on-start `finalize`, which reports loaded only for phase `restart` and
+  unknown otherwise. `curl` is stubbed for GitHub and the Supervisor, and
+  `ha_fire_event` and `ha_notify` record what HA would receive. It checks that
+  a GitHub refusal never leaks into a captured id or stops the pending record.
 - **`apply_reload.bats`** — the smart-reload routing tree in
   `scripts/gitops-sync.sh` (`apply_reload`). This is the GitOps loop's decision
   about the lightest safe reload for a change set (dashboards → themes →

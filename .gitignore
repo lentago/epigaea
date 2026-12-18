@@ -81,3 +81,7 @@ __pycache__/
 
 # Legacy device_tracker runtime state — MACs and opt-in flags (synology_srm)
 known_devices.yaml
+
+# Deploy reporting: a validated deploy not yet reported as loaded (#746)
+.gitops-deploy-pending.json
+.gitops-deploy-pending.json.tmp

@@ -1,0 +1,63 @@
+# GitOps deploy signal: when a merged change is loaded into the runtime (#746)
+#
+# Chris directs and reviews this package; Claude writes the code.
+#
+# scripts/gitops-sync.sh reports every deploy it applies. Each report:
+#
+#   - sets a GitHub Deployment on environment `haos` for the deployed commit:
+#     pending while it validates and loads, then success once loaded, failure
+#     when the config check fails (rolled back) or a reload or restart is
+#     refused, or error when the script stopped before it could tell (a stale
+#     record found by the fallback). The merged PR then
+#     shows "deployed to haos", and anyone can wait on it:
+#       gh api "repos/lentago/epigaea/deployments?sha=<sha>&environment=haos"
+#     This needs Deployments: write on the github_pat secret. Without it the
+#     calls are logged as warnings and the deploy carries on.
+#   - fires the `gitops_deployed` event, which sets sensor.gitops_deployed
+#     below.
+#   - sends the "HA config loaded" phone push, now only after the reload or
+#     restart has finished, and a warning push when loading failed or the
+#     outcome is unknown.
+#
+# A lightweight reload (dashboards, automations, scripts, scenes, themes) is
+# reported as soon as the reload services return. A full restart kills the
+# deploying script, so the automation below runs `gitops-sync.sh finalize` on
+# start to report it. The next poll reports it too, if that never ran.
+
+shell_command:
+  gitops_deploy_finalize: "bash /config/scripts/gitops-sync.sh finalize"
+
+automation:
+  - id: gitops_deploy_report_on_start
+    alias: "GitOps: report a deploy once HA has restarted"
+    description: >-
+      Reports the deploy that restarted HA as loaded: GitHub deployment status,
+      the gitops_deployed event and the phone push. Does nothing when no deploy
+      is pending.
+    triggers:
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: shell_command.gitops_deploy_finalize
+    mode: single
+
+template:
+  - triggers:
+      - trigger: event
+        event_type: gitops_deployed
+    sensor:
+      # A trigger-based template sensor keeps its last state across restarts.
+      # State: the short SHA HA is running after the last reported deploy.
+      - name: GitOps deployed
+        unique_id: gitops_deployed
+        icon: mdi:source-commit-end
+        state: "{{ (trigger.event.data.running_sha | default(''))[:7] }}"
+        attributes:
+          result: "{{ trigger.event.data.result }}"
+          running_sha: "{{ trigger.event.data.running_sha }}"
+          attempted_sha: "{{ trigger.event.data.attempted_sha }}"
+          subject: "{{ trigger.event.data.subject }}"
+          reload: "{{ trigger.event.data.reload }}"
+          deployment_id: "{{ trigger.event.data.deployment_id }}"
+          detail: "{{ trigger.event.data.detail | default('') }}"
+          reported_at: "{{ trigger.event.data.reported_at }}"
