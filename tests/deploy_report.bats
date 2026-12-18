@@ -2,12 +2,15 @@
 #
 # Unit tests for the deploy reporting in scripts/gitops-sync.sh (#746):
 # gh_api, gh_deployment_create, gh_deployment_status, deploy_begin,
-# deploy_report and finalize.
+# set_pending_phase, ha_call_service / ha_core_restart refusals,
+# deploy_report, deploy_conclude (the wiring main() runs after apply_reload)
+# and finalize.
 #
 # The script is sourced (its BASH_SOURCE guard keeps main() from running).
-# `curl` is stubbed for the GitHub API: it records each call and answers with
-# $MOCK_GH_CODE / $MOCK_GH_BODY. ha_fire_event and ha_notify are stubbed to
-# record what HA would receive. Nothing reaches GitHub or HA.
+# `curl` is stubbed: GitHub calls are recorded and answered with
+# $MOCK_GH_CODE / $MOCK_GH_BODY, Supervisor calls with $MOCK_SUP_CODE.
+# ha_fire_event and ha_notify record what HA would receive. Nothing reaches
+# GitHub or HA.
 
 setup() {
   SCRIPT="${BATS_TEST_DIRNAME}/../scripts/gitops-sync.sh"
@@ -22,6 +25,9 @@ setup() {
   printf 'github_pat: "Bearer github_pat_TEST"\n' > "$SECRETS_FILE"
   MOCK_GH_CODE=201
   MOCK_GH_BODY='{"id": 4242}'
+  MOCK_SUP_CODE=200
+  DEPLOY_RELOAD="none"
+  DEPLOY_LOAD_FAILED=""
 
   log()           { :; }
   ha_notify()     { printf 'NOTIFY %s\n' "$1" >> "$CALLS_FILE"; }
@@ -37,11 +43,16 @@ setup() {
         -X) method="$a" ;;
         -d) body="$a" ;;
       esac
-      [[ "$a" == https://* ]] && url="$a"
+      [[ "$a" == http://* || "$a" == https://* ]] && url="$a"
       prev="$a"
     done
+    if [[ "$url" == http://supervisor/* ]]; then
+      printf 'SUP %s\n' "${url#http://supervisor}" >> "$CALLS_FILE"
+      printf '%s' "$MOCK_SUP_CODE"
+      return 0
+    fi
     printf 'GH %s %s %s\n' "$method" "$url" "$(jq -c . <<<"$body")" >> "$CALLS_FILE"
-    [[ -n "$out" ]] && printf '%s' "$MOCK_GH_BODY" > "$out"
+    [[ -n "$out" && "$out" != /dev/null ]] && printf '%s' "$MOCK_GH_BODY" > "$out"
     printf '%s' "$MOCK_GH_CODE"
   }
 }
@@ -85,13 +96,75 @@ setup() {
   [ ! -s "$CALLS_FILE" ]
 }
 
-@test "deploy_begin records the pending deploy and prints only the id" {
+@test "deploy_begin makes one GitHub call, records the deploy, prints only the id" {
   run deploy_begin abc123 "Some change"
   [ "$status" -eq 0 ]
   [ "$output" = "4242" ]
   [ "$(jq -r .sha "$PENDING_FILE")" = "abc123" ]
   [ "$(jq -r .deployment_id "$PENDING_FILE")" = "4242" ]
-  grep -q 'deployments/4242/statuses .*"state":"in_progress"' "$CALLS_FILE"
+  [ "$(jq -r .phase "$PENDING_FILE")" = "validating" ]
+  [ "$(grep -c '^GH ' "$CALLS_FILE")" -eq 1 ]
+}
+
+@test "set_pending_phase updates the phase and leaves no record when there is none" {
+  jq -n '{sha: "abc123", phase: "validating"}' > "$PENDING_FILE"
+  set_pending_phase reloading
+  [ "$(jq -r .phase "$PENDING_FILE")" = "reloading" ]
+  rm -f "$PENDING_FILE"
+  set_pending_phase restart
+  [ ! -e "$PENDING_FILE" ]
+}
+
+@test "a refused reload service is recorded as a load failure" {
+  MOCK_SUP_CODE=500
+  ha_call_service automation reload
+  [ "$DEPLOY_LOAD_FAILED" = "automation.reload returned HTTP 500" ]
+}
+
+@test "an accepted reload service records no failure" {
+  ha_call_service automation reload
+  [ -z "$DEPLOY_LOAD_FAILED" ]
+}
+
+@test "ha_core_restart marks the record restart; only a refusal is a failure" {
+  jq -n '{sha: "abc123", phase: "validating"}' > "$PENDING_FILE"
+  MOCK_SUP_CODE=000
+  ha_core_restart
+  [ "$DEPLOY_RELOAD" = "restart" ]
+  [ "$(jq -r .phase "$PENDING_FILE")" = "restart" ]
+  [ -z "$DEPLOY_LOAD_FAILED" ]
+  MOCK_SUP_CODE=503
+  ha_core_restart
+  [ "$DEPLOY_LOAD_FAILED" = "core restart returned HTTP 503" ]
+}
+
+@test "deploy_conclude after a reload reports loaded now" {
+  DEPLOY_RELOAD=reload
+  echo '{}' > "$PENDING_FILE"
+  deploy_conclude abc123 "Some change" 4242
+  grep -q '"result":"loaded".*"reload":"reload"' "$CALLS_FILE"
+  grep -q 'statuses .*"state":"success"' "$CALLS_FILE"
+  [ ! -e "$PENDING_FILE" ]
+}
+
+@test "deploy_conclude after a restart leaves the deploy pending for finalize" {
+  DEPLOY_RELOAD=restart
+  echo '{}' > "$PENDING_FILE"
+  deploy_conclude abc123 "Some change" 4242
+  [ ! -s "$CALLS_FILE" ]
+  [ -e "$PENDING_FILE" ]
+}
+
+@test "deploy_conclude after a refused call reports load_failed, not loaded" {
+  DEPLOY_RELOAD=restart
+  DEPLOY_LOAD_FAILED="core restart returned HTTP 503"
+  echo '{}' > "$PENDING_FILE"
+  deploy_conclude abc123 "Some change" 4242
+  grep -q '"result":"load_failed".*"detail":"core restart returned HTTP 503"' "$CALLS_FILE"
+  grep -q 'statuses .*"state":"failure"' "$CALLS_FILE"
+  grep -q '^NOTIFY ⚠️ HA config abc123 validated but not loaded' "$CALLS_FILE"
+  ! grep -q '"state":"success"' "$CALLS_FILE"
+  [ ! -e "$PENDING_FILE" ]
 }
 
 @test "deploy_begin still records the pending deploy when GitHub refuses" {
@@ -131,12 +204,26 @@ setup() {
 }
 
 @test "finalize reports a pending deploy as loaded by restart" {
-  jq -n '{sha: "abc123", subject: "Some change", deployment_id: "4242"}' > "$PENDING_FILE"
+  jq -n '{sha: "abc123", subject: "Some change", deployment_id: "4242", phase: "restart"}' > "$PENDING_FILE"
   run finalize
   [ "$status" -eq 0 ]
   grep -q 'deployments/4242/statuses .*"state":"success"' "$CALLS_FILE"
   grep -q '"result":"loaded".*"reload":"restart"' "$CALLS_FILE"
   [ ! -e "$PENDING_FILE" ]
+}
+
+@test "finalize reports a deploy that stopped before restart as unknown, never loaded" {
+  for phase in validating reloading; do
+    : > "$CALLS_FILE"
+    jq -n --arg p "$phase" '{sha: "abc123", subject: "Some change", deployment_id: "4242", phase: $p}' > "$PENDING_FILE"
+    run finalize
+    [ "$status" -eq 0 ]
+    grep -q '"result":"unknown"' "$CALLS_FILE"
+    grep -q "\"detail\":\"stopped while ${phase}\"" "$CALLS_FILE"
+    grep -q 'statuses .*"state":"error"' "$CALLS_FILE"
+    ! grep -q '"state":"success"' "$CALLS_FILE"
+    [ ! -e "$PENDING_FILE" ]
+  done
 }
 
 @test "finalize removes an unreadable pending record without reporting" {

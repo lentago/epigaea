@@ -174,7 +174,8 @@ via the `gitops_sync_poll` automation in `automations.yaml`. The script:
 7. On failure: rolls back to pre-sync SHA, sends failure notification; HA
    Core is never restarted on a failed check
 8. Reports the result (#746): a GitHub Deployment on environment `haos` for
-   the SHA (`success` once loaded, `failure` on rollback), the
+   the SHA (`success` once loaded; `failure` on rollback or a refused
+   reload/restart; `error` when the outcome is unknown), the
    `gitops_deployed` event that sets `sensor.gitops_deployed`, and the "HA
    config loaded" push. After a full restart the report comes from
    `gitops-sync.sh finalize` on HA start (`packages/gitops_deploy.yaml`)

@@ -19,6 +19,8 @@ readonly GH_REPO="lentago/epigaea"
 readonly GH_ENVIRONMENT="haos"
 # How apply_reload loaded the change: restart | reload | none.
 DEPLOY_RELOAD="none"
+# Set when a reload or restart call is refused (HTTP 4xx/5xx): what failed.
+DEPLOY_LOAD_FAILED=""
 
 log() {
   local level="$1"
@@ -51,23 +53,36 @@ ha_notify() {
     > /dev/null || true
 }
 
+# A refused call (HTTP 4xx/5xx) is recorded in DEPLOY_LOAD_FAILED, so the
+# deploy is reported as load_failed instead of loaded (#746).
 ha_call_service() {
-  local domain="$1" service="$2"
-  curl -s -X POST \
+  local domain="$1" service="$2" code
+  code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
     -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
     -H "Content-Type: application/json" \
     -d '{}' \
-    "${SUPERVISOR_BASE}/core/api/services/${domain}/${service}" \
-    > /dev/null || true
+    "${SUPERVISOR_BASE}/core/api/services/${domain}/${service}") || code="000"
+  if [[ "$code" != 2* ]]; then
+    log WARN "${domain}.${service} returned HTTP ${code}"
+    DEPLOY_LOAD_FAILED="${domain}.${service} returned HTTP ${code}"
+  fi
 }
 
+# The restart usually kills this script mid-call, so only an explicit refusal
+# (4xx/5xx) counts as a failure. A 2xx, or no answer (000), leaves the pending
+# record at phase "restart" for finalize to report once HA is back.
 ha_core_restart() {
+  local code
   DEPLOY_RELOAD="restart"
-  curl -s -X POST \
+  set_pending_phase restart
+  code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
     -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
     -H "Content-Type: application/json" \
-    "${SUPERVISOR_BASE}/core/restart" \
-    > /dev/null || true
+    "${SUPERVISOR_BASE}/core/restart") || code="000"
+  if [[ "$code" == 4* || "$code" == 5* ]]; then
+    log WARN "core restart returned HTTP ${code}"
+    DEPLOY_LOAD_FAILED="core restart returned HTTP ${code}"
+  fi
 }
 
 ha_fire_event() {
@@ -96,7 +111,7 @@ gh_api() {
     return 1
   fi
   resp=$(mktemp)
-  code=$(curl -s -m 15 -o "$resp" -w "%{http_code}" -X "$method" \
+  code=$(curl -s -m 10 -o "$resp" -w "%{http_code}" -X "$method" \
     -H "Accept: application/vnd.github+json" \
     -H "Authorization: ${auth}" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
@@ -131,56 +146,112 @@ gh_deployment_status() {
   gh_api POST "/deployments/${id}/statuses" "$body" > /dev/null || true
 }
 
-# deploy_begin SHA SUBJECT: open the GitHub deployment and record it as pending.
+# set_pending_phase PHASE: record how far the deploy got (validating,
+# reloading, restart), so finalize reports only what it has evidence for.
+set_pending_phase() {
+  local tmp="${PENDING_FILE}.tmp"
+  [[ -f "$PENDING_FILE" ]] || return 0
+  if jq --arg phase "$1" '.phase = $phase' "$PENDING_FILE" > "$tmp" 2>/dev/null; then
+    mv -f "$tmp" "$PENDING_FILE"
+  else
+    rm -f "$tmp"
+  fi
+  return 0
+}
+
+# deploy_begin SHA SUBJECT: open the GitHub deployment (one call, at most 10 s,
+# GitHub's own "pending" state) and record the deploy as pending.
 deploy_begin() {
   local sha="$1" subject="$2" id tmp
   id=$(gh_deployment_create "$sha" "$subject")
-  gh_deployment_status "$id" in_progress "Validating and loading into Home Assistant"
   tmp="${PENDING_FILE}.tmp"
-  jq -n --arg sha "$sha" --arg subject "$subject" --arg id "$id" \
-    --arg at "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
-    '{sha: $sha, subject: $subject, deployment_id: $id, started_at: $at}' \
-    > "$tmp" 2>/dev/null && mv -f "$tmp" "$PENDING_FILE" || true
+  if jq -n --arg sha "$sha" --arg subject "$subject" --arg id "$id" \
+      --arg at "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
+      '{sha: $sha, subject: $subject, deployment_id: $id, started_at: $at, phase: "validating"}' \
+      > "$tmp" 2>/dev/null; then
+    mv -f "$tmp" "$PENDING_FILE"
+  else
+    rm -f "$tmp"
+  fi
   printf '%s' "$id"
 }
 
-# deploy_report RESULT RUNNING_SHA ATTEMPTED_SHA SUBJECT RELOAD DEPLOYMENT_ID
-# RESULT is loaded or rolled_back. Sets the GitHub deployment's final status,
-# fires gitops_deployed (sensor.gitops_deployed listens), sends the phone push
-# for a load, and clears the pending record.
+# deploy_report RESULT RUNNING_SHA ATTEMPTED_SHA SUBJECT RELOAD DEPLOYMENT_ID [DETAIL]
+# RESULT is one of:
+#   loaded       the change is running              GitHub success
+#   rolled_back  the config check failed            GitHub failure
+#   load_failed  validated, a reload/restart refused GitHub failure, push
+#   unknown      the script stopped before it could tell; see the log
+#                                                    GitHub error, push
+# Sets the GitHub deployment's final status, fires gitops_deployed
+# (sensor.gitops_deployed listens), sends the push, clears the pending record.
 deploy_report() {
-  local result="$1" running="$2" attempted="$3" subject="$4" reload="$5" id="$6" data
+  local result="$1" running="$2" attempted="$3" subject="$4" reload="$5" id="$6"
+  local detail="${7:-}" data
   data=$(jq -n --arg result "$result" --arg running "$running" --arg attempted "$attempted" \
-    --arg subject "$subject" --arg reload "$reload" --arg id "$id" \
+    --arg subject "$subject" --arg reload "$reload" --arg id "$id" --arg detail "$detail" \
     --arg at "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
     '{result: $result, running_sha: $running, attempted_sha: $attempted, subject: $subject,
-      reload: $reload, deployment_id: $id, reported_at: $at}')
+      reload: $reload, deployment_id: $id, detail: $detail, reported_at: $at}')
   ha_fire_event gitops_deployed "$data"
-  if [[ "$result" == "loaded" ]]; then
-    gh_deployment_status "$id" success "Loaded into Home Assistant (${reload})"
-    ha_notify "HA config loaded (${reload}): ${attempted:0:7} ${subject}"
-  else
-    gh_deployment_status "$id" failure "Config check failed; rolled back to ${running:0:7}"
-  fi
+  case "$result" in
+    loaded)
+      gh_deployment_status "$id" success "Loaded into Home Assistant (${reload})"
+      ha_notify "HA config loaded (${reload}): ${attempted:0:7} ${subject}"
+      ;;
+    rolled_back)
+      gh_deployment_status "$id" failure "Config check failed; rolled back to ${running:0:7}"
+      ;;
+    load_failed)
+      gh_deployment_status "$id" failure "Validated, but loading failed: ${detail}"
+      ha_notify "⚠️ HA config ${attempted:0:7} validated but not loaded: ${detail}. See /config/gitops-sync.log"
+      ;;
+    *)
+      gh_deployment_status "$id" error "Deploy stopped before it could report (${detail}); see gitops-sync.log"
+      ha_notify "⚠️ HA deploy of ${attempted:0:7} stopped before it could report (${detail}). See /config/gitops-sync.log"
+      ;;
+  esac
   log INFO "Deploy reported: ${result} ${attempted:0:7} (${reload}), running ${running:0:7}"
   rm -f "$PENDING_FILE"
 }
 
-# finalize: report a pending deploy as loaded. HA runs this on start, after the
-# restart that killed the deploying script; main() also calls it when a pending
-# record is older than four minutes. With no record it does nothing.
+# deploy_conclude SHA SUBJECT DEPLOYMENT_ID: after apply_reload, report what
+# it did. A refused call is load_failed. A restart is left pending for finalize
+# (the restart normally kills this script first). A reload or no-op is loaded
+# now: the reload service calls return once HA has reloaded.
+deploy_conclude() {
+  local sha="$1" subject="$2" id="$3"
+  if [[ -n "$DEPLOY_LOAD_FAILED" ]]; then
+    deploy_report load_failed "$sha" "$sha" "$subject" "$DEPLOY_RELOAD" "$id" "$DEPLOY_LOAD_FAILED"
+  elif [[ "$DEPLOY_RELOAD" != "restart" ]]; then
+    deploy_report loaded "$sha" "$sha" "$subject" "$DEPLOY_RELOAD" "$id"
+  fi
+}
+
+# finalize: report a pending deploy. HA runs this on start, after the restart
+# that killed the deploying script; main() also calls it when a pending record
+# is older than four minutes. Only phase "restart" (the restart was requested
+# and not refused) is evidence of a load. Any other phase means the script
+# stopped mid-deploy, perhaps before a rollback, so it is reported as unknown.
+# With no record it does nothing.
 finalize() {
   [[ -f "$PENDING_FILE" ]] || return 0
-  local sha subject id
+  local sha subject id phase
   sha=$(jq -r '.sha // empty' "$PENDING_FILE" 2>/dev/null) || true
   subject=$(jq -r '.subject // empty' "$PENDING_FILE" 2>/dev/null) || true
   id=$(jq -r '.deployment_id // empty' "$PENDING_FILE" 2>/dev/null) || true
+  phase=$(jq -r '.phase // empty' "$PENDING_FILE" 2>/dev/null) || true
   if [[ -z "$sha" ]]; then
     log WARN "Unreadable ${PENDING_FILE}; removing it"
     rm -f "$PENDING_FILE"
     return 0
   fi
-  deploy_report loaded "$sha" "$sha" "$subject" restart "$id"
+  if [[ "$phase" == "restart" ]]; then
+    deploy_report loaded "$sha" "$sha" "$subject" restart "$id"
+  else
+    deploy_report unknown "$(git rev-parse HEAD 2>/dev/null || echo "$sha")" "$sha" "$subject" \
+      "${phase:-unknown}" "$id" "stopped while ${phase:-unknown}"
+  fi
 }
 
 # Before `git reset --hard` discards them, copy every tracked file that differs
@@ -297,6 +368,7 @@ apply_reload() {
   fi
 
   DEPLOY_RELOAD="reload"
+  set_pending_phase reloading
 
   if [[ "$reload_dashboard" == true ]]; then
     log INFO "Routing: dashboards → lovelace.reload_resources + frontend.reload_themes"
@@ -397,12 +469,7 @@ main() {
   if [[ "$http_code" == "200" ]]; then
     log INFO "Config validated."
     apply_reload "$rollback_sha" "$new_sha"
-    # A restart reports from finalize once HA is back (if this script even
-    # survives the restart call). A reload or no-op is loaded now: the reload
-    # service calls return once HA has reloaded.
-    if [[ "$DEPLOY_RELOAD" != "restart" ]]; then
-      deploy_report loaded "$new_sha" "$new_sha" "$new_subject" "$DEPLOY_RELOAD" "$deployment_id"
-    fi
+    deploy_conclude "$new_sha" "$new_subject" "$deployment_id"
     exit 0
   else
     local truncated
@@ -432,8 +499,12 @@ main_locked() {
 # skipping, so it never races a poll.
 finalize_locked() {
   exec 9>"$LOCK_FILE"
-  flock -w 20 9 || exit 0
+  if ! flock -w 20 9; then
+    log WARN "finalize: deploy lock busy for 20 s; leaving the pending deploy to the next poll"
+    exit 0
+  fi
   [[ -n "${SUPERVISOR_TOKEN:-}" ]] || { log ERROR "SUPERVISOR_TOKEN is not set."; exit 1; }
+  cd /config || exit 0
   finalize
 }
 

@@ -5,8 +5,10 @@
 # scripts/gitops-sync.sh reports every deploy it applies. Each report:
 #
 #   - sets a GitHub Deployment on environment `haos` for the deployed commit:
-#     in_progress while it validates and loads, then success once loaded or
-#     failure when the config check fails and it rolls back. The merged PR then
+#     pending while it validates and loads, then success once loaded, failure
+#     when the config check fails (rolled back) or a reload or restart is
+#     refused, or error when the script stopped before it could tell (a stale
+#     record found by the fallback). The merged PR then
 #     shows "deployed to haos", and anyone can wait on it:
 #       gh api "repos/lentago/epigaea/deployments?sha=<sha>&environment=haos"
 #     This needs Deployments: write on the github_pat secret. Without it the
@@ -14,7 +16,8 @@
 #   - fires the `gitops_deployed` event, which sets sensor.gitops_deployed
 #     below.
 #   - sends the "HA config loaded" phone push, now only after the reload or
-#     restart has finished.
+#     restart has finished, and a warning push when loading failed or the
+#     outcome is unknown.
 #
 # A lightweight reload (dashboards, automations, scripts, scenes, themes) is
 # reported as soon as the reload services return. A full restart kills the
@@ -56,4 +59,5 @@ template:
           subject: "{{ trigger.event.data.subject }}"
           reload: "{{ trigger.event.data.reload }}"
           deployment_id: "{{ trigger.event.data.deployment_id }}"
+          detail: "{{ trigger.event.data.detail | default('') }}"
           reported_at: "{{ trigger.event.data.reported_at }}"

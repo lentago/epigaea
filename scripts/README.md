@@ -21,7 +21,13 @@ GitOps auto-deploy script. Called every 5 minutes by the `gitops_sync_poll` auto
    - Scene changes → `scene.reload`
    - Any other config change → `core.restart`
 8. **On failure** — rolls back to the pre-sync SHA (`git reset --hard <pre-sync-sha>`), sends a failure notification; HA Core is never restarted on a failed check
-9. **Report** ([#746](https://github.com/lentago/epigaea/issues/746), `packages/gitops_deploy.yaml`) — after the reset, opens a GitHub Deployment for the new SHA on environment `haos` (`in_progress`) and records it in `/config/.gitops-deploy-pending.json`. Once the change is loaded it sets the deployment to `success`, fires the `gitops_deployed` event (which sets `sensor.gitops_deployed`) and sends the "HA config loaded" push. A failed check sets `failure` and fires the event with `result: rolled_back`. A reload is reported as soon as the reload services return. A full restart kills the script, so `gitops-sync.sh finalize`, run by the `gitops_deploy_report_on_start` automation, reports it once HA is back; a poll that finds a pending record over 4 minutes old reports it as a fallback. GitHub calls are advisory: they need **Deployments: write** on the `github_pat` secret, and a failure is logged as a WARN and never blocks a deploy.
+9. **Report** ([#746](https://github.com/lentago/epigaea/issues/746), `packages/gitops_deploy.yaml`; Chris directs and reviews this step, Claude wrote the code) — after the reset, opens a GitHub Deployment for the new SHA on environment `haos` (one call, at most 10 s) and records the deploy in `/config/.gitops-deploy-pending.json` with the phase it has reached (`validating`, `reloading`, `restart`). It then reports one result, sets the deployment's status, fires the `gitops_deployed` event (which sets `sensor.gitops_deployed`) and clears the record:
+   - `loaded`: GitHub `success`, "HA config loaded" push. A reload is reported as soon as the reload services return. A full restart kills the script, so `gitops-sync.sh finalize`, run by the `gitops_deploy_report_on_start` automation, reports it once HA is back.
+   - `rolled_back`: the config check failed. GitHub `failure`, the existing failure push.
+   - `load_failed`: validated, but a reload service or the restart was refused (HTTP 4xx/5xx). GitHub `failure`, warning push.
+   - `unknown`: a record over 4 minutes old found by a later poll, or on HA start, whose phase is not `restart`; the script stopped mid-deploy, maybe before a rollback. GitHub `error`, warning push. Only phase `restart` counts as evidence of a load.
+
+   GitHub calls are advisory: they need **Deployments: write** on the `github_pat` secret, and a failure is logged as a WARN and never fails a deploy. They can add up to 10 s when GitHub does not answer.
 
 ### Operational details
 
