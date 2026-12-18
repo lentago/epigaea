@@ -54,7 +54,7 @@ A one-view dashboard for the Fire Max 11 tablet held in portrait (1200×2000 at 
 
 - **Native `sections` view, `max_columns: 2`** — one scrolling page, no tabs. Two columns fill the tablet's width.
 - **Items stay put, lit by status.** Every opening and light card is always on the page. Mushroom cards color their icon only while the entity is active (door open, motion seen, light on) and grey it out otherwise, so a control never disappears right after you switch it off. An earlier version hid inactive cards, and turning off the Entry lights made the Entry control vanish (2026-12-07).
-- **Media is the exception.** It holds one card per playing Sonos group or Roku TV, not one per item. Each player is a `conditional`, and the section carries a section-level `visibility` block that ORs the same conditions, so the whole section disappears when nothing plays. When you add or remove a player, change both lists.
+- **Sonos is the exception.** Media holds one card per playing Sonos group, not one per speaker: each Sonos player is a `conditional`. The Upstairs and Basement Roku TVs are always on the page, off or on, like every other item, so the section itself is always shown.
 - **No section headings.** The sections carry no `heading` cards (dropped 2026-12-07). The cards explain themselves, and on the tablet the headings cost vertical space. The section names in the table below are labels for this README only.
 - **Card widths.** In a sections view a card takes its recommended width, which for several cards here (the weather card, the alarm card, nested `grid` cards) is half the section. `grid_options: columns: full` makes them fill it.
 
@@ -62,7 +62,7 @@ A one-view dashboard for the Fire Max 11 tablet held in portrait (1200×2000 at 
 |------|------|----------|
 | Weather | 1 | `clock-weather-card`: clock, current conditions, hourly and 5-day forecast |
 | Status | 1 | Alarm (`mushroom-alarm-control-panel-card`, Konnected `home_alarm`) and Who's home (two `mushroom-person-card`s), beside Weather |
-| Media | 2 | `mini-media-player` for the Arc, each Sonos group coordinator (`binary_sensor.sonos_*_leader`) and the Upstairs and Basement Roku TVs (while not off or in standby); the section shows only while something plays |
+| Media | 2 | `mini-media-player` for the Arc, each Sonos group coordinator (`binary_sensor.sonos_*_leader`) and the Upstairs and Basement Roku TVs (always shown, off or on) |
 | Kids TVs | 2 | Two `mushroom-template-card`s: Kids TVs internet and Kids TVs YouTube. Tap runs the matching toggle script in [`packages/kids_tvs_internet.yaml`](../packages/kids_tvs_internet.yaml); red = blocked, green = allowed, hold opens more-info |
 | Climate | 2 | Upstairs and Downstairs `thermostat` dials, each with a preset dropdown (`none`, `eco`, the two presets the thermostats offer) |
 | Openings | 2 | Four doors, two garage covers (with open/stop/close buttons) and two motion sensors, always shown; a door lights red while open, motion amber while seen |
