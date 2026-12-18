@@ -32,7 +32,9 @@ bats tests/
   the on-start `finalize`, which reports loaded only for phase `restart` and
   unknown otherwise. `curl` is stubbed for GitHub and the Supervisor, and
   `ha_fire_event` and `ha_notify` record what HA would receive. It checks that
-  a GitHub refusal never leaks into a captured id or stops the pending record.
+  a GitHub refusal never leaks into a captured id or stops the pending record,
+  and that `finalize_locked` works with HA's BusyBox `flock`, which has no
+  `-w` (#750).
 - **`apply_reload.bats`** — the smart-reload routing tree in
   `scripts/gitops-sync.sh` (`apply_reload`). This is the GitOps loop's decision
   about the lightest safe reload for a change set (dashboards → themes →

@@ -14,6 +14,7 @@
 
 setup() {
   SCRIPT="${BATS_TEST_DIRNAME}/../scripts/gitops-sync.sh"
+  export GITOPS_LOCK_FILE="${BATS_TEST_TMPDIR}/lock"
   # shellcheck source=../scripts/gitops-sync.sh
   source "$SCRIPT"
   set +e
@@ -232,4 +233,47 @@ setup() {
   [ "$status" -eq 0 ]
   [ ! -s "$CALLS_FILE" ]
   [ ! -e "$PENDING_FILE" ]
+}
+
+# HA's container ships BusyBox flock, which has no -w. This stub behaves like
+# it: -w is an error, -n takes the lock unless $MOCK_LOCK_BUSY says otherwise.
+busybox_flock() {
+  flock() {
+    if [[ "$1" == "-w" ]]; then
+      echo "flock: unrecognized option: w" >&2
+      return 1
+    fi
+    if [[ "$1" == "-n" && "${MOCK_LOCK_BUSY:-0}" -gt 0 ]]; then
+      MOCK_LOCK_BUSY=$((MOCK_LOCK_BUSY - 1))
+      return 1
+    fi
+    return 0
+  }
+  sleep() { :; }
+  SUPERVISOR_TOKEN=test
+  finalize() { printf 'FINALIZE\n' >> "$CALLS_FILE"; }
+  cd() { :; }
+}
+
+@test "finalize_locked takes the lock with BusyBox flock (no -w)" {
+  busybox_flock
+  run finalize_locked
+  [ "$status" -eq 0 ]
+  grep -q '^FINALIZE' "$CALLS_FILE"
+}
+
+@test "finalize_locked waits for a busy lock, then finalizes" {
+  busybox_flock
+  MOCK_LOCK_BUSY=5
+  run finalize_locked
+  [ "$status" -eq 0 ]
+  grep -q '^FINALIZE' "$CALLS_FILE"
+}
+
+@test "finalize_locked gives up after 20 s of a busy lock without finalizing" {
+  busybox_flock
+  MOCK_LOCK_BUSY=100
+  run finalize_locked
+  [ "$status" -eq 0 ]
+  ! grep -q '^FINALIZE' "$CALLS_FILE"
 }
