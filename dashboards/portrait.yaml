@@ -20,8 +20,8 @@
 # Vertical order (top → bottom):
 #   1. Weather | Status (span 1 each) — clock-weather-card beside
 #                                        alarm state + presence
-#   2. Media    (span 2) — Sonos coordinator strips and the two Roku
-#                          TVs; only while playing / on
+#   2. Media    (span 2) — Sonos coordinator strips while playing;
+#                          the two Roku TVs always shown
 #   2b. Kids TVs (span 2) — internet and YouTube block buttons
 #   3. Climate  (span 2) — Upstairs | Downstairs thermostat dials
 #   4. Openings (span 2) — doors/garage/motion; always shown
@@ -34,11 +34,10 @@
 # that just switched it off. (v2 hid inactive cards; turning the
 # Entry lights off made the Entry control vanish, 2026-12-07.)
 #
-# Media is the exception: one card per playing Sonos group, not one
-# per item. Each player wraps in `type: conditional`, and the section
-# carries a `visibility` block that ORs the same conditions, so the
-# whole section disappears when nothing plays. Keep the two lists
-# in step when adding or removing a player.
+# Sonos is the exception: one card per playing Sonos group, not one
+# per speaker. Each Sonos player wraps in `type: conditional`. The
+# Upstairs and Basement Roku TVs are always on the page, off or on,
+# so the Media section itself is always shown.
 #
 # No section headings. Sections carry no `heading` cards on purpose
 # (dropped 2026-12-07): the cards are self-explanatory and the
