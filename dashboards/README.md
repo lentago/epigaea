@@ -32,9 +32,9 @@ Mobile-first control interface. Design principle: show only what's active.
 | Security | `button-card` alarm hero for `alarm_control_panel.home_alarm` + arm/disarm row (3 buttons) + front-door camera (`picture-entity`, snapshot) |
 | Openings | 8 `button-card` tiles in a 2-col grid (4 doors + 2 garage covers + 2 motion) |
 | Presence | meeting-indicator `button-card` (taps `switch.meeting_button_in_meeting`) + Chris/Rachel presence tiles |
-| Climate | 2 `thermostat` dials (Upstairs/Downstairs), each with a `mushroom-chips-card` strip (humidity, setpoint, HVAC action); standby mode swaps the dial for a large current-temp tile |
+| Climate | 2 `thermostat` dials (Upstairs/Downstairs), each with a `mushroom-chips-card` strip (humidity, setpoint, HVAC action); standby mode swaps the dial for a large current-temp tile. Below them, a "Basement heater" `tile` for the basement supplemental heater (`climate.heatstorm_infrared_heater`, HeatStorm infrared): off/heat mode buttons and the target temperature |
 | Lights | 18 `mushroom-light-card` tiles grouped into 5 room sub-grids (Family, Kitchen, Office, Hallways, Outdoor) under `heading` subtitles |
-| Media | `mini-media-player` cards (album art via `artwork: full-cover-fit`) in a 2-col grid: the Sonos rooms plus the Upstairs and Basement Roku TVs (`media_player.upstairs_tv`, `media_player.basement_tv`) |
+| Media | `mini-media-player` cards (album art via `artwork: full-cover-fit`) in a 2-col grid for the Sonos rooms and the Upstairs and Basement Roku TVs (`media_player.upstairs_tv`, `media_player.basement_tv`), each shown only while active. Off devices are grouped, not hidden: an `entity-filter` + `glance` "Speakers off" card lists the speakers that are idle, off or unavailable, and a "TVs off" card the TVs that are off, in standby or unavailable. Each group card hides when nothing in it is off |
 | Kids TVs | Two `button-card` tiles side by side for the Kids-TVs blocks: Internet (Firewalla rule 767, `switch.office_firewalla_block_internet_for_kids_tvs`) and YouTube (rule 752, `switch.office_firewalla_block_category_youtube_for_kids_tvs`). Tap runs `script.kids_tvs_internet_toggle` or `script.kids_tvs_youtube_toggle` ([`packages/kids_tvs_internet.yaml`](../packages/kids_tvs_internet.yaml)), which syncs the integration and then flips the rule. Red "Blocked" means the block is on; green "Allowed" means it is off; hold opens more-info |
 | Shopping | native `todo-list` card for `todo.alexa_shopping_list` (Alexa Devices integration; Amazon pushes list changes, so voice-added items appear at once). Completed items hidden; tap checks an item off. The built-in `todo.shopping_list` is deliberately not shown — the Alexa list is the one in use |
 
@@ -54,7 +54,7 @@ A one-view dashboard for the Fire Max 11 tablet held in portrait (1200×2000 at 
 
 - **Native `sections` view, `max_columns: 2`** — one scrolling page, no tabs. Two columns fill the tablet's width.
 - **Items stay put, lit by status.** Every opening and light card is always on the page. Mushroom cards color their icon only while the entity is active (door open, motion seen, light on) and grey it out otherwise, so a control never disappears right after you switch it off. An earlier version hid inactive cards, and turning off the Entry lights made the Entry control vanish (2026-12-07).
-- **Sonos is the exception.** Media holds one card per playing Sonos group, not one per speaker: each Sonos player is a `conditional`. The Upstairs and Basement Roku TVs are always on the page, off or on, like every other item, so the section itself is always shown.
+- **Media is the exception.** It holds one full card per playing Sonos group or Roku TV that is on, each a `conditional`. What is off is grouped, not hidden: off speakers share one `entity-filter` "Speakers off" card and off TVs one "TVs off" card. Keep each player's off-state list in step with its group's.
 - **No section headings.** The sections carry no `heading` cards (dropped 2026-12-07). The cards explain themselves, and on the tablet the headings cost vertical space. The section names in the table below are labels for this README only.
 - **Card widths.** In a sections view a card takes its recommended width, which for several cards here (the weather card, the alarm card, nested `grid` cards) is half the section. `grid_options: columns: full` makes them fill it.
 
@@ -62,9 +62,9 @@ A one-view dashboard for the Fire Max 11 tablet held in portrait (1200×2000 at 
 |------|------|----------|
 | Weather | 1 | `clock-weather-card`: clock, current conditions, hourly and 5-day forecast |
 | Status | 1 | Alarm (`mushroom-alarm-control-panel-card`, Konnected `home_alarm`) and Who's home (two `mushroom-person-card`s), beside Weather |
-| Media | 2 | `mini-media-player` for the Arc, each Sonos group coordinator (`binary_sensor.sonos_*_leader`) and the Upstairs and Basement Roku TVs (always shown, off or on) |
+| Media | 2 | `mini-media-player` for the Arc, each Sonos group coordinator (`binary_sensor.sonos_*_leader`) and the Upstairs and Basement Roku TVs while on; a "Speakers off" and a "TVs off" `glance` card (via `entity-filter`) group whatever is off |
 | Kids TVs | 2 | Two `mushroom-template-card`s: Kids TVs internet and Kids TVs YouTube. Tap runs the matching toggle script in [`packages/kids_tvs_internet.yaml`](../packages/kids_tvs_internet.yaml); red = blocked, green = allowed, hold opens more-info |
-| Climate | 2 | Upstairs and Downstairs `thermostat` dials, each with a preset dropdown (`none`, `eco`, the two presets the thermostats offer) |
+| Climate | 2 | Upstairs and Downstairs `thermostat` dials, each with a preset dropdown (`none`, `eco`, the two presets the thermostats offer), and a full-width "Basement heater" `tile` for `climate.heatstorm_infrared_heater` with off/heat buttons and the target temperature |
 | Openings | 2 | Four doors, two garage covers (with open/stop/close buttons) and two motion sensors, always shown; a door lights red while open, motion amber while seen |
 | Lights | 2 | One `mushroom-light-card` per room light group (Kitchen, Family Room, Office, Entry, Outdoor) plus a Back Porch card for `switch.back_porch`, always shown; colored while on, grey while off, tap to toggle |
 

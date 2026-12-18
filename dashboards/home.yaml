@@ -641,58 +641,142 @@ views:
           - type: heading
             heading: Media
             heading_style: title
+          # A player gets its artwork tile only while it is active. Off
+          # speakers collect in one "Speakers off" card and off TVs in one
+          # "TVs off" card below, so nothing is hidden and nothing off takes
+          # a full tile. Each group card hides when nothing in it is off.
+          # Keep the off-state lists here and in the two groups in step.
           - type: grid
             columns: 2
             square: false
             cards:
-              - &media_tile
-                type: custom:mini-media-player
-                entity: media_player.master_bedroom
-                name: Master Bedroom
-                artwork: full-cover-fit
-                info: scroll
-                hide: { source: true, sound_mode: true, shuffle: true, runtime: true, name: false, controls: true, volume: true, power: true, progress: true, icon: true }
-                tap_action: { action: more-info }
-                card_mod:
-                  style: |
-                    ha-card {
-                      height: 180px !important;
-                      overflow: hidden;
-                      position: relative;
-                      border-radius: 6px;
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: media_player.master_bedroom
+                    state_not: &speaker_off ["idle", "off", "standby", "unavailable", "unknown"]
+                card: &media_tile
+                  type: custom:mini-media-player
+                  entity: media_player.master_bedroom
+                  name: Master Bedroom
+                  artwork: full-cover-fit
+                  info: scroll
+                  hide: { source: true, sound_mode: true, shuffle: true, runtime: true, name: false, controls: true, volume: true, power: true, progress: true, icon: true }
+                  tap_action: { action: more-info }
+                  card_mod:
+                    style: |
+                      ha-card {
+                        height: 180px !important;
+                        overflow: hidden;
+                        position: relative;
+                        border-radius: 6px;
+                        {% set members = state_attr(config.entity, 'group_members') or [] %}
+                        {% if members | length > 1 and members[0] != config.entity %}
+                          opacity: 0.5;
+                          filter: grayscale(0.4);
+                        {% endif %}
+                      }
                       {% set members = state_attr(config.entity, 'group_members') or [] %}
                       {% if members | length > 1 and members[0] != config.entity %}
-                        opacity: 0.5;
-                        filter: grayscale(0.4);
+                      ha-card::after {
+                        content: "↳ {{ state_attr(members[0], 'friendly_name') or 'leader' }}";
+                        position: absolute; bottom: 6px; left: 8px;
+                        font-size: 10px; color: white;
+                        text-shadow: 0 1px 2px rgba(0,0,0,0.7); z-index: 10;
+                      }
                       {% endif %}
-                    }
-                    {% set members = state_attr(config.entity, 'group_members') or [] %}
-                    {% if members | length > 1 and members[0] != config.entity %}
-                    ha-card::after {
-                      content: "↳ {{ state_attr(members[0], 'friendly_name') or 'leader' }}";
-                      position: absolute; bottom: 6px; left: 8px;
-                      font-size: 10px; color: white;
-                      text-shadow: 0 1px 2px rgba(0,0,0,0.7); z-index: 10;
-                    }
-                    {% endif %}
-              - <<: *media_tile
-                entity: media_player.office
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: media_player.office
+                    state_not: *speaker_off
+                card:
+                  <<: *media_tile
+                  entity: media_player.office
+                  name: Office
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: media_player.kitchen
+                    state_not: *speaker_off
+                card:
+                  <<: *media_tile
+                  entity: media_player.kitchen
+                  name: Kitchen
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: media_player.desk
+                    state_not: *speaker_off
+                card:
+                  <<: *media_tile
+                  entity: media_player.desk
+                  name: Desk
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: media_player.roam_2
+                    state_not: *speaker_off
+                card:
+                  <<: *media_tile
+                  entity: media_player.roam_2
+                  name: Roam 2
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: media_player.upstairs_tv
+                    state_not: &tv_off ["off", "standby", "unavailable", "unknown"]
+                card:
+                  <<: *media_tile
+                  entity: media_player.upstairs_tv
+                  name: Upstairs TV
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: media_player.basement_tv
+                    state_not: *tv_off
+                card:
+                  <<: *media_tile
+                  entity: media_player.basement_tv
+                  name: Basement TV
+          - type: entity-filter
+            entities:
+              - entity: media_player.master_bedroom
+                name: Master Bedroom
+              - entity: media_player.office
                 name: Office
-              - <<: *media_tile
-                entity: media_player.kitchen
+              - entity: media_player.kitchen
                 name: Kitchen
-              - <<: *media_tile
-                entity: media_player.desk
+              - entity: media_player.desk
                 name: Desk
-              - <<: *media_tile
-                entity: media_player.roam_2
+              - entity: media_player.roam_2
                 name: Roam 2
-              - <<: *media_tile
-                entity: media_player.upstairs_tv
+            conditions:
+              - condition: state
+                state: *speaker_off
+            show_empty: false
+            card:
+              type: glance
+              title: Speakers off
+              columns: 5
+              show_state: true
+              state_color: false
+          - type: entity-filter
+            entities:
+              - entity: media_player.upstairs_tv
                 name: Upstairs TV
-              - <<: *media_tile
-                entity: media_player.basement_tv
+              - entity: media_player.basement_tv
                 name: Basement TV
+            conditions:
+              - condition: state
+                state: *tv_off
+            show_empty: false
+            card:
+              type: glance
+              title: TVs off
+              columns: 2
+              show_state: true
+              state_color: false
 
           # Kids TVs: block or unblock internet, and block or unblock YouTube,
           # on the Upstairs and Basement TVs (Firewalla rules 767 and 752, via
@@ -954,6 +1038,25 @@ views:
                     content: |-
                       {% set a = state_attr("climate.downstairs", "hvac_action") %}
                       {{ a | title if a else "Off" }}
+
+          # Basement supplemental heater (HeatStorm infrared, off/heat only,
+          # no hvac_action). A tile, not a dial: mode buttons and the target
+          # temperature fit in one row under the two thermostats.
+          - type: heading
+            heading: Basement heater
+            heading_style: subtitle
+          - type: tile
+            entity: climate.heatstorm_infrared_heater
+            name: Basement heater
+            icon: mdi:radiator
+            features:
+              - type: climate-hvac-modes
+                style: icons
+                hvac_modes:
+                  - "off"
+                  - heat
+              - type: target-temperature
+            tap_action: { action: more-info }
 
           - type: heading
             heading: Outdoor
