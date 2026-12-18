@@ -27,8 +27,8 @@
 # failed poll marked every firewalla_local entity unavailable until the next
 # poll, greying both tiles for up to two minutes. Any request that lands in that
 # window can do the same, for example the other tile's leading sync if both are
-# tapped within a few seconds. The Kids TVs tiles on the Home and Portrait
-# dashboards call these scripts.
+# tapped within a few seconds. The Kids TVs buttons on the Main dashboard
+# call these scripts.
 #
 # Voice access is deliberately off: neither switch is exposed to Alexa, Google
 # or Assist, because voice is unauthenticated. It is a live registry setting,

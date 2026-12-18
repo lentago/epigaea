@@ -1,8 +1,9 @@
 Home Polish:
-  # Tokens used by dashboards/home.yaml — change here, propagate everywhere.
+  # Tokens for the Main dashboard (dashboards/main.yaml) — change here,
+  # propagate everywhere.
   # Loaded via the standard themes !include_dir_merge_named pattern in
   # configuration.yaml. Applied per-view via `theme: Home Polish` on the
-  # home view, on top of the project's default Noctis Home theme.
+  # Main dashboard's view, on top of the project's default Noctis Home theme.
 
   # Color palette
   home-bg-page: "#0e1117"

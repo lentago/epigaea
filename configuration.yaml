@@ -52,26 +52,23 @@ alarm_control_panel:
 # Dashboards — YAML-managed, git-tracked
 lovelace:
   dashboards:
-    dashboard-home:
-      mode: yaml
-      filename: dashboards/home.yaml
-      title: Home
-      icon: mdi:home
-      show_in_sidebar: true
     dashboard-lentago-lab-status:
       mode: yaml
       filename: dashboards/lentago-lab-status.yaml
       title: Lentago Lab Status
       icon: mdi:server-network
       show_in_sidebar: true
-    # Portrait dashboard for the Fire Max 11 "Lentago homelab ops console"
-    # tablet — handheld-first, single-scroll, 1200×2000 portrait viewport.
-    # See dashboards/portrait.yaml for layout; URL /dashboard-portrait/home.
+    # Main — the household dashboard, sized for the Fire Max 11 tablet
+    # in portrait (handheld-first, single-scroll, 1200×2000). Named
+    # Portrait until #756, when it replaced the retired Home dashboard.
+    # The URL key keeps the old name for now: Rachel's default
+    # dashboard and the tablet's pin point at it. Moving it is #757.
+    # Layout: dashboards/main.yaml; URL /dashboard-portrait/home.
     dashboard-portrait:
       mode: yaml
-      filename: dashboards/portrait.yaml
-      title: Portrait
-      icon: mdi:cellphone
+      filename: dashboards/main.yaml
+      title: Main
+      icon: mdi:home
       show_in_sidebar: true
 
 # Prometheus — /api/prometheus, scraped by drosera's Alloy into Grafana Cloud.
@@ -164,7 +161,7 @@ light:
       - light.family_room_2
       - light.floor_lamp_composite
 
-  # Per-room groups for whole-room on/off + dimmer controls on the home dashboard.
+  # Per-room groups for whole-room on/off + dimmer controls on the Main dashboard.
   # Hallway lights are part of the Family Room grouping (#442).
   - platform: group
     name: Family Room
@@ -288,8 +285,9 @@ template:
           {{ is_state('switch.play_room_outlet', 'on') }}
 
       # --- Aggregate openings (doors + garage covers) ---
-      # Used by the home dashboard alarm hero to escalate visual state when the
-      # alarm is disarmed but a perimeter opening is detected.
+      # Built for the retired Home dashboard's alarm hero (#756), which
+      # escalated its color when the alarm was disarmed but a perimeter
+      # opening was detected. No dashboard reads it now.
       - name: "House Openings"
         unique_id: house_openings
         state: >

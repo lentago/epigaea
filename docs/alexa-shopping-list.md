@@ -28,7 +28,7 @@ The Alexa Smart Home skill behind Nabu Casa has no to-do domain, so exposing a t
 
 ## Where it shows
 
-- **Home dashboard:** a native `todo-list` card in the Shopping section of `dashboards/home.yaml` (#639). Completed items are hidden and a tap checks an item off.
+- **HA to-do panel:** the list is in HA's To-do lists sidebar panel. Its dashboard card was on the Home dashboard (#639), which was retired in #756; the Main dashboard has no shopping card.
 - **Wall display:** the brasenia home producer keeps a `shopping` resting pane from the same entity ([lentago/brasenia#151](https://github.com/lentago/brasenia/issues/151)).
 
 ## Limits

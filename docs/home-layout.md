@@ -1,6 +1,6 @@
 # Home Layout v4 — Hard-Placed Grid (FINAL)
 
-**Status:** Approved, to be implemented in follow-up PR
+**Status:** Superseded. The pixel-fit design was retired by ADR-0005, and the Home dashboard itself was retired on 2026-12-17 (#756). Kept as a design record.
 
 **Target:** 65" TCL 1920×1080, Chromium display, read-only wall display
 

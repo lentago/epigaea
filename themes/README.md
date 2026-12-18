@@ -35,7 +35,7 @@ This approach trades one design decision for a runtime dependency: every card ev
 
 ## `home_polish.yaml` — Home design tokens
 
-Layered on top of `Noctis Home` via the `theme: Home Polish` key on the home view in `dashboards/home.yaml`. Defines `--home-*` CSS custom properties for the 1920x1080 wall-display dashboard so colors, accents, and Mushroom sizing tokens are edited in one place instead of search-and-replace across `home.yaml`.
+Layered on top of `Noctis Home` via the `theme: Home Polish` key on the view in `dashboards/main.yaml`. Defines `--home-*` CSS custom properties so colors, accents, and Mushroom sizing tokens are edited in one place. They were written for the retired Home dashboard (`home.yaml`, removed in #756), which used most of them; Main applies the theme; no card on it references a `--home-*` token directly.
 
 ### Tokens
 
