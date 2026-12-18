@@ -20,12 +20,15 @@
 #
 # A switch's state is assumed between the integration's 2-minute polls. Each
 # script below syncs, so the flip acts on the box's real state, then flips its
-# switch. The switch write waits for the box to accept the rule change and sets
-# the switch from that, so no second sync is needed. There must not be one: the
-# box resets a request that arrives while it is still applying the rule, and a
-# failed poll marks every firewalla_local entity unavailable until the next
-# poll, which greyed out both tiles for up to two minutes. The Kids TVs tiles on
-# the Home and Portrait dashboards call these scripts.
+# switch. The switch write (firewalla_local 2.5.5, RuleManager
+# async_set_template_enabled) awaits the box's rule update and sets the switch
+# from it, so no second sync is needed. A sync two seconds after the write used
+# to follow; the box sometimes reset it while still applying the rule, and the
+# failed poll marked every firewalla_local entity unavailable until the next
+# poll, greying both tiles for up to two minutes. Any request that lands in that
+# window can do the same, for example the other tile's leading sync if both are
+# tapped within a few seconds. The Kids TVs tiles on the Home and Portrait
+# dashboards call these scripts.
 #
 # Voice access is deliberately off: neither switch is exposed to Alexa, Google
 # or Assist, because voice is unauthenticated. It is a live registry setting,
