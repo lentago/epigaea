@@ -5,6 +5,12 @@ readonly LOCK_FILE="${GITOPS_LOCK_FILE:-/config/.gitops-sync.lock}"
 readonly LOG_FILE="/config/gitops-sync.log"
 readonly LOG_MAX_BYTES=1048576
 readonly SUPERVISOR_BASE="http://supervisor"
+# HA's own REST API, for services, events and notify (#752). Current HA rejects
+# SUPERVISOR_TOKEN on the Supervisor's Core proxy (/core/api/...) with 401, so
+# these calls use the ha_token secret (a long-lived access token) against Core
+# directly. Supervisor endpoints (/core/check, /core/restart) keep
+# SUPERVISOR_TOKEN.
+HA_API_BASE="${GITOPS_HA_API_BASE:-http://127.0.0.1:8123/api}"
 readonly NOTIFY_TARGET="mobile_app_sm_s926u1"
 # Untracked (and gitignored), so `git reset --hard` cannot reach it.
 SAVE_ROOT="${GITOPS_SAVE_ROOT:-/config/.gitops-sync-saved}"
@@ -42,26 +48,42 @@ rotate_log() {
   fi
 }
 
-ha_notify() {
-  local body
-  body=$(jq -n --arg msg "$1" '{"message": $msg}')
-  curl -s -X POST \
-    -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
+# ha_api_post PATH BODY: POST to HA's REST API (PATH after /api, e.g.
+# /services/automation/reload) and print the HTTP status ("000" if no answer).
+# Uses the ha_token secret against Core directly; with no ha_token it falls back
+# to the Supervisor's Core proxy with SUPERVISOR_TOKEN, which current HA
+# refuses, so the refusal is at least logged by the caller.
+ha_api_post() {
+  local path="$1" body="$2" token url code
+  token=$(awk -F'"' '/^ha_token:/ {print $2; exit}' "$SECRETS_FILE" 2>/dev/null) || true
+  token="${token#Bearer }"
+  if [[ -n "$token" && "$token" != "CHANGE_ME" ]]; then
+    url="${HA_API_BASE}${path}"
+  else
+    token="${SUPERVISOR_TOKEN:-}"
+    url="${SUPERVISOR_BASE}/core/api${path}"
+  fi
+  code=$(curl -s -m 30 -o /dev/null -w "%{http_code}" -X POST \
+    -H "Authorization: Bearer ${token}" \
     -H "Content-Type: application/json" \
     -d "$body" \
-    "${SUPERVISOR_BASE}/core/api/services/notify/${NOTIFY_TARGET}" \
-    > /dev/null || true
+    "$url") || true
+  printf '%s' "${code:-000}"
+}
+
+ha_notify() {
+  local body code
+  body=$(jq -n --arg msg "$1" '{"message": $msg}')
+  code=$(ha_api_post "/services/notify/${NOTIFY_TARGET}" "$body")
+  [[ "$code" == 2* ]] || log WARN "notify.${NOTIFY_TARGET} returned HTTP ${code}"
+  return 0
 }
 
 # A refused call (HTTP 4xx/5xx) is recorded in DEPLOY_LOAD_FAILED, so the
 # deploy is reported as load_failed instead of loaded (#746).
 ha_call_service() {
   local domain="$1" service="$2" code
-  code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
-    -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
-    -H "Content-Type: application/json" \
-    -d '{}' \
-    "${SUPERVISOR_BASE}/core/api/services/${domain}/${service}") || code="000"
+  code=$(ha_api_post "/services/${domain}/${service}" '{}')
   if [[ "$code" != 2* ]]; then
     log WARN "${domain}.${service} returned HTTP ${code}"
     DEPLOY_LOAD_FAILED="${domain}.${service} returned HTTP ${code}"
@@ -86,13 +108,10 @@ ha_core_restart() {
 }
 
 ha_fire_event() {
-  local event_type="$1" data="$2"
-  curl -s -m 15 -X POST \
-    -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
-    -H "Content-Type: application/json" \
-    -d "$data" \
-    "${SUPERVISOR_BASE}/core/api/events/${event_type}" \
-    > /dev/null || true
+  local event_type="$1" data="$2" code
+  code=$(ha_api_post "/events/${event_type}" "$data")
+  [[ "$code" == 2* ]] || log WARN "event ${event_type} returned HTTP ${code}"
+  return 0
 }
 
 # --- Deploy reporting (#746) -------------------------------------------------

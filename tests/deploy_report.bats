@@ -37,18 +37,24 @@ setup() {
   # GitHub API stub: record "GH <method> <url> <body>", write the mock body to
   # the -o file, print the mock status code.
   curl() {
-    local out="" method="" url="" body="" prev=""
+    local out="" method="" url="" body="" prev="" auth=""
     for a in "$@"; do
       case "$prev" in
         -o) out="$a" ;;
         -X) method="$a" ;;
         -d) body="$a" ;;
+        -H) [[ "$a" == Authorization:* ]] && auth="${a#Authorization: }" ;;
       esac
       [[ "$a" == http://* || "$a" == https://* ]] && url="$a"
       prev="$a"
     done
     if [[ "$url" == http://supervisor/* ]]; then
-      printf 'SUP %s\n' "${url#http://supervisor}" >> "$CALLS_FILE"
+      printf 'SUP %s %s\n' "${url#http://supervisor}" "$auth" >> "$CALLS_FILE"
+      printf '%s' "$MOCK_SUP_CODE"
+      return 0
+    fi
+    if [[ "$url" == http://127.0.0.1:8123/api/* ]]; then
+      printf 'CORE %s %s\n' "${url#http://127.0.0.1:8123/api}" "$auth" >> "$CALLS_FILE"
       printf '%s' "$MOCK_SUP_CODE"
       return 0
     fi
@@ -276,4 +282,47 @@ busybox_flock() {
   run finalize_locked
   [ "$status" -eq 0 ]
   ! grep -q '^FINALIZE' "$CALLS_FILE"
+}
+
+@test "ha_api_post uses the ha_token secret against Core, adding the Bearer prefix" {
+  printf 'github_pat: "Bearer github_pat_TEST"\nha_token: "core_token_TEST"\n' > "$SECRETS_FILE"
+  SUPERVISOR_TOKEN=sup_TEST
+  run ha_api_post /services/automation/reload '{}'
+  [ "$output" = "200" ]
+  grep -q '^CORE /services/automation/reload Bearer core_token_TEST$' "$CALLS_FILE"
+  ! grep -q '^SUP ' "$CALLS_FILE"
+}
+
+@test "ha_api_post accepts an ha_token stored with its Bearer prefix" {
+  printf 'ha_token: "Bearer core_token_TEST"\n' > "$SECRETS_FILE"
+  run ha_api_post /events/gitops_deployed '{}'
+  grep -q '^CORE /events/gitops_deployed Bearer core_token_TEST$' "$CALLS_FILE"
+}
+
+@test "ha_api_post falls back to the Supervisor proxy when there is no ha_token" {
+  SUPERVISOR_TOKEN=sup_TEST
+  run ha_api_post /services/automation/reload '{}'
+  grep -q '^SUP /core/api/services/automation/reload Bearer sup_TEST$' "$CALLS_FILE"
+}
+
+@test "ha_api_post reports 000 when Core does not answer" {
+  printf 'ha_token: "core_token_TEST"\n' > "$SECRETS_FILE"
+  curl() { printf '000'; return 7; }
+  run ha_api_post /services/automation/reload '{}'
+  [ "$output" = "000" ]
+}
+
+@test "a refused event or push is logged, never fatal" {
+  printf 'ha_token: "core_token_TEST"\n' > "$SECRETS_FILE"
+  MOCK_SUP_CODE=401
+  log() { printf 'LOG %s\n' "$*" >> "$CALLS_FILE"; }
+  source <(declare -f ha_api_post)
+  unset -f ha_fire_event ha_notify
+  eval "$(sed -n '/^ha_notify() {/,/^}/p;/^ha_fire_event() {/,/^}/p' "$SCRIPT")"
+  run ha_fire_event gitops_deployed '{}'
+  [ "$status" -eq 0 ]
+  run ha_notify "hello"
+  [ "$status" -eq 0 ]
+  grep -q '^LOG WARN event gitops_deployed returned HTTP 401' "$CALLS_FILE"
+  grep -q "^LOG WARN notify.mobile_app_sm_s926u1 returned HTTP 401" "$CALLS_FILE"
 }
