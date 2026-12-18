@@ -697,7 +697,7 @@ views:
           # Kids TVs: block or unblock internet, and block or unblock YouTube,
           # on the Upstairs and Basement TVs (Firewalla rules 767 and 752, via
           # packages/kids_tvs_internet.yaml). Tap runs the toggle script, which
-          # also syncs the integration so the tile shows the box's real state;
+          # syncs first so the flip acts on the box's real state;
           # hold opens more-info. Red = the block is on; green = it is off.
           - type: heading
             heading: Kids TVs

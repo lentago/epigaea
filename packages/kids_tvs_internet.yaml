@@ -19,8 +19,12 @@
 #   off = the rule is paused
 #
 # A switch's state is assumed between the integration's 2-minute polls. Each
-# script below syncs, flips its switch, and syncs again, so the switch reports
-# the box's real state within seconds instead of minutes. The Kids TVs tiles on
+# script below syncs, so the flip acts on the box's real state, then flips its
+# switch. The switch write waits for the box to accept the rule change and sets
+# the switch from that, so no second sync is needed. There must not be one: the
+# box resets a request that arrives while it is still applying the rule, and a
+# failed poll marks every firewalla_local entity unavailable until the next
+# poll, which greyed out both tiles for up to two minutes. The Kids TVs tiles on
 # the Home and Portrait dashboards call these scripts.
 #
 # Voice access is deliberately off: neither switch is exposed to Alexa, Google
@@ -47,10 +51,6 @@ script:
       - action: switch.toggle
         target:
           entity_id: switch.office_firewalla_block_internet_for_kids_tvs
-      - delay: '00:00:02'
-      - action: button.press
-        target:
-          entity_id: button.firewalla_sync_runtime
 
   kids_tvs_youtube_toggle:
     alias: 'Kids TVs: block or unblock YouTube'
@@ -63,7 +63,3 @@ script:
       - action: switch.toggle
         target:
           entity_id: switch.office_firewalla_block_category_youtube_for_kids_tvs
-      - delay: '00:00:02'
-      - action: button.press
-        target:
-          entity_id: button.firewalla_sync_runtime
