@@ -117,15 +117,15 @@ Org membership is not required to read or fork this repo. PRs from a fork follow
 
 ## What's Here
 
-**A complete smart home platform** managing 146 controllable entities (lights, switches, covers, climate, media players, locks, and the alarm panel) within a 1,415-entry HA entity registry — across lighting (Hue, Kasa), security (Konnected alarm panels with custom ESPHome firmware), media (Sonos whole-home audio), and environmental monitoring (weather, door/motion sensors) — all surfaced through two purpose-built dashboards.
+**A complete smart home platform** managing 146 controllable entities (lights, switches, covers, climate, media players, locks, and the alarm panel) within a 1,415-entry HA entity registry — across lighting (Hue, Kasa), security (Konnected alarm panels with custom ESPHome firmware), media (Sonos whole-home audio), and environmental monitoring (weather, door/motion sensors) — all surfaced through two purpose-built dashboards: Main for the household and Lentago Lab Status for the infrastructure.
 
 **A custom alarm system** built from bare hardware up. Two Konnected ESP8266 panels running fully inlined ESPHome firmware: one driving 4 door contacts, 2 motion sensors, and a siren output; the other repurposed as an interior annunciator with a piezo buzzer playing RTTTL tones. Eight YAML automations handle the full alarm lifecycle — arming sequences, entry/exit delays with audible countdowns, triggered siren activation, disarm confirmation, and a door chime for everyday use.
 
-**Two dashboard experiences** built from typed Lovelace cards. A mobile-first Home view uses conditional cards that surface only what's active — lights appear when on, Sonos players show only when playing (with group-awareness so grouped speakers don't duplicate). A Home dashboard uses HA native `sections` layout, populated with `mushroom-light-card`, `button-card`, `mini-media-player` (with album art), `clock-weather-card`, and `thermostat` dials — responsive with no fixed-pixel sizing.
+**A household dashboard (Main)** built from typed Lovelace cards on HA's native `sections` layout, sized for a wall tablet held in portrait and used on phones too: `clock-weather-card`, `mushroom-*` cards, `mini-media-player` (with album art) and `thermostat` dials, responsive with no fixed-pixel sizing. Controls stay put and light up by state, so nothing vanishes under your finger; media shows only what is playing (with group-awareness so grouped Sonos speakers don't duplicate), and what is off is grouped in one card.
 
 **A Lentago Lab Status dashboard** providing an at-a-glance infrastructure overview: NAS health (Neptune UGREEN DXP2800 — pool status, disk temps, SMART hours, LAN throughput), Proxmox node and VM metrics, smart home coordinator firmware/signal status, battery health grid with amber/red color coding, CMYK toner levels, GitHub repo activity, and the custom-built ESP32 meeting indicator device.
 
-**Template sensors** that solve real UX problems. Sonos group coordinator detection prevents duplicate media cards when speakers are grouped. Per-room light activity sensors drive the mobile view's "all off" indicators. Both patterns are documented in `configuration.yaml` with clear rationale.
+**Template sensors** that solve real UX problems. Sonos group coordinator detection prevents duplicate media cards when speakers are grouped. Per-room light activity sensors report which rooms have lights on. Both patterns are documented in `configuration.yaml` with clear rationale.
 
 **Signage** for the physical controls and signals, printed and posted at the point of use for someone who doesn't have the app. Every piece is standalone HTML, written in the household's words and versioned with the package that implements the behaviour. It lives in [`signage/`](signage/): instruction cards, one per repurposed device, starting with the fridge card for the Hue Tap Dial that runs the Kitchen Sonos; and sheets for the signals, starting with the placard by the hallway meeting light. Labels for the devices follow, tracked in [#548](https://github.com/lentago/epigaea/issues/548). Signage is the staff-facing surface of the facilities kit this repo is the base for ([lentago/.github#129](https://github.com/lentago/.github/issues/129)).
 
@@ -143,7 +143,7 @@ Proxmox VE (hypervisor)
 │   │   ├── automations/ — git-managed automations (meeting indicator)
 │   │   ├── packages/ — HA version sync (startup dispatch to GitHub)
 │   │   ├── scripts/gitops-sync.sh — fetch → validate → smart reload or rollback
-│   │   ├── dashboards/ — Home + Portrait + Lentago Lab Status
+│   │   ├── dashboards/ — Main + Lentago Lab Status
 │   │   └── themes/noctis_home.yaml — global card-mod state styling
 │   └── .storage/ — HA-managed runtime state (excluded from git)
 ├── Firewalla Gold SE — network firewall
@@ -289,9 +289,9 @@ A `time_pattern` automation (`GitOps: Poll and deploy`) triggers `shell_command.
 
 **Why a manual alarm platform instead of an integration?** The manual platform gives explicit control over every timing parameter and state transition. The alarm behavior is defined entirely in YAML — arming delays, entry delays, trigger duration, which sensors are active in which arm mode — making it auditable, version-controlled, and reproducible.
 
-**Why typed Lovelace cards on the home dashboard instead of html-template-card?** An earlier iteration used `custom:html-template-card` so each cell was Jinja-templated HTML — maximum layout control but no schema validation, shadow-DOM CSS fights, and string-concatenation on every change. The current home dashboard uses typed cards (`mushroom-light-card`, `button-card`, `mini-media-player`, `clock-weather-card`, the native `thermostat` dial) with declarative `state` blocks for color logic. Adding a new light is one extra card block.
+**Why typed Lovelace cards instead of html-template-card?** An earlier iteration used `custom:html-template-card` so each cell was Jinja-templated HTML — maximum layout control but no schema validation, shadow-DOM CSS fights, and string-concatenation on every change. The dashboards now use typed cards (`mushroom-*`, `mini-media-player`, `clock-weather-card`, the native `thermostat` dial) that color themselves by state. Adding a new light is one extra card block.
 
-**Why conditional cards on the mobile view?** The Home view shows only what's active — if all kitchen lights are off, you see "All off" instead of four disabled tiles. The dashboard reflects the current state of the house, not its full capability.
+**Why do the Main dashboard's controls stay on the page?** An earlier Home view showed only what was active, so a light's tile vanished the moment you switched it off. Main keeps every opening and light card in place and lights it by state; only media hides what is off, and groups it in one card instead.
 
 **Why Sonos group coordinator detection?** When Sonos speakers are grouped, every speaker reports as "playing." Template sensors check whether each speaker is the first member of its own group — only the coordinator gets a card, preventing duplicate media rows.
 
@@ -351,8 +351,7 @@ Portfolio-grade infrastructure status page surfacing NAS health, Proxmox VM metr
 │   ├── helpers.json          Helpers by domain (input_*, timer, counter, schedule)
 │   └── dashboards-storage.json  Storage-mode Lovelace dashboards
 ├── dashboards/
-│   ├── home.yaml             Home dashboard (master; HA-native `sections`)
-│   ├── portrait.yaml         Portrait — tablet-sized Home for the Fire Max 11
+│   ├── main.yaml             Main — the household dashboard, sized for the Fire Max 11 tablet
 │   └── lentago-lab-status.yaml   Lentago Lab Status: NAS, Proxmox, coordinators, battery, printer
 ├── themes/
 │   ├── noctis_home.yaml      Active theme with global card-mod state styling

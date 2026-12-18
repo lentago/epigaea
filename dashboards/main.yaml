@@ -1,13 +1,15 @@
 # =================================================================
-# PORTRAIT DASHBOARD — tablet-sized Home for the Fire Max 11.
-# Served at /dashboard-portrait/home.
+# MAIN DASHBOARD — the household dashboard, sized for the Fire Max 11.
+# Served at /dashboard-portrait/home (the URL keeps the old name until
+# #757). Named Portrait until #756, when it replaced the retired Home
+# dashboard (dashboards/home.yaml, removed).
 #
 # Target: Fire Max 11 in portrait mode (1200×2000 @ 213 dpi),
 # handheld use in the kitchen/family area. Pinned in the HA
 # Companion app with Android screen-pinning on. kiosk_mode hides
 # HA's header/sidebar for the "Kiosk" user and for Rachel's account,
 # which is locked to this dashboard (2026-12-16): with no sidebar she
-# can't navigate to another dashboard or panel, and Portrait is her
+# can't navigate to another dashboard or panel, and Main is her
 # default dashboard. The trade-off: her phone can no longer reach the
 # Companion app settings from here, so a change there means removing
 # her from the list below for a moment. The tablet's admin login keeps
@@ -51,7 +53,7 @@
 # width, which for several cards here is half the section.
 # `grid_options: columns: full` makes a card fill its section.
 #
-# Design language (matches home.yaml):
+# Design language:
 #   - Theme: Home Polish (dark)
 #   - clock-weather-card for weather
 #   - mushroom-* cards for people/alarm/entities/covers/lights
@@ -69,7 +71,7 @@ kiosk_mode:
 views:
   - title: Home
     path: home
-    icon: mdi:cellphone
+    icon: mdi:home
     theme: Home Polish
     type: sections
     max_columns: 2

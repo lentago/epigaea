@@ -28,7 +28,7 @@ to them when implementing:
 | `esphome/README.md` | Konnected alarm panels, ESPHome firmware, RTTTL annunciator |
 | `automations/README.md` | UI-vs-git authorship split for automations |
 | `packages/README.md` | HA Version Sync, Meeting Indicator, scene controllers |
-| `dashboards/README.md` | All three Lovelace dashboards (Home, Portrait, Lentago Lab Status) |
+| `dashboards/README.md` | Both Lovelace dashboards (Main, Lentago Lab Status) |
 | `themes/README.md` | Noctis Home theme, home_polish tokens |
 | `scripts/README.md` | gitops-sync.sh, ha-context-dump.sh, Script auth conventions |
 | `context/README.md` | What each `context/*.json` file is |
@@ -127,28 +127,23 @@ helper — is in `docs/cross-layer-changes.md`.
   trigger-based daily weather forecast sensor. Light *groups*
   (`light.outdoor`, `light.downstairs`) sit in the top-level `light:`
   block, not under `template:`.
+- **One household dashboard: Main** (`dashboards/main.yaml`). It was
+  Portrait until #756, which also retired the Home dashboard
+  (`home.yaml`). Its URL is still `/dashboard-portrait/` until #757.
 - **Sonos group-awareness.** `binary_sensor.sonos_*_leader` template sensors
-  detect group coordinators on the Home view; only the coordinator's media
+  detect group coordinators on Main; only the coordinator's media
   card renders, preventing duplicate cards when speakers are grouped.
-- **Home view uses conditionals.** Light/switch tiles in the Home view are
-  wrapped in `type: conditional` so each tile appears only when the entity
-  is on; per-room "All off" tiles use `binary_sensor.*_lights_on` template
-  sensors.
-- **Home dashboard uses HA-native `sections`, no hard pixel-fit.** The home view
-  is `type: sections` (`max_columns: 3`) — cards size to their content,
+- **Main keeps controls in place.** Opening and light cards are always on
+  the page and color by state; only media cards are `conditional`, with
+  whatever is off grouped in one `entity-filter` card per kind.
+- **Main uses HA-native `sections`, no hard pixel-fit.** The view
+  is `type: sections` (`max_columns: 2`) — cards size to their content,
   sections reflow responsively, and the page scrolls if content exceeds
   the screen. There is deliberately **no** `custom:grid-layout`, no
-  `custom:mod-card` height-cascade wrappers, and no fixed-pixel "fit
-  2560x1440 without a scrollbar" sizing (that pixel-fit design was
-  retired 2026-06-11 — abandoning the size-fit requirement was a
-  deliberate call). Each cell is still a typed card (`button-card`,
-  `mushroom-*`, `mini-media-player`, `clock-weather-card`, `thermostat`
-  dial); state-driven colors live in per-card `state` blocks + theme
-  tokens — no Jinja-templated HTML, no DOMPurify fight. Unavailable
-  handling lives inside each card's state list.
-- **Alarm color semantics (home hero):** green = disarmed, amber =
-  arming/armed_home/armed_away, red = pending/triggered, with a pulse
-  animation on triggered. State-driven via `button-card` `state` blocks.
+  `custom:mod-card` height-cascade wrappers, and no fixed-pixel sizing
+  (the pixel-fit design was retired 2026-06-11, ADR-0005). Each cell is a
+  typed card (`mushroom-*`, `mini-media-player`, `clock-weather-card`,
+  `thermostat` dial) — no Jinja-templated HTML, no DOMPurify fight.
 - **Frontend HACS card loading.** In `configuration.yaml >
   frontend.extra_module_url`, only `kiosk-mode.js` and `card-mod.js` are
   explicitly loaded. Other HACS cards (mushroom, mini-media-player,
@@ -205,14 +200,14 @@ There is no physical screen to render to anymore.
 
 **What this means here:**
 
-- **`dashboards/home.yaml` is unaffected.** The HA Lovelace home dashboard is
-  still deployed to HAOS by the **HA-side** gitops loop
-  (`scripts/gitops-sync.sh`) and still viewable in the HA web UI / companion
-  app. It just no longer feeds a wall monitor.
+- **The HA dashboards were unaffected.** They are deployed to HAOS by the
+  **HA-side** gitops loop (`scripts/gitops-sync.sh`) and viewed in the HA
+  web UI / companion app. (The Home dashboard itself was retired later, in
+  #756; Main replaced it.)
 - **`home-host/` (`home-preview`, `home-snapshot`) has been removed** (every
   path in it SSHed to pve2's X `:0` session — `xdotool` F5, `scrot` on
   `DISPLAY=:0`, fetch from `pve2.local:9999` — all gone).
-- **To iterate the home dashboard now**, render the dashboard URL headlessly
+- **To iterate a dashboard now**, render the dashboard URL headlessly
   (Playwright/Chromium against `http://homeassistant.local:8123/…`) or just
   open it in the HA web UI — the old "capture the live frame the wall monitor
   is showing" rationale is moot without a monitor. *Interim guidance: confirm
