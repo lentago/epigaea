@@ -170,10 +170,19 @@ via the `gitops_sync_poll` automation in `automations.yaml`. The script:
 4. On divergence: resets working tree to `origin/main`
 5. Calls `POST /core/check` via Supervisor API
 6. On success: smart-routes to the lightest reload (lovelace → automation →
-   script → scene → full restart based on changed paths), sends success
-   notification
+   script → scene → full restart based on changed paths)
 7. On failure: rolls back to pre-sync SHA, sends failure notification; HA
    Core is never restarted on a failed check
+8. Reports the result (#746): a GitHub Deployment on environment `haos` for
+   the SHA (`success` once loaded, `failure` on rollback), the
+   `gitops_deployed` event that sets `sensor.gitops_deployed`, and the "HA
+   config loaded" push. After a full restart the report comes from
+   `gitops-sync.sh finalize` on HA start (`packages/gitops_deploy.yaml`)
+
+**Is my merge live?** Wait on the deployment for the merge commit
+(`gh api "repos/lentago/epigaea/deployments?sha=<sha>&environment=haos"`,
+then its `statuses_url`), or read `sensor.gitops_deployed` over MCP. Don't
+tail the log for it.
 
 **Log:** `/config/gitops-sync.log` — timestamped, leveled; rotates at 1 MB.
 Full pipeline details and failure-handling in `scripts/README.md`.

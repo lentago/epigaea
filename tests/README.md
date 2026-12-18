@@ -23,6 +23,13 @@ bats tests/
 
 ## What's covered
 
+- **`deploy_report.bats`** — the deploy reporting in `scripts/gitops-sync.sh`
+  (#746): the GitHub Deployment calls (`gh_api`, `gh_deployment_create`,
+  `gh_deployment_status`), the pending record (`deploy_begin`), the final
+  report (`deploy_report`: status, `gitops_deployed` event, push) and the
+  on-start `finalize`. `curl` is stubbed for GitHub, and `ha_fire_event` and
+  `ha_notify` record what HA would receive. It checks that a GitHub refusal
+  never leaks into a captured id and never stops the pending record.
 - **`apply_reload.bats`** — the smart-reload routing tree in
   `scripts/gitops-sync.sh` (`apply_reload`). This is the GitOps loop's decision
   about the lightest safe reload for a change set (dashboards → themes →

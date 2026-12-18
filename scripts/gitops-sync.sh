@@ -8,6 +8,17 @@ readonly SUPERVISOR_BASE="http://supervisor"
 readonly NOTIFY_TARGET="mobile_app_sm_s926u1"
 # Untracked (and gitignored), so `git reset --hard` cannot reach it.
 SAVE_ROOT="${GITOPS_SAVE_ROOT:-/config/.gitops-sync-saved}"
+# A deploy that is validated but not yet reported as loaded (#746). Written
+# before the reload; removed once the deploy is reported. A full restart kills
+# this script, so for that route the report comes from `gitops-sync.sh
+# finalize`, which HA runs on start (packages/gitops_deploy.yaml), with the
+# next poll as a fallback. Untracked and gitignored, so the reset keeps it.
+PENDING_FILE="${GITOPS_PENDING_FILE:-/config/.gitops-deploy-pending.json}"
+SECRETS_FILE="${GITOPS_SECRETS_FILE:-/config/secrets.yaml}"
+readonly GH_REPO="lentago/epigaea"
+readonly GH_ENVIRONMENT="haos"
+# How apply_reload loaded the change: restart | reload | none.
+DEPLOY_RELOAD="none"
 
 log() {
   local level="$1"
@@ -51,11 +62,125 @@ ha_call_service() {
 }
 
 ha_core_restart() {
+  DEPLOY_RELOAD="restart"
   curl -s -X POST \
     -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
     -H "Content-Type: application/json" \
     "${SUPERVISOR_BASE}/core/restart" \
     > /dev/null || true
+}
+
+ha_fire_event() {
+  local event_type="$1" data="$2"
+  curl -s -m 15 -X POST \
+    -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
+    -H "Content-Type: application/json" \
+    -d "$data" \
+    "${SUPERVISOR_BASE}/core/api/events/${event_type}" \
+    > /dev/null || true
+}
+
+# --- Deploy reporting (#746) -------------------------------------------------
+# Every GitHub call is advisory, like save_local_edits: a failure is logged and
+# returns non-zero, and callers ignore it, so reporting can never block or fail
+# a deploy. The token is the github_pat secret ("Bearer github_pat_..."), which
+# needs Deployments: write on lentago/epigaea.
+
+# gh_api METHOD PATH BODY: print the response body on a 2xx, else log and fail.
+# Its log lines go to stderr (and the log file): callers capture its stdout.
+gh_api() {
+  local method="$1" path="$2" body="$3" auth resp code
+  auth=$(awk -F'"' '/^github_pat:/ {print $2}' "$SECRETS_FILE" 2>/dev/null) || true
+  if [[ "$auth" != "Bearer "* ]]; then
+    log WARN "GitHub ${method} ${path} skipped: no usable github_pat in ${SECRETS_FILE}" >&2
+    return 1
+  fi
+  resp=$(mktemp)
+  code=$(curl -s -m 15 -o "$resp" -w "%{http_code}" -X "$method" \
+    -H "Accept: application/vnd.github+json" \
+    -H "Authorization: ${auth}" \
+    -H "X-GitHub-Api-Version: 2022-11-28" \
+    -H "Content-Type: application/json" \
+    -d "$body" \
+    "https://api.github.com/repos/${GH_REPO}${path}") || code="000"
+  if [[ "$code" == 2* ]]; then
+    cat "$resp"
+    rm -f "$resp"
+    return 0
+  fi
+  log WARN "GitHub ${method} ${path} returned HTTP ${code}: $(head -c 200 "$resp" | tr -d '\n')" >&2
+  rm -f "$resp"
+  return 1
+}
+
+# gh_deployment_create SHA SUBJECT: print the new deployment's id, or nothing.
+gh_deployment_create() {
+  local sha="$1" subject="$2" body
+  body=$(jq -n --arg ref "$sha" --arg env "$GH_ENVIRONMENT" --arg desc "${subject:0:140}" \
+    '{ref: $ref, environment: $env, description: $desc, auto_merge: false,
+      required_contexts: [], production_environment: true}')
+  gh_api POST /deployments "$body" | jq -r '.id // empty' 2>/dev/null || true
+}
+
+# gh_deployment_status ID STATE DESCRIPTION: advisory; a missing id is a no-op.
+gh_deployment_status() {
+  local id="$1" state="$2" desc="$3" body
+  [[ -n "$id" ]] || return 0
+  body=$(jq -n --arg state "$state" --arg env "$GH_ENVIRONMENT" --arg desc "${desc:0:140}" \
+    '{state: $state, environment: $env, description: $desc, auto_inactive: true}')
+  gh_api POST "/deployments/${id}/statuses" "$body" > /dev/null || true
+}
+
+# deploy_begin SHA SUBJECT: open the GitHub deployment and record it as pending.
+deploy_begin() {
+  local sha="$1" subject="$2" id tmp
+  id=$(gh_deployment_create "$sha" "$subject")
+  gh_deployment_status "$id" in_progress "Validating and loading into Home Assistant"
+  tmp="${PENDING_FILE}.tmp"
+  jq -n --arg sha "$sha" --arg subject "$subject" --arg id "$id" \
+    --arg at "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
+    '{sha: $sha, subject: $subject, deployment_id: $id, started_at: $at}' \
+    > "$tmp" 2>/dev/null && mv -f "$tmp" "$PENDING_FILE" || true
+  printf '%s' "$id"
+}
+
+# deploy_report RESULT RUNNING_SHA ATTEMPTED_SHA SUBJECT RELOAD DEPLOYMENT_ID
+# RESULT is loaded or rolled_back. Sets the GitHub deployment's final status,
+# fires gitops_deployed (sensor.gitops_deployed listens), sends the phone push
+# for a load, and clears the pending record.
+deploy_report() {
+  local result="$1" running="$2" attempted="$3" subject="$4" reload="$5" id="$6" data
+  data=$(jq -n --arg result "$result" --arg running "$running" --arg attempted "$attempted" \
+    --arg subject "$subject" --arg reload "$reload" --arg id "$id" \
+    --arg at "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
+    '{result: $result, running_sha: $running, attempted_sha: $attempted, subject: $subject,
+      reload: $reload, deployment_id: $id, reported_at: $at}')
+  ha_fire_event gitops_deployed "$data"
+  if [[ "$result" == "loaded" ]]; then
+    gh_deployment_status "$id" success "Loaded into Home Assistant (${reload})"
+    ha_notify "HA config loaded (${reload}): ${attempted:0:7} ${subject}"
+  else
+    gh_deployment_status "$id" failure "Config check failed; rolled back to ${running:0:7}"
+  fi
+  log INFO "Deploy reported: ${result} ${attempted:0:7} (${reload}), running ${running:0:7}"
+  rm -f "$PENDING_FILE"
+}
+
+# finalize: report a pending deploy as loaded. HA runs this on start, after the
+# restart that killed the deploying script; main() also calls it when a pending
+# record is older than four minutes. With no record it does nothing.
+finalize() {
+  [[ -f "$PENDING_FILE" ]] || return 0
+  local sha subject id
+  sha=$(jq -r '.sha // empty' "$PENDING_FILE" 2>/dev/null) || true
+  subject=$(jq -r '.subject // empty' "$PENDING_FILE" 2>/dev/null) || true
+  id=$(jq -r '.deployment_id // empty' "$PENDING_FILE" 2>/dev/null) || true
+  if [[ -z "$sha" ]]; then
+    log WARN "Unreadable ${PENDING_FILE}; removing it"
+    rm -f "$PENDING_FILE"
+    return 0
+  fi
+  deploy_report loaded "$sha" "$sha" "$subject" restart "$id"
 }
 
 # Before `git reset --hard` discards them, copy every tracked file that differs
@@ -171,6 +296,8 @@ apply_reload() {
     return
   fi
 
+  DEPLOY_RELOAD="reload"
+
   if [[ "$reload_dashboard" == true ]]; then
     log INFO "Routing: dashboards → lovelace.reload_resources + frontend.reload_themes"
     ha_call_service lovelace reload_resources
@@ -212,6 +339,12 @@ main() {
     exit 1
   fi
 
+  # Fallback for a restart whose on-start report never ran.
+  if [[ -n "$(find "$PENDING_FILE" -mmin +4 2>/dev/null)" ]]; then
+    log WARN "Pending deploy record is over 4 minutes old; reporting it now"
+    finalize || true
+  fi
+
   local rollback_sha
   rollback_sha=$(git rev-parse HEAD)
 
@@ -244,9 +377,11 @@ main() {
 
   git reset --hard origin/main
 
-  local new_sha
+  local new_sha new_subject deployment_id
   new_sha=$(git rev-parse HEAD)
+  new_subject=$(git log -1 --pretty=format:'%s')
   log INFO "Reset to ${new_sha:0:7}, running Supervisor config check"
+  deployment_id=$(deploy_begin "$new_sha" "$new_subject")
 
   local tmp_resp http_code check_body
   tmp_resp=$(mktemp)
@@ -260,11 +395,14 @@ main() {
   rm -f "$tmp_resp"
 
   if [[ "$http_code" == "200" ]]; then
-    local commit_info
-    commit_info=$(git log -1 --pretty=format:'%h %s')
     log INFO "Config validated."
-    ha_notify "HA config deployed: ${commit_info}"
     apply_reload "$rollback_sha" "$new_sha"
+    # A restart reports from finalize once HA is back (if this script even
+    # survives the restart call). A reload or no-op is loaded now: the reload
+    # service calls return once HA has reloaded.
+    if [[ "$DEPLOY_RELOAD" != "restart" ]]; then
+      deploy_report loaded "$new_sha" "$new_sha" "$new_subject" "$DEPLOY_RELOAD" "$deployment_id"
+    fi
     exit 0
   else
     local truncated
@@ -274,6 +412,7 @@ main() {
     git reset --hard "$rollback_sha"
     log INFO "Rollback complete"
     ha_notify "⚠️ HA config validation FAILED — rolled back to ${rollback_sha:0:7}. See /config/gitops-sync.log"
+    deploy_report rolled_back "$rollback_sha" "$new_sha" "$new_subject" none "$deployment_id"
     exit 1
   fi
 }
@@ -289,7 +428,20 @@ main_locked() {
   main
 }
 
+# `gitops-sync.sh finalize`, run by HA on start. Waits for the lock instead of
+# skipping, so it never races a poll.
+finalize_locked() {
+  exec 9>"$LOCK_FILE"
+  flock -w 20 9 || exit 0
+  [[ -n "${SUPERVISOR_TOKEN:-}" ]] || { log ERROR "SUPERVISOR_TOKEN is not set."; exit 1; }
+  finalize
+}
+
 # Only self-execute when run directly, not when sourced for testing.
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-  main_locked
+  if [[ "${1:-}" == "finalize" ]]; then
+    finalize_locked
+  else
+    main_locked
+  fi
 fi

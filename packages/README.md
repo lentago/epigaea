@@ -128,6 +128,12 @@ The Local To-do list **`todo.homework`** ("Homework", made in the UI on 2026-12-
 
 **`automation.homework_list_clear_finished_items_at_night`** — at 03:00 runs `todo.remove_completed_items` on the list, so each morning shows only what is still to do. Unfinished items carry over. If the list is ever recreated, keep the name `Homework`, since the entity id is what brasenia reads.
 
+## `gitops_deploy.yaml` — GitOps deploy signal
+
+Chris directs and reviews this package; Claude writes the code.
+
+Reports when a merge is actually loaded into the runtime ([#746](https://github.com/lentago/epigaea/issues/746)). `scripts/gitops-sync.sh` fires the `gitops_deployed` event for every deploy it applies; the trigger-based **`sensor.gitops_deployed`** keeps the last one across restarts: state is the short SHA HA runs, attributes `result` (`loaded` or `rolled_back`), `running_sha`, `attempted_sha`, `subject`, `reload` (`reload`, `restart` or `none`), `deployment_id` and `reported_at`. **`automation.gitops_deploy_report_on_start`** runs `shell_command.gitops_deploy_finalize` on HA start, which reports a deploy whose full restart killed the deploying script. The same report sets the GitHub Deployment on environment `haos` and sends the "HA config loaded" push; see `scripts/README.md`.
+
 ## `kids_tvs_internet.yaml` — Kids TVs internet block
 
 Chris directs and reviews this package; Claude writes the code.

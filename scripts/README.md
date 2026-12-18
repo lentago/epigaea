@@ -20,13 +20,14 @@ GitOps auto-deploy script. Called every 5 minutes by the `gitops_sync_poll` auto
    - Script changes → `script.reload`
    - Scene changes → `scene.reload`
    - Any other config change → `core.restart`
-   - Sends a success notification via the HA notify service
 8. **On failure** — rolls back to the pre-sync SHA (`git reset --hard <pre-sync-sha>`), sends a failure notification; HA Core is never restarted on a failed check
+9. **Report** ([#746](https://github.com/lentago/epigaea/issues/746), `packages/gitops_deploy.yaml`) — after the reset, opens a GitHub Deployment for the new SHA on environment `haos` (`in_progress`) and records it in `/config/.gitops-deploy-pending.json`. Once the change is loaded it sets the deployment to `success`, fires the `gitops_deployed` event (which sets `sensor.gitops_deployed`) and sends the "HA config loaded" push. A failed check sets `failure` and fires the event with `result: rolled_back`. A reload is reported as soon as the reload services return. A full restart kills the script, so `gitops-sync.sh finalize`, run by the `gitops_deploy_report_on_start` automation, reports it once HA is back; a poll that finds a pending record over 4 minutes old reports it as a fallback. GitHub calls are advisory: they need **Deployments: write** on the `github_pat` secret, and a failure is logged as a WARN and never blocks a deploy.
 
 ### Operational details
 
 - **Upper-bound deploy time:** 5 minutes from merge to running config
 - **Log:** `/config/gitops-sync.log` — timestamped, leveled entries; rotates at 1 MB to `gitops-sync.log.1`
+- **Is a merge live?** `gh api "repos/lentago/epigaea/deployments?sha=<merge sha>&environment=haos"`, then its `statuses_url`; or read `sensor.gitops_deployed` (state = running short SHA, attributes `result`, `attempted_sha`, `reload`, `reported_at`)
 - **Disable:** toggle the `GitOps: Poll and deploy` automation off in Developer Tools
 - **Force sync:** call `shell_command.gitops_sync` from Developer Tools → Services
 
