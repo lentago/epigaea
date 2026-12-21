@@ -192,17 +192,17 @@ bats tests/
   log read first, context-dump outcomes, the 7-day saved-copy window, version pin, and
   that missing logs give nulls rather than a failure.
 
-- **`office_twinkly_music.bats`** (co-authored with Claude) — `scripts/office-twinkly-music.sh`, the
-  handoff of the office Twinkly wall to its music dongle. Stubs `curl` with a
-  fake Twinkly and checks the login, verify, `led/mode` and read-back sequence
-  and bodies on the three reserved IPs in order; that a string reading back any
-  mode but `musicreactive` counts as failed; that the auth token goes on curl's stdin,
-  never on its command line or into the log; that every request is bounded;
-  that a failed string stops at its first failed request and the rest still
-  switch; and that the exit is non-zero only when all fail. It also checks the
-  wiring, and that the office scene packages only ever turn
-  `light.office_twinkly_wall` off and keep the strings out of the office
-  light group and sensors.
+- **`office_twinkly_wall.bats`** (co-authored with Claude) — the office Twinkly
+  wall's place in the office scene system (#767), as static checks on the YAML:
+  no package line targets a single `light.twinkly_*` string; the wall is never
+  in `script.office_lamp_tick`, `script.office_sonoff_candle_loop` or the ZEN77
+  hold-ramp automations, and the apply script fires
+  `script.office_twinkly_wall_scene` only on a scene change; every
+  `light.turn_on` of the wall has `continue_on_error: true`; every office-off
+  path stops the wall script and turns the wall off, and the wall is not a
+  trigger of the external-off guard; the wall is in `light.office_lights` but
+  not in `binary_sensor.office_lights_on` or `sensor.lights_on_office_count`;
+  and #763's `office_twinkly_music` handoff is gone.
 
 - **`lab_status_ci_checks.bats`** (co-authored with Claude) — tests
   `scripts/lab-status-ci-checks.py`, the collector behind `sensor.ci_checks_feed`

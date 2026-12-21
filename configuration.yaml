@@ -191,16 +191,19 @@ light:
       - light.desk_lamp_2
       - light.desk_lamp_2_2
       - light.h7039
+      # The Twinkly wall (group below) goes on and off with the room, so
+      # Alexa and the Main dashboard switch it too, in colour mode.
+      - light.office_twinkly_wall
 
   # The office Twinkly wall: three Twinkly nets on the bookcase, mapped as one
-  # installation in the Twinkly app and played by the Twinkly Music dongle.
-  # The office scene system only ever turns this group OFF
-  # (packages/sonoff_button_office.yaml); "on" is handing the strings to the
-  # dongle with script.office_twinkly_music, because any light.turn_on puts a
-  # string in color mode and takes it away from the dongle. For that reason
-  # the strings are deliberately NOT in light.office_lights above (Alexa and
-  # the Main dashboard turn that group on), binary_sensor.office_lights_on or
-  # sensor.lights_on_office_count.
+  # installation in the Twinkly app. The office scenes set its colour
+  # (packages/sonoff_button_office.yaml); for the Twinkly Music dongle, music
+  # mode is picked in the Twinkly app and the next scene press takes it back.
+  # Always commanded as this group, never as a single string. It is in
+  # light.office_lights above but deliberately NOT in
+  # binary_sensor.office_lights_on or sensor.lights_on_office_count: the
+  # twinkly integration polls about every 30 s, and that lag would skew the
+  # first-tap-is-Bright logic.
   - platform: group
     name: Office Twinkly Wall
     unique_id: office_twinkly_wall
