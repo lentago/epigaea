@@ -14,9 +14,16 @@
 #        -> {"code": 1000}
 #   3. POST /xled/v1/led/mode {"mode": "musicreactive"}   (X-Auth-Token)
 #        -> {"mode": "musicreactive", "code": 1000}
+#   4. GET  /xled/v1/led/mode                              (X-Auth-Token)
+#        -> {"mode": "musicreactive", ...}
 #
-# Verified live on 192.168.139.45 on 2026-12-20. Not verified: whether step 3
-# also turns a string on when it is in mode `off`.
+# Step 4 reads the mode back, so a string that answers code 1000 without
+# actually changing mode is logged and counted as failed.
+#
+# Verified live: step 3 on 192.168.139.45 (2026-12-20), and on 192.168.139.148
+# from mode `off` (2026-12-21), where it turns the string on (off ->
+# musicreactive, read back, music feed active). So the handoff also covers a
+# wall that the office-off paths turned off.
 #
 # Caller: script.office_twinkly_music (packages/sonoff_button_office.yaml) via
 # shell_command.office_twinkly_music, fired and forgotten whenever the office
@@ -26,9 +33,9 @@
 #
 # The Twinkly HTTP server is fragile: a hung connection can wedge it until a
 # power cycle. So the strings are done one at a time, one request at a time,
-# each request bounded by TWINKLY_REQUEST_TIMEOUT seconds (default 5), with no
-# retries. A string's three requests stop at the first failure, so one string
-# takes at most 3 x the request timeout (15 s) and the run at most 45 s, inside
+# each request bounded by TWINKLY_REQUEST_TIMEOUT seconds (default 4), with no
+# retries. A string's four requests stop at the first failure, so one string
+# takes at most 4 x the request timeout (16 s) and the run at most 48 s, inside
 # HA's fixed 60 s shell_command limit.
 #
 # Strings: the DHCP-reserved addresses below, or OFFICE_TWINKLY_HOSTS (space
@@ -46,7 +53,7 @@
 set -uo pipefail
 
 readonly DEFAULT_HOSTS="192.168.139.45 192.168.139.78 192.168.139.148"
-readonly REQUEST_TIMEOUT="${TWINKLY_REQUEST_TIMEOUT:-5}"
+readonly REQUEST_TIMEOUT="${TWINKLY_REQUEST_TIMEOUT:-4}"
 readonly LOG_MAX_BYTES=262144
 LOG_FILE="${OFFICE_TWINKLY_LOG:-/config/office-twinkly-music.log}"
 
@@ -76,7 +83,16 @@ twinkly_post() {
       --data "$body" "http://${host}/xled/v1/${path}"
 }
 
-# musicreactive HOST: log in, verify, set the mode. Returns 0 on success, and
+# twinkly_get HOST PATH TOKEN: one bounded GET, response on stdout. The token
+# goes to curl on stdin (-K -), as in twinkly_post.
+twinkly_get() {
+  local host="$1" path="$2" token="$3"
+  printf 'header = "X-Auth-Token: %s"\n' "$token" |
+    curl -fsS --connect-timeout "$REQUEST_TIMEOUT" --max-time "$REQUEST_TIMEOUT" \
+      -K - "http://${host}/xled/v1/${path}"
+}
+
+# musicreactive HOST: log in, verify, set the mode, read it back. Returns 0 on success, and
 # logs the step that failed otherwise.
 musicreactive() {
   local host="$1" challenge resp token answer code
@@ -110,6 +126,17 @@ musicreactive() {
   code="$(jq -r '.code // empty' <<<"$resp" 2>/dev/null)"
   if [[ "$code" != "1000" ]]; then
     log WARNING "${host}: led/mode answered code ${code:-none}"
+    return 1
+  fi
+
+  local mode
+  if ! resp="$(twinkly_get "$host" led/mode "$token" 2>&1)"; then
+    log WARNING "${host}: led/mode read-back failed: ${resp}"
+    return 1
+  fi
+  mode="$(jq -r '.mode // empty' <<<"$resp" 2>/dev/null)"
+  if [[ "$mode" != "musicreactive" ]]; then
+    log WARNING "${host}: mode reads ${mode:-none} after the switch, not musicreactive"
     return 1
   fi
 }

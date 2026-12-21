@@ -192,10 +192,11 @@ bats tests/
   log read first, context-dump outcomes, the 7-day saved-copy window, version pin, and
   that missing logs give nulls rather than a failure.
 
-- **`office_twinkly_music.bats`** — `scripts/office-twinkly-music.sh`, the
+- **`office_twinkly_music.bats`** (co-authored with Claude) — `scripts/office-twinkly-music.sh`, the
   handoff of the office Twinkly wall to its music dongle. Stubs `curl` with a
-  fake Twinkly and checks the login, verify and `led/mode` sequence and bodies
-  on the three reserved IPs in order; that the auth token goes on curl's stdin,
+  fake Twinkly and checks the login, verify, `led/mode` and read-back sequence
+  and bodies on the three reserved IPs in order; that a string reading back any
+  mode but `musicreactive` counts as failed; that the auth token goes on curl's stdin,
   never on its command line or into the log; that every request is bounded;
   that a failed string stops at its first failed request and the rest still
   switch; and that the exit is non-zero only when all fail. It also checks the

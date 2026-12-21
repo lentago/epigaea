@@ -5,11 +5,13 @@
 # local API. The suite sources the script and stubs `curl` with a fake Twinkly
 # that answers login, verify and led/mode per host.
 #
-# What it guards: the login/verify/mode sequence and its bodies; the token
+# What it guards: the login/verify/mode/read-back sequence and its bodies; the token
 # travels on curl's stdin, never on its command line, and is never logged;
 # every request is bounded; strings are done one at a time; a failed string
 # stops at its first failed request (no retries against a fragile server);
-# the exit is non-zero only when every string fails; and the package wiring.
+# a string that answers code 1000 but does not read back musicreactive counts
+# as failed; the exit is non-zero only when every string fails; and the
+# package wiring.
 
 setup() {
   SCRIPT="${BATS_TEST_DIRNAME}/../scripts/office-twinkly-music.sh"
@@ -21,11 +23,13 @@ setup() {
   CALLS="${BATS_TEST_TMPDIR}/calls.log"
   AUTH="${BATS_TEST_TMPDIR}/auth.log"
   export CALLS AUTH
-  export FAIL_LOGIN="" BAD_VERIFY="" FAIL_MODE=""
+  export FAIL_LOGIN="" BAD_VERIFY="" FAIL_MODE="" STUCK_MODE=""
 
   # Fake Twinkly. Records "<host> <path> <body>" per call and the -K config.
+  # A call with no --data is the GET read-back of led/mode; its body column
+  # is "-". STUCK_MODE hosts accept the POST but still read back `color`.
   curl() {
-    local url="${*: -1}" body="" prev=""
+    local url="${*: -1}" body="-" prev=""
     for a in "$@"; do
       [[ "$prev" == "--data" ]] && body="$a"
       prev="$a"
@@ -48,6 +52,14 @@ setup() {
         if [[ " $BAD_VERIFY " == *" $host "* ]]; then echo '{"code":1104}'; else echo '{"code":1000}'; fi
         ;;
       led/mode)
+        if [[ "$body" == "-" ]]; then
+          if [[ " $STUCK_MODE " == *" $host "* ]]; then
+            echo '{"mode":"color","code":1000}'
+          else
+            echo '{"mode":"musicreactive","detect_mode":0,"code":1000}'
+          fi
+          return 0
+        fi
         if [[ " $FAIL_MODE " == *" $host "* ]]; then
           echo "curl: (52) Empty reply from server" >&2
           return 52
@@ -59,20 +71,24 @@ setup() {
   export -f curl
 }
 
-@test "logs in, verifies and sets musicreactive on all three reserved IPs, in order" {
+@test "logs in, verifies, sets musicreactive and reads it back on all three reserved IPs, in order" {
   run office_twinkly_music
   [ "$status" -eq 0 ]
   [[ "$output" == *"all 3 strings in music mode"* ]]
   run awk '{print $1, $2}' "$CALLS"
-  [ "$output" = "192.168.139.45 login
-192.168.139.45 verify
-192.168.139.45 led/mode
-192.168.139.78 login
-192.168.139.78 verify
-192.168.139.78 led/mode
-192.168.139.148 login
-192.168.139.148 verify
-192.168.139.148 led/mode" ]
+  run awk '{print $1, $2, ($3 == "-" ? "GET" : "POST")}' "$CALLS"
+  [ "$output" = "192.168.139.45 login POST
+192.168.139.45 verify POST
+192.168.139.45 led/mode POST
+192.168.139.45 led/mode GET
+192.168.139.78 login POST
+192.168.139.78 verify POST
+192.168.139.78 led/mode POST
+192.168.139.78 led/mode GET
+192.168.139.148 login POST
+192.168.139.148 verify POST
+192.168.139.148 led/mode POST
+192.168.139.148 led/mode GET" ]
 }
 
 @test "request bodies: a 32-byte base64 challenge, the challenge-response, musicreactive" {
@@ -82,7 +98,7 @@ setup() {
   challenge="$(jq -r .challenge <<<"$login_body")"
   [ "$(printf '%s' "$challenge" | base64 -d | wc -c)" -eq 32 ]
   [ "$(awk '$2 == "verify" {print $3}' "$CALLS")" = '{"challenge-response":"ANS-10.0.0.1"}' ]
-  [ "$(awk '$2 == "led/mode" {print $3}' "$CALLS")" = '{"mode":"musicreactive"}' ]
+  [ "$(awk '$2 == "led/mode" && $3 != "-" {print $3}' "$CALLS")" = '{"mode":"musicreactive"}' ]
 }
 
 @test "the token goes on stdin only, after login, and never into the log or a command line" {
@@ -90,16 +106,23 @@ setup() {
   [ "$status" -eq 0 ]
   grep -q '^10.0.0.1 login $' "$AUTH"
   grep -q '^10.0.0.1 verify header = "X-Auth-Token: TOK-SECRET-10.0.0.1"$' "$AUTH"
-  grep -q '^10.0.0.1 led/mode header = "X-Auth-Token: TOK-SECRET-10.0.0.1"$' "$AUTH"
+  [ "$(grep -c '^10.0.0.1 led/mode header = "X-Auth-Token: TOK-SECRET-10.0.0.1"$' "$AUTH")" -eq 2 ]
   ! grep -q TOK-SECRET "$CALLS" || false
   ! grep -q TOK-SECRET "$LOG_FILE" || false
   [[ "$output" != *TOK-SECRET* ]]
 }
 
-@test "every request carries a connect and total timeout of at most 6 s" {
+@test "every request carries a connect and total timeout of 4 s, so a run stays under 60 s" {
   run office_twinkly_music
-  [ "$(wc -l <"$CALLS")" -eq 9 ]
-  [ "$(grep -c -- '--connect-timeout 5 --max-time 5' "$CALLS")" -eq 9 ]
+  [ "$(wc -l <"$CALLS")" -eq 12 ]
+  [ "$(grep -c -- '--connect-timeout 4 --max-time 4' "$CALLS")" -eq 12 ]
+}
+
+@test "a string that answers code 1000 but reads back another mode counts as failed" {
+  STUCK_MODE="192.168.139.78" run office_twinkly_music
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"192.168.139.78: mode reads color after the switch, not musicreactive"* ]]
+  [[ "$output" == *"2 of 3 strings in music mode; failed: 192.168.139.78"* ]]
 }
 
 @test "one string down: the others still switch, the failure is logged, exit 0" {
