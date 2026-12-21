@@ -420,6 +420,16 @@
     ]
   },
   {
+    "device_id": "afec34d15e7b363fb5d2817925b68d01",
+    "name": "Govee String Lights",
+    "manufacturer": "Govee",
+    "model": null,
+    "area_id": "office",
+    "integrations": [
+      "govee_light_local"
+    ]
+  },
+  {
     "device_id": "3a7a1aea449dae17e02623bba58a42c7",
     "name": "Guest Room dot",
     "manufacturer": "Amazon",
