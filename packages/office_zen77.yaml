@@ -29,7 +29,7 @@
 #   up tap    → if lights off, reset counter to 1 and apply scene 1;
 #               otherwise advance counter (wraps 9 → 1) and apply.
 #               i.e. first tap turns on, subsequent taps cycle scenes.
-#   down tap  → all 6 office lamps off (counter persists, candle loop killed).
+#   down tap  → all 7 office lamps off (counter persists, candle loop killed).
 #   up hold   → ramp the current scene brighter at 5%/~150 ms until the
 #               paddle is released or 100% is reached. KeyHeldDown is a
 #               single Z-Wave event per hold (verified empirically), so the
@@ -114,7 +114,8 @@ automation:
       # (packages/meeting_indicator.yaml) and stays out of office-off.
       office_lamps: >-
         {% set lamps = ['light.bookcase_lamp', 'light.door_lamp',
-          'light.desk_lamp_2', 'light.desk_lamp_2_2', 'light.table_lamp'] %}
+          'light.desk_lamp_2', 'light.desk_lamp_2_2', 'light.table_lamp',
+          'light.h7039'] %}
         {{ lamps if is_state('light.meeting_light', 'on')
            else lamps + ['light.corner_lamp'] }}
     actions:

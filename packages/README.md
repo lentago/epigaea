@@ -43,7 +43,7 @@ The same PAT lives in two places: `secrets.yaml` on the HA instance as `github_p
 A physical "in a meeting" signal for Rachel's office. An ESP32 button (`switch.meeting_button_in_meeting`) drives two lights red while a meeting is on:
 
 - **`light.meeting_light`** — a dedicated hallway indicator. Simply red (on) or off.
-- **`light.corner_lamp`** — one of the six office lamps. Turned red as an in-room indicator while a meeting is active, then handed back to the office scene controller when the meeting ends.
+- **`light.corner_lamp`** — one of the seven office lamps. Turned red as an in-room indicator while a meeting is active, then handed back to the office scene controller when the meeting ends.
 
 ### corner_lamp ownership
 
@@ -71,7 +71,7 @@ Until 2026-10-30 the dial drove the Play Room lights. Those automations were ret
 
 ## `office_zen77.yaml` — Office wall switch
 
-The Zooz ZEN77 in-wall paddle (Z-Wave, Central Scene) is the office's wall control for the six office lamps; it replaced the Signify RDM001. Up tap turns the lamps on at scene 1 (Bright) or, when they are already on, steps to the next scene; down tap turns them off; holding up or down ramps the current scene's brightness until the paddle is released (floored at 10%). It shares the scene counter and the apply script with `sonoff_button_office.yaml`, so the two controls cycle from the same scene. An automation in the file re-applies the two Z-Wave parameters (Scene Control, Smart Switch Mode) the paddle needs on every start. The printed card posted by the switch is [`signage/cards/office-wall-switch.html`](../signage/cards/office-wall-switch.html), published with `scripts/publish-signage.sh cards office-wall-switch`; it changes in the same PR as the paddle mapping or the scene catalog ([`signage/README.md`](../signage/README.md)).
+The Zooz ZEN77 in-wall paddle (Z-Wave, Central Scene) is the office's wall control for the seven office lamps (six lamps plus the Govee string lights); it replaced the Signify RDM001. Up tap turns the lamps on at scene 1 (Bright) or, when they are already on, steps to the next scene; down tap turns them off; holding up or down ramps the current scene's brightness until the paddle is released (floored at 10%). It shares the scene counter and the apply script with `sonoff_button_office.yaml`, so the two controls cycle from the same scene. An automation in the file re-applies the two Z-Wave parameters (Scene Control, Smart Switch Mode) the paddle needs on every start. The printed card posted by the switch is [`signage/cards/office-wall-switch.html`](../signage/cards/office-wall-switch.html), published with `scripts/publish-signage.sh cards office-wall-switch`; it changes in the same PR as the paddle mapping or the scene catalog ([`signage/README.md`](../signage/README.md)).
 
 ## `sonoff_button_office.yaml` — Office scene button and scene catalog
 

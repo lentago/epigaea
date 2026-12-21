@@ -28,7 +28,14 @@
 # presses or to the catalog updates those cards in the same PR (contract in
 # signage/README.md).
 #
-# Static scenes (1-3) apply uniform values to all six lamps simultaneously.
+# The office lamps are seven: bookcase, corner, door, the two desk lamps,
+# table, and the Govee string lights (light.h7039, govee_light_local, added
+# 2026-12-20). The Govee does not advertise the TRANSITION feature, so HA core
+# drops the `transition:` these calls pass for it (light/helper.py
+# filter_turn_on_params) and it steps between frames instead of fading — the
+# shared calls are left as they are on purpose.
+#
+# Static scenes (1-3) apply uniform values to all seven lamps simultaneously.
 # Flicker scenes (4-9) all share one parallel driver loop in
 # `script.office_sonoff_candle_loop`. The loop's per-lamp branches call
 # `script.office_lamp_tick` back-to-back; the tick renders one frame for
@@ -54,23 +61,25 @@
 #     lamp the Blue-candle pair. Same walk/gutter/flare behavior.
 #   - Rainbow Sync (8): hue derived from wall-clock time, same on all
 #     lamps; uniform 75-92% brightness band, fixed 180-400 ms pace.
-#   - Rainbow Cascade (9): same, plus a per-lamp 60° cascade offset so the
-#     rainbow ripples across the room.
+#   - Rainbow Cascade (9): same, plus a per-lamp cascade offset of 360/7
+#     (~51°) so the rainbow ripples across the room and the seven lamps
+#     span the whole hue wheel evenly (60° spacing would put the seventh
+#     lamp at 360° = the first lamp's hue).
 #
 # Each per-lamp branch also waits a random 0-300 ms startup phase so the
 # lamps don't all brighten or dim on the same beat; the independent
 # per-tick delay draws keep them desynchronized thereafter.
 #
 # Scene catalog:
-#   1  Bright            — all 6, 100% / 2700K  (warm general illumination)
-#   2  Relax             — all 6, 40%  / 2200K  (warm, low)
-#   3  Focus             — all 6, 100% / 5000K  (bright, cool)
+#   1  Bright            — all 7, 100% / 2700K  (warm general illumination)
+#   2  Relax             — all 7, 40%  / 2200K  (warm, low)
+#   3  Focus             — all 7, 100% / 5000K  (bright, cool)
 #   4  Amber Candle      — fire flicker, rgb(255,65,0) dim → rgb(255,150,40) bright
 #   5  Red Candle        — fire flicker, rgb(180,10,0) dim → rgb(255,50,10) bright
 #   6  Blue Candle       — fire flicker, rgb(15,40,180) dim → rgb(70,130,255) bright
 #   7  Blue + Red Desk   — fire flicker; desk lamps use the Red pair, rest the Blue pair
 #   8  Rainbow Sync      — flicker; hue cycles every 30 s, all lamps in unison
-#   9  Rainbow Cascade   — flicker; hue cycles every 30 s, each lamp offset 60°
+#   9  Rainbow Cascade   — flicker; hue cycles every 30 s, each lamp offset ~51° (360/7)
 #
 # The static Red and Blue scenes from earlier iterations were retired — the
 # candle/rainbow variants cover colored lighting and clicking past two extra
@@ -146,7 +155,8 @@ script:
       # from the set — see packages/meeting_indicator.yaml.
       office_lamps: >-
         {% set lamps = ['light.bookcase_lamp', 'light.door_lamp',
-          'light.desk_lamp_2', 'light.desk_lamp_2_2', 'light.table_lamp'] %}
+          'light.desk_lamp_2', 'light.desk_lamp_2_2', 'light.table_lamp',
+          'light.h7039'] %}
         {{ lamps if is_state('light.meeting_light', 'on')
            else lamps + ['light.corner_lamp'] }}
     sequence:
@@ -223,17 +233,17 @@ script:
   # Per-lamp tick: renders one frame of whatever flicker scene is active to one
   # lamp, then sleeps its own inter-frame delay (so pacing couples to the frame:
   # gutters and flares are quick, calm drift is slow). Pulled out as a sub-script
-  # so the candle loop's six parallel branches stay short and so adding a new
+  # so the candle loop's seven parallel branches stay short and so adding a new
   # flicker scene needs only a new branch in the choose: block below.
   office_lamp_tick:
     alias: 'Office Sonoff: render one tick for one lamp'
     mode: parallel
     # A tick now lives for its own delay (up to ~700 ms), so across a loop
-    # kill/restart (scene cycle, self-extend) the outgoing run's six
-    # sleeping ticks overlap the new run's six. 24 gives two full
-    # generations of headroom; at the old cap of 12 a quick double
-    # scene-cycle could hit the limit and silently drop frames.
-    max: 24
+    # kill/restart (scene cycle, self-extend) the outgoing run's seven
+    # sleeping ticks overlap the new run's seven. 28 gives two full
+    # generations of headroom (was 24 with six lamps); at the old cap of 12
+    # a quick double scene-cycle could hit the limit and silently drop frames.
+    max: 28
     fields:
       target_entity:
         description: 'Light entity to update (e.g. light.bookcase_lamp)'
@@ -343,7 +353,7 @@ script:
           - delay:
               milliseconds: "{{ tick_ms | int(400) }}"
 
-  # Six parallel per-lamp loops. Each branch is just startup-phase delay,
+  # Seven parallel per-lamp loops. Each branch is just startup-phase delay,
   # then a tight while-loop of back-to-back tick calls — the tick renders
   # a frame AND sleeps its own behavior-matched delay before returning.
   # All scene rendering logic lives in office_lamp_tick.
@@ -383,7 +393,7 @@ script:
                     - action: script.office_lamp_tick
                       data:
                         target_entity: light.corner_lamp
-                        cascade_offset: 60
+                        cascade_offset: 51
           - sequence:
               - delay:
                   milliseconds: "{{ range(0, 300) | random }}"
@@ -396,7 +406,7 @@ script:
                     - action: script.office_lamp_tick
                       data:
                         target_entity: light.door_lamp
-                        cascade_offset: 120
+                        cascade_offset: 103
           - sequence:
               - delay:
                   milliseconds: "{{ range(0, 300) | random }}"
@@ -409,7 +419,7 @@ script:
                     - action: script.office_lamp_tick
                       data:
                         target_entity: light.desk_lamp_2
-                        cascade_offset: 180
+                        cascade_offset: 154
           - sequence:
               - delay:
                   milliseconds: "{{ range(0, 300) | random }}"
@@ -422,7 +432,7 @@ script:
                     - action: script.office_lamp_tick
                       data:
                         target_entity: light.desk_lamp_2_2
-                        cascade_offset: 240
+                        cascade_offset: 206
           - sequence:
               - delay:
                   milliseconds: "{{ range(0, 300) | random }}"
@@ -435,13 +445,29 @@ script:
                     - action: script.office_lamp_tick
                       data:
                         target_entity: light.table_lamp
-                        cascade_offset: 300
+                        cascade_offset: 257
+          # Govee string lights. Offsets are round(k * 360 / 7). No
+          # TRANSITION feature: HA drops the tick's transition for this lamp,
+          # so it steps from frame to frame instead of slewing.
+          - sequence:
+              - delay:
+                  milliseconds: "{{ range(0, 300) | random }}"
+              - repeat:
+                  while:
+                    - condition: numeric_state
+                      entity_id: counter.office_sonoff_scene
+                      above: 3
+                  sequence:
+                    - action: script.office_lamp_tick
+                      data:
+                        target_entity: light.h7039
+                        cascade_offset: 309
       # Self-extend past HA's 10000-iteration cap on `repeat:`. With our
       # 180-400 ms per-tick delays each branch's while-loop hits the cap
       # in ~30-66 min and exits silently; before this self-restart the
       # lamps then froze on the last rendered frame until something else
       # turned the loop back on (a tap-to-cycle or watchdog). Now, once
-      # all six parallel branches finish, we re-invoke this script if a
+      # all seven parallel branches finish, we re-invoke this script if a
       # flicker scene is still active. mode:restart cleanly cancels the
       # outgoing run, so the visible gap is sub-second. Gated on counter
       # so deliberate off / jump-to-static (1-3) terminates cleanly.
@@ -508,7 +534,8 @@ automation:
       # (packages/meeting_indicator.yaml) and stays out of office-off.
       office_lamps: >-
         {% set lamps = ['light.bookcase_lamp', 'light.door_lamp',
-          'light.desk_lamp_2', 'light.desk_lamp_2_2', 'light.table_lamp'] %}
+          'light.desk_lamp_2', 'light.desk_lamp_2_2', 'light.table_lamp',
+          'light.h7039'] %}
         {{ lamps if is_state('light.meeting_light', 'on')
            else lamps + ['light.corner_lamp'] }}
     actions:
@@ -565,6 +592,7 @@ automation:
           - light.desk_lamp_2
           - light.desk_lamp_2_2
           - light.table_lamp
+          - light.h7039
         from: 'on'
         to: 'off'
     conditions:
@@ -579,17 +607,18 @@ automation:
       # out while a meeting owns it.
       office_lamps: >-
         {% set lamps = ['light.bookcase_lamp', 'light.door_lamp',
-          'light.desk_lamp_2', 'light.desk_lamp_2_2', 'light.table_lamp'] %}
+          'light.desk_lamp_2', 'light.desk_lamp_2_2', 'light.table_lamp',
+          'light.h7039'] %}
         {{ lamps if is_state('light.meeting_light', 'on')
            else lamps + ['light.corner_lamp'] }}
-    # restart: an off command lands on all six lamps at once, so several
+    # restart: an off command lands on all seven lamps at once, so several
     # triggers fire within a few hundred ms. Only the last run needs to finish.
     mode: restart
     actions:
       - action: script.turn_off
         target:
           entity_id: script.office_sonoff_candle_loop
-      # Let the six parallel branches' in-flight light.turn_on calls land
+      # Let the seven parallel branches' in-flight light.turn_on calls land
       # before the sweep, otherwise a late tick re-lights a lamp behind us.
       - delay:
           seconds: 1

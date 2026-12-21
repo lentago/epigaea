@@ -190,6 +190,7 @@ light:
       - light.table_lamp
       - light.desk_lamp_2
       - light.desk_lamp_2_2
+      - light.h7039
 
 # Template sensors for Sonos group-aware dashboard
 template:
@@ -247,6 +248,7 @@ template:
              or is_state('light.desk_lamp_2', 'on')
              or is_state('light.desk_lamp_2_2', 'on')
              or is_state('light.table_lamp', 'on')
+             or is_state('light.h7039', 'on')
              or (is_state('light.corner_lamp', 'on')
                  and not is_state('light.meeting_light', 'on')) }}
 
@@ -335,7 +337,8 @@ template:
         state: >
           {{ ['light.bookcase_lamp','light.corner_lamp',
               'light.door_lamp','light.meeting_light',
-              'light.desk_lamp_2','light.desk_lamp_2_2']
+              'light.desk_lamp_2','light.desk_lamp_2_2',
+              'light.h7039']
              | select('is_state','on') | list | count }}
         icon: mdi:lightbulb-group
 
