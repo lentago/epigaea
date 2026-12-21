@@ -14,6 +14,16 @@ on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
 
+# The shared workflow asks for contents: read only.
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push to the same PR replaces an outdated run; pushes to main are
+  # never cancelled.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   shellcheck:
     uses: lentago/shared-workflows/.github/workflows/shellcheck.yml@v1.6.1
