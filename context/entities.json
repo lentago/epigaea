@@ -4040,6 +4040,30 @@
     "hidden": false
   },
   {
+    "entity_id": "light.twinkly_004619",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "007c83ddfe8b2f23d666e85154413c91",
+    "platform": "twinkly",
+    "hidden": false
+  },
+  {
+    "entity_id": "light.twinkly_56ac39",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "9b425a7d6bd2d6d0a69c5dd981f1eca2",
+    "platform": "twinkly",
+    "hidden": false
+  },
+  {
+    "entity_id": "light.twinkly_5af655",
+    "friendly_name": null,
+    "area_id": null,
+    "device_id": "70206b872da6de002d7d8f710a00809a",
+    "platform": "twinkly",
+    "hidden": false
+  },
+  {
     "entity_id": "light.upstairs_hallway_light",
     "friendly_name": "Light",
     "area_id": null,
@@ -5245,6 +5269,30 @@
     "area_id": null,
     "device_id": "572144c6b5b3e480f73704f239f7355f",
     "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "select.twinkly_004619_mode",
+    "friendly_name": "Mode",
+    "area_id": null,
+    "device_id": "007c83ddfe8b2f23d666e85154413c91",
+    "platform": "twinkly",
+    "hidden": false
+  },
+  {
+    "entity_id": "select.twinkly_56ac39_mode",
+    "friendly_name": "Mode",
+    "area_id": null,
+    "device_id": "9b425a7d6bd2d6d0a69c5dd981f1eca2",
+    "platform": "twinkly",
+    "hidden": false
+  },
+  {
+    "entity_id": "select.twinkly_5af655_mode",
+    "friendly_name": "Mode",
+    "area_id": null,
+    "device_id": "70206b872da6de002d7d8f710a00809a",
+    "platform": "twinkly",
     "hidden": false
   },
   {
