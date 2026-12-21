@@ -30,9 +30,9 @@
 #               otherwise advance counter (wraps 9 → 1) and apply.
 #               i.e. first tap turns on, subsequent taps cycle scenes.
 #   down tap  → all 7 office lamps off (counter persists, candle loop killed),
-#               and the office Twinkly wall off too. Up tap hands the wall to
-#               the music dongle through script.office_sonoff_apply_scene
-#               (packages/sonoff_button_office.yaml); HA never turns it on.
+#               and the office Twinkly wall off too. Up tap sets the wall to
+#               the new scene through script.office_sonoff_apply_scene
+#               (packages/sonoff_button_office.yaml).
 #   up hold   → ramp the current scene brighter at 5%/~150 ms until the
 #               paddle is released or 100% is reached. KeyHeldDown is a
 #               single Z-Wave event per hold (verified empirically), so the
@@ -40,6 +40,9 @@
 #               KeyReleased to break out. apply_scene is called with
 #               reset_brightness:false so the helper drives the render.
 #   down hold → ramp dimmer the same way; floored at 10%.
+#   The holds leave the Twinkly wall alone: they re-render every ~150 ms and
+#   the Twinkly HTTP server is fragile, so the wall keeps the brightness the
+#   scene gave it until the next tap.
 #   To bail out of a colored/flicker scene back to scene 1, use the
 #   Sonoff button's long-press, or tap down (off) then up (on → scene 1).
 #
@@ -128,9 +131,12 @@ automation:
       - action: light.turn_off
         target:
           entity_id: '{{ office_lamps }}'
-      # The Twinkly wall goes off with the room. HA only ever turns it off;
-      # "on" is the music-dongle handoff in office_sonoff_apply_scene. Last
-      # and continue_on_error, so a slow string can't hold up the lamps.
+      # The Twinkly wall goes off with the room. Stop any pending wall run
+      # first so it can't turn the wall back on; last and continue_on_error,
+      # so a slow string can't hold up the lamps.
+      - action: script.turn_off
+        target:
+          entity_id: script.office_twinkly_wall_scene
       - action: light.turn_off
         target:
           entity_id: light.office_twinkly_wall

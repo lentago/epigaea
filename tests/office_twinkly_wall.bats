@@ -1,0 +1,143 @@
+#!/usr/bin/env bats
+#
+# Guards the office Twinkly wall's place in the office scene system (#767):
+# the scenes set its colour, always through the group light.office_twinkly_wall
+# and once per scene change, never per frame; every light.turn_on to it carries
+# continue_on_error; it switches with light.office_lights but stays out of the
+# office lights-on sensors; and #763's music handoff is gone.
+#
+# Read-only static checks on the YAML, so the file is safe to run in parallel
+# with every other file (CI: bats --jobs 4 --no-parallelize-within-files).
+
+setup() {
+  ROOT="${BATS_TEST_DIRNAME}/.."
+  BUTTON="$ROOT/packages/sonoff_button_office.yaml"
+  ZEN77="$ROOT/packages/office_zen77.yaml"
+  CONFIG="$ROOT/configuration.yaml"
+}
+
+# Print the lines of one YAML block, comments dropped: from the line matching
+# the start regex to the line before the next line at the same or a lower
+# indent that isn't blank or a comment.
+yaml_block() {
+  awk -v start="$1" '
+    /^[[:space:]]*#/ { next }
+    !inblk && $0 ~ start {
+      inblk = 1; match($0, /^ */); ind = RLENGTH; print; next
+    }
+    inblk {
+      if ($0 ~ /^[[:space:]]*$/) next
+      match($0, /^ */)
+      if (RLENGTH <= ind) exit
+      print
+    }
+  ' "$2"
+}
+
+@test "no package line (comments aside) targets a single light.twinkly_* string" {
+  for f in "$ROOT"/packages/*.yaml; do
+    run grep -nE '^[^#]*light\.twinkly_' "$f"
+    if [ "$status" -eq 0 ]; then
+      echo "$f: $output"
+      return 1
+    fi
+  done
+}
+
+@test "the wall is never in the flicker tick or the candle loop" {
+  for s in office_lamp_tick office_sonoff_candle_loop; do
+    block="$(yaml_block "^  ${s}:\$" "$BUTTON")"
+    [ -n "$block" ]
+    ! grep -qiE 'twinkly' <<<"$block" || false
+  done
+}
+
+@test "the wall is never in the ZEN77 hold-ramp automations" {
+  for id in zen77_office_up_hold_brighten zen77_office_down_hold_dim; do
+    block="$(yaml_block "^  - id: ${id}\$" "$ZEN77")"
+    [ -n "$block" ]
+    ! grep -qiE 'twinkly' <<<"$block" || false
+  done
+}
+
+@test "the apply script fires the wall only on a scene change, not on the hold ramp" {
+  block="$(yaml_block '^  office_sonoff_apply_scene:$' "$BUTTON")"
+  [ "$(grep -c 'script.office_twinkly_wall_scene' <<<"$block")" -eq 1 ]
+  # The last condition template before the call is reset_brightness, and the
+  # call is script.turn_on (fire-and-forget), not a blocking call.
+  run awk '
+    /value_template:/ { last = $0 }
+    /action:/ { act = $NF }
+    /script\.office_twinkly_wall_scene/ {
+      ok = (last ~ /\{\{ reset_brightness \}\}/ && act == "script.turn_on")
+      exit !ok
+    }
+  ' <<<"$block"
+  [ "$status" -eq 0 ]
+}
+
+@test "every light.turn_on of the wall has continue_on_error: true" {
+  # Walk each `- action:` item; an item ends at the next line at its own or a
+  # lower indent. A light.turn_on item naming the wall must carry
+  # continue_on_error: true.
+  for f in "$BUTTON" "$ZEN77"; do
+    run awk '
+      function finish() {
+        if (act == "light.turn_on" && wall && !coe) {
+          print FILENAME ":" start ": light.turn_on of the wall without continue_on_error"
+          bad = 1
+        }
+        act = ""; wall = 0; coe = 0
+      }
+      /^[[:space:]]*#/ { next }
+      /^[[:space:]]*$/ { next }
+      {
+        match($0, /^ */); ind = RLENGTH
+        if (act != "" && ind <= aind) finish()
+        if ($0 ~ /^ *- action: /) {
+          act = $NF; aind = ind; start = FNR
+        } else if (act != "") {
+          if ($0 ~ /light\.office_twinkly_wall/) wall = 1
+          if ($0 ~ /continue_on_error: true/) coe = 1
+        }
+      }
+      END { finish(); exit bad }
+    ' "$f"
+    echo "$output"
+    [ "$status" -eq 0 ]
+  done
+  # And there is at least one such call per scene kind (static, rainbow, candle).
+  block="$(yaml_block '^  office_twinkly_wall_scene:$' "$BUTTON")"
+  [ "$(grep -c 'action: light.turn_on' <<<"$block")" -eq 3 ]
+  [ "$(grep -c 'continue_on_error: true' <<<"$block")" -eq 3 ]
+}
+
+@test "every office-off path turns the wall off and stops a pending wall run" {
+  for spec in "sonoff_button_2_office_off:$BUTTON" \
+              "office_flicker_external_off_guard:$BUTTON" \
+              "zen77_office_down_off:$ZEN77"; do
+    block="$(yaml_block "^  - id: ${spec%%:*}\$" "${spec#*:}")"
+    [ -n "$block" ]
+    grep -q 'entity_id: script.office_twinkly_wall_scene' <<<"$block"
+    grep -q 'entity_id: light.office_twinkly_wall' <<<"$block"
+  done
+}
+
+@test "the wall is not a trigger of the external-off guard" {
+  triggers="$(yaml_block '^    triggers:$' <(yaml_block '^  - id: office_flicker_external_off_guard$' "$BUTTON"))"
+  [ -n "$triggers" ]
+  ! grep -qi 'twinkly' <<<"$triggers" || false
+}
+
+@test "the wall is in light.office_lights and out of the two office sensors" {
+  run sed -n '/name: Office Lights$/,/^$/p' "$CONFIG"
+  grep -qE '^ +- light\.office_twinkly_wall$' <<<"$output"
+  ! grep -q 'twinkly' <(sed -n '/unique_id: office_lights_on/,/^$/p' "$CONFIG") || false
+  ! grep -q 'twinkly' <(sed -n '/unique_id: lights_on_office_count/,/^$/p' "$CONFIG") || false
+}
+
+@test "the music handoff is gone: no office_twinkly_music anywhere" {
+  ! grep -q 'office_twinkly_music' "$ROOT/shell_commands.yaml" || false
+  ! grep -rq 'office_twinkly_music' "$ROOT/packages" || false
+  [ ! -e "$ROOT/scripts/office-twinkly-music.sh" ]
+}
