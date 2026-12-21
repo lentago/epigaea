@@ -29,7 +29,10 @@
 #   up tap    → if lights off, reset counter to 1 and apply scene 1;
 #               otherwise advance counter (wraps 9 → 1) and apply.
 #               i.e. first tap turns on, subsequent taps cycle scenes.
-#   down tap  → all 7 office lamps off (counter persists, candle loop killed).
+#   down tap  → all 7 office lamps off (counter persists, candle loop killed),
+#               and the office Twinkly wall off too. Up tap hands the wall to
+#               the music dongle through script.office_sonoff_apply_scene
+#               (packages/sonoff_button_office.yaml); HA never turns it on.
 #   up hold   → ramp the current scene brighter at 5%/~150 ms until the
 #               paddle is released or 100% is reached. KeyHeldDown is a
 #               single Z-Wave event per hold (verified empirically), so the
@@ -125,6 +128,13 @@ automation:
       - action: light.turn_off
         target:
           entity_id: '{{ office_lamps }}'
+      # The Twinkly wall goes off with the room. HA only ever turns it off;
+      # "on" is the music-dongle handoff in office_sonoff_apply_scene. Last
+      # and continue_on_error, so a slow string can't hold up the lamps.
+      - action: light.turn_off
+        target:
+          entity_id: light.office_twinkly_wall
+        continue_on_error: true
     mode: single
 
   - id: zen77_office_up_hold_brighten

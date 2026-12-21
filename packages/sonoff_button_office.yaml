@@ -11,7 +11,8 @@
 #   single press → if lights are off, reset counter to 1 and apply scene 1;
 #                  otherwise advance the counter (wraps 9 → 1) and apply.
 #                  i.e. first click turns on, subsequent clicks cycle scenes.
-#   double press → all office lights off (counter persists)
+#   double press → all office lights off, the Twinkly wall too (counter
+#                  persists)
 #   long press   → desk monitors: toggle between their day and night
 #                  profiles. Not a lamp action: HA SSHes into the laptop the
 #                  monitors are cabled to (packages/desk_monitors.yaml). It
@@ -34,6 +35,37 @@
 # drops the `transition:` these calls pass for it (light/helper.py
 # filter_turn_on_params) and it steps between frames instead of fading — the
 # shared calls are left as they are on purpose.
+#
+# The office Twinkly wall (light.office_twinkly_wall, a light group of three
+# Twinkly nets on the bookcase, configuration.yaml; added 2026-12-21) is in
+# the scene system for ON and OFF only. The Twinkly Music dongle decides what
+# it shows, so HA never sends the strings light.turn_on, a colour, a
+# brightness or a flicker tick: any light.turn_on puts a string in `color`
+# mode and takes it away from the dongle.
+#
+#   ON   script.office_sonoff_apply_scene, when it turns the room on or
+#        changes scene (reset_brightness true: button, paddle tap, meeting
+#        clear; not the ZEN77 hold ramp), fires script.office_twinkly_music
+#        with script.turn_on, so a slow Twinkly never delays the lamps. That
+#        script runs shell_command.office_twinkly_music
+#        (scripts/office-twinkly-music.sh), which puts each string in
+#        `musicreactive` mode over the Twinkly local API, one string at a
+#        time, and reads each mode back. It is skipped when all three
+#        select.twinkly_<id>_mode read `unknown`, which is how HA shows
+#        musicreactive (already the dongle's). Switching to musicreactive
+#        also turns a string on from `off` (verified live 2026-12-21).
+#        When a handoff run finishes, it turns the wall off again if the room
+#        is off by then: an office-off during the run (up to 48 s) cannot be
+#        undone by a string it had not reached yet.
+#   OFF  the double press, the ZEN77 down tap (packages/office_zen77.yaml)
+#        and the off sweep of office_flicker_external_off_guard also turn the
+#        wall group off. The strings are NOT among the guard's triggers.
+#
+# The strings stay out of light.office_lights, binary_sensor.office_lights_on
+# and sensor.lights_on_office_count: Alexa and the Main dashboard turn
+# light.office_lights on with a plain light.turn_on, which would pull the
+# wall out of music mode. So the wall does not decide "is the office on" for
+# the first-tap-is-Bright logic either.
 #
 # Static scenes (1-3) apply uniform values to all seven lamps simultaneously.
 # Flicker scenes (4-9) all share one parallel driver loop in
@@ -185,6 +217,28 @@ script:
           - action: script.turn_off
             target:
               entity_id: script.office_sonoff_candle_loop
+      # Hand the Twinkly wall to the music dongle when the room turns on or
+      # changes scene. Fire-and-forget (script.turn_on) so a slow or wedged
+      # Twinkly never delays the lamps below. Not on the ZEN77 hold ramp
+      # (reset_brightness false), which re-renders every ~150 ms while the
+      # room is already on and was handed off by the tap that turned it on.
+      # Skipped when every string already reads `unknown`, HA's name for
+      # musicreactive. The strings never get a light.turn_on from here.
+      - if:
+          - condition: template
+            value_template: "{{ reset_brightness }}"
+          - condition: not
+            conditions:
+              - condition: state
+                entity_id:
+                  - select.twinkly_5af655_mode
+                  - select.twinkly_56ac39_mode
+                  - select.twinkly_004619_mode
+                state: unknown
+        then:
+          - action: script.turn_on
+            target:
+              entity_id: script.office_twinkly_music
       - choose:
           - conditions: "{{ states('counter.office_sonoff_scene') == '1' }}"
             sequence:
@@ -229,6 +283,42 @@ script:
               - action: script.turn_on
                 target:
                   entity_id: script.office_sonoff_candle_loop
+
+  # Hand the office Twinkly wall to the Twinkly Music dongle: put each of the
+  # three strings in musicreactive mode over the Twinkly local API
+  # (scripts/office-twinkly-music.sh, through shell_command). Called with
+  # script.turn_on from office_sonoff_apply_scene above. The shell script
+  # bounds every request (4 s, no retries), reads each mode back, and logs to
+  # /config/office-twinkly-music.log; it exits non-zero only when every
+  # string fails.
+  #
+  # queued, max 2: the Twinkly HTTP server is fragile, so two runs must never
+  # talk to it at once, but an on that arrives mid-run (say on, off, on) still
+  # gets its own run afterwards instead of being dropped. A third press while
+  # one runs and one waits adds nothing, so it is dropped silently.
+  #
+  # The off re-check closes a race: an office-off while a run is in flight
+  # turns the wall off, but the run then carries on with the strings it had
+  # not reached and puts them back in music mode, which also turns them on.
+  # So when the run ends, if the room is off by then, the wall goes off again.
+  office_twinkly_music:
+    alias: 'Office: hand the Twinkly wall to the music dongle'
+    icon: mdi:music-circle
+    mode: queued
+    max: 2
+    max_exceeded: silent
+    sequence:
+      - action: shell_command.office_twinkly_music
+        continue_on_error: true
+      - if:
+          - condition: state
+            entity_id: binary_sensor.office_lights_on
+            state: 'off'
+        then:
+          - action: light.turn_off
+            target:
+              entity_id: light.office_twinkly_wall
+            continue_on_error: true
 
   # Per-lamp tick: renders one frame of whatever flicker scene is active to one
   # lamp, then sleeps its own inter-frame delay (so pacing couples to the frame:
@@ -545,6 +635,13 @@ automation:
       - action: light.turn_off
         target:
           entity_id: '{{ office_lamps }}'
+      # The Twinkly wall goes off with the room. HA only ever turns it off;
+      # "on" is the music-dongle handoff in office_sonoff_apply_scene. Last
+      # and continue_on_error, so a slow string can't hold up the lamps.
+      - action: light.turn_off
+        target:
+          entity_id: light.office_twinkly_wall
+        continue_on_error: true
     mode: single
 
   - id: sonoff_button_2_desk_monitors_toggle
@@ -625,6 +722,13 @@ automation:
       - action: light.turn_off
         target:
           entity_id: '{{ office_lamps }}'
+      # The wall goes off in the sweep too (it is not a trigger above: the
+      # strings never run the flicker loop, and their ~30 s polled state
+      # would only make the guard late).
+      - action: light.turn_off
+        target:
+          entity_id: light.office_twinkly_wall
+        continue_on_error: true
       # The counter is deliberately left where it is, matching the paddle/button
       # off handlers. With the lamps off, the next up-tap sees
       # binary_sensor.office_lights_on == off and resets it to scene 1 anyway.

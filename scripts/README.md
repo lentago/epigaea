@@ -115,6 +115,36 @@ reconcile in seconds — see `docs/cross-layer-changes.md` (rename recipe,
 steps 3–4). Runs inside the HA Core container; uses `SUPERVISOR_TOKEN` like
 `gitops-sync.sh`.
 
+## `office-twinkly-music.sh`
+
+Hands the office Twinkly wall (three Twinkly nets, `light.office_twinkly_wall`)
+back to the Twinkly Music dongle by putting each string in `musicreactive`
+mode over the Twinkly local API: `POST /xled/v1/login` with a random base64
+challenge, `POST /xled/v1/verify` with the challenge-response, then
+`POST /xled/v1/led/mode {"mode":"musicreactive"}`, then `GET /xled/v1/led/mode`
+to read the mode back, the last three with the `X-Auth-Token` from login. A
+string that answers code 1000 but does not read back `musicreactive` counts as
+failed. Switching to `musicreactive` also turns a string on from `off`
+(verified live on 2026-12-21). HA's twinkly integration cannot do this, and any
+`light.turn_on` from HA takes a string out of music mode. Called by
+`script.office_twinkly_music` (`packages/sonoff_button_office.yaml`) through
+`shell_command.office_twinkly_music`, whenever the office scene system turns
+the room on or changes scene. Runs inside the HA Core container with bash,
+curl, jq and base64 only.
+
+The Twinkly HTTP server is fragile (a hung connection can wedge it until a
+power cycle), so the strings go one at a time, each request is bounded at 4 s
+(`TWINKLY_REQUEST_TIMEOUT`), and nothing is retried; a string stops at its
+first failed request. The worst case is 48 s (four requests on each of three
+strings), inside HA's 60 s `shell_command` limit. The strings are the DHCP-reserved
+`192.168.139.45`, `.78` and `.148` (override with `OFFICE_TWINKLY_HOSTS`).
+Each failed string is logged as a WARNING to
+`/config/office-twinkly-music.log` (rotates at 256 KB); the exit is non-zero
+only when every string fails. The auth token goes to curl on stdin and is never
+logged. Tests: `tests/office_twinkly_music.bats`.
+
+Co-authored with Claude: Chris directs and reviews; Claude wrote the script and its tests.
+
 ## `sms-inbox-export.sh`
 
 Mirrors `sensor.sms_inbox`'s `messages` to `sms_inbox.json` on the NAS job
