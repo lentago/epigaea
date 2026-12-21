@@ -5032,6 +5032,14 @@
     "hidden": false
   },
   {
+    "entity_id": "script.office_twinkly_wall_scene",
+    "friendly_name": "Office: set the Twinkly wall to the current scene",
+    "area_id": null,
+    "device_id": null,
+    "platform": "script",
+    "hidden": false
+  },
+  {
     "entity_id": "script.playroom_all_off",
     "friendly_name": "Playroom all off",
     "area_id": null,
