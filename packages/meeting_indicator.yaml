@@ -2,7 +2,7 @@
 #
 # An ESP32 button (switch.meeting_button_in_meeting) drives two lights:
 #   - light.meeting_light : a dedicated hallway indicator (red on / off).
-#   - light.corner_lamp   : one of the six office lamps. While a meeting is
+#   - light.corner_lamp   : one of the seven office lamps. While a meeting is
 #                           active it is turned red as an in-room indicator;
 #                           when the meeting ends it rejoins the office scene.
 #
@@ -88,6 +88,7 @@ script:
                   - light.desk_lamp_2
                   - light.desk_lamp_2_2
                   - light.table_lamp
+                  - light.h7039
                 state: 'off'
             sequence:
               - action: light.turn_off
