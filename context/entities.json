@@ -3968,6 +3968,14 @@
     "hidden": false
   },
   {
+    "entity_id": "light.office_twinkly_wall",
+    "friendly_name": "Office Twinkly Wall",
+    "area_id": null,
+    "device_id": null,
+    "platform": "group",
+    "hidden": false
+  },
+  {
     "entity_id": "light.outdoor",
     "friendly_name": "Outdoor",
     "area_id": null,
@@ -5010,6 +5018,14 @@
   {
     "entity_id": "script.office_sonoff_candle_loop",
     "friendly_name": "Office Sonoff: Flicker loop driver",
+    "area_id": null,
+    "device_id": null,
+    "platform": "script",
+    "hidden": false
+  },
+  {
+    "entity_id": "script.office_twinkly_music",
+    "friendly_name": "Office: hand the Twinkly wall to the music dongle",
     "area_id": null,
     "device_id": null,
     "platform": "script",
