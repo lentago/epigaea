@@ -17,6 +17,7 @@ permissions:
 jobs:
   open-context-pr:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Require HA_SYNC_PAT
         # Without this, an unset or blank secret surfaces as actions/checkout's

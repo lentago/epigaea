@@ -9,27 +9,38 @@ name: Tests
 permissions:
   contents: read
 
+concurrency:
+  # A newer push to the same PR replaces an outdated run; pushes to main are
+  # never cancelled.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   bats:
     name: Bats
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install bats
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq bats poppler-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq bats parallel poppler-utils
 
       # segno draws the signage QR codes; tests/signage_qr.bats regenerates
       # them to check the committed ones are current (#548).
       - name: Install PyYAML and segno
         run: python3 -m pip install --quiet pyyaml segno==1.6.6
 
+      # Files run four at a time (GNU parallel); tests inside a file stay in
+      # order. ha_config_check.bats (the pinned HA image) is the long pole,
+      # so the rest of the suite finishes alongside it instead of after it.
       - name: Run bats suite
-        run: bats tests/
+        run: bats --jobs 4 --no-parallelize-within-files tests/
 
   dashboard-entities:
     name: Dashboard Entities
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -54,6 +65,7 @@ jobs:
   signage-packages:
     name: Signage Packages
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,6 +98,7 @@ jobs:
   signage-pdfs:
     name: Signage PDFs
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -104,3 +117,4 @@ jobs:
           name: signage-pdfs
           path: signage-pdf/
           if-no-files-found: error
+          retention-days: 30
