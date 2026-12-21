@@ -1260,6 +1260,36 @@
     ]
   },
   {
+    "device_id": "007c83ddfe8b2f23d666e85154413c91",
+    "name": "Twinkly_004619",
+    "manufacturer": "LEDWORKS",
+    "model": "TWN240RGB",
+    "area_id": "office",
+    "integrations": [
+      "twinkly"
+    ]
+  },
+  {
+    "device_id": "9b425a7d6bd2d6d0a69c5dd981f1eca2",
+    "name": "Twinkly_56AC39",
+    "manufacturer": "LEDWORKS",
+    "model": "TWN240RGB",
+    "area_id": "office",
+    "integrations": [
+      "twinkly"
+    ]
+  },
+  {
+    "device_id": "70206b872da6de002d7d8f710a00809a",
+    "name": "Twinkly_5AF655",
+    "manufacturer": "LEDWORKS",
+    "model": "TWN240RGB",
+    "area_id": "office",
+    "integrations": [
+      "twinkly"
+    ]
+  },
+  {
     "device_id": "226fb0693b9856293f743fa446439f3e",
     "name": "UGREEN NAS",
     "manufacturer": "UGREEN",
