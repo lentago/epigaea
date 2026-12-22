@@ -13,7 +13,7 @@ import json, sys, threading, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 log, state = sys.argv[1], json.loads(sys.argv[2])
 def make(n, s):
-    s = {"mode": "color", "current": 0, "movies": ["Rainbow"], "free": 5000, "drop": 0, **s}
+    s = {"mode": "color", "current": 0, "movies": ["Rainbow"], "free": 5000, "drop": 0, "jump": False, "fail": False, **s}
     movies = [{"id": i, "name": m} for i, m in enumerate(s["movies"])]
     session = {"n": 0, "calls": 0}
     class H(BaseHTTPRequestHandler):
@@ -35,9 +35,13 @@ def make(n, s):
             if p == "movies/new":
                 self.server.new = json.loads(raw); self.note("new " + self.server.new["name"]); return self.out({})
             if p == "movies/full":
+                if s["fail"]: s["broken"] = True; return self.out({"code": 1104})
+                if s["jump"]: s["mode"] = "movie"
                 m = self.server.new; frames = len(raw) // (3 * m["leds_per_frame"])
                 s["current"] = len(movies); movies.append({"id": len(movies), "name": m["name"]})
                 self.note(f"full {frames}"); return self.out({"frames_number": frames})
+            if s.get("broken"): return self.out({"code": 1105})
+            if p == "led/mode": s["mode"] = json.loads(raw)["mode"]; self.note("mode " + s["mode"])
             if p == "movies/current": s["current"] = json.loads(raw)["id"]; self.note(f"current {s['current']}")
             self.out({})
         def do_GET(self):
@@ -81,6 +85,19 @@ load() {
   [ "$(cat "$LOG")" = "0 new Candle blue
 0 full 360
 0 current 1" ]
+}
+
+@test "a string that loading pushes into movie mode gets its own mode back" {
+  load '[{"mode": "color", "jump": true}]'
+  [ "$status" -eq 0 ]
+  [ "$(tail -n 1 "$LOG")" = "0 mode color" ]
+}
+
+@test "a failed load is reported as itself, even if putting back fails too" {
+  load '[{"mode": "movie", "fail": true}]'
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"could not put back mode movie"* ]]
+  [[ "$output" == *"movies/full answered code 1104"* ]]
 }
 
 @test "nothing missing: writes nothing" {

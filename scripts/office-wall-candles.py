@@ -21,7 +21,9 @@ It only adds. A movie whose name is already on the string is left alone, and
 nothing is deleted, so to change an animation delete it in the Twinkly app
 first. The strings go one at a time because their HTTP server is fragile.
 Loading a movie also makes it the string's current one, so if the wall is
-playing a movie it shows for a few seconds; the script puts the old one back.
+playing a movie it shows for a few seconds; the script puts the old one back,
+and the string's mode too if loading changed it. HA lists a new movie at its
+next poll, up to 30 s later; until then a candle scene uses the steady colour.
 
 Two things the scenes depend on:
   - HA names a movie "<id> <name>" and starts it by id on all three strings, so
@@ -139,13 +141,25 @@ def load(host, index, dry_run):
     missing = [name for name in MOVIES if name not in have]
     if len(missing) * FRAMES > stored["available_frames"]:
         raise RuntimeError(f"{stored['available_frames']} frames free, {len(missing) * FRAMES} needed")
-    playing = string("movies/current").get("id") if string("led/mode")["mode"] == "movie" else None
+    mode = string("led/mode")["mode"]
+    playing = string("movies/current").get("id") if mode == "movie" else None
     try:
         add(string, host, index, missing, dry_run)
     finally:
-        if missing and not dry_run and playing is not None:
-            string("movies/current", {"id": playing})
+        if missing and not dry_run:
+            restore(string, host, mode, playing)
     return {movie["name"]: movie["id"] for movie in string("movies")["movies"] if movie["name"] in MOVIES}
+
+
+def restore(string, host, mode, playing):
+    """Put back what the string was showing. Only warns, so as not to hide a failed load."""
+    try:
+        if playing is not None:
+            string("movies/current", {"id": playing})
+        if string("led/mode")["mode"] != mode:
+            string("led/mode", {"mode": mode})
+    except (OSError, RuntimeError, ValueError) as error:
+        print(f"{host}: could not put back mode {mode}: {error!r}", file=sys.stderr)
 
 
 def add(string, host, index, names, dry_run):
