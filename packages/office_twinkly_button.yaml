@@ -1,0 +1,142 @@
+# Sonoff Button 3 (SNZB-01P) → the office Twinkly wall
+#
+# Device IEEE: cc:36:bb:ff:fe:df:72:fa (ZHA)
+#
+# Bindings (this button never changes the lamps):
+#   single press → music on / back to the current office scene
+#   double press → wall off / back on with the current office scene
+#   long press   → unused
+#
+# Instruction card: signage/cards/office-twinkly-button.html is the printed
+# card posted by this button (contract in signage/README.md). Any change to
+# the presses updates it in the same PR.
+#
+# Music: shell_command.office_wall_music (scripts/office-wall-music.sh) puts
+# the three strings in `musicreactive` mode over the Twinkly local API, which
+# HA's twinkly integration can't do, and exits non-zero when the Twinkly Music
+# dongle isn't feeding them. The wall then goes to the current scene.
+#
+# Scene: script.office_twinkly_wall_scene with take_from_music: true
+# (packages/sonoff_button_office.yaml), the one caller that may take the wall
+# from the dongle. It works with the lamps off too, from the last scene.
+#
+# The press is decided on the state HA already has, at most 30 s old, with no
+# homeassistant.update_entity first. HA allows one such refresh per 10 s, and
+# the one that counts is the one AFTER the switch to music: without it the next
+# scene press would still see the old mode and take the wall back.
+#
+# During a switch to music (a few seconds, one string at a time):
+#   - a scene press waits in script.office_twinkly_wall_scene until this
+#     automation is idle. Every branch here stops that script first: a waiting
+#     run would otherwise block this automation's own call to it, and each
+#     would wait for the other.
+#   - office-off can't stop the strings still to switch, so if the lamps went
+#     off meanwhile the wall is turned off at the end. The wait_template there
+#     names this automation's entity ID, which comes from the alias.
+
+automation:
+  - id: sonoff_button_3_office_twinkly_wall
+    alias: 'Sonoff Button 3: office Twinkly wall music / scene / off'
+    description: >-
+      Single press switches the wall between the music dongle and the current
+      office scene; double press turns the wall off, or on with the scene.
+    triggers:
+      - trigger: event
+        id: single
+        event_type: zha_event
+        event_data:
+          device_ieee: cc:36:bb:ff:fe:df:72:fa
+          command: toggle
+      - trigger: event
+        id: double
+        event_type: zha_event
+        event_data:
+          device_ieee: cc:36:bb:ff:fe:df:72:fa
+          command: 'on'
+    conditions: []
+    actions:
+      - action: script.turn_off
+        target:
+          entity_id: script.office_twinkly_wall_scene
+      - choose:
+          - alias: Double press with the wall on
+            conditions:
+              - condition: trigger
+                id: double
+              - condition: state
+                entity_id: light.office_twinkly_wall
+                state: 'on'
+            sequence:
+              - action: light.turn_off
+                target:
+                  entity_id: light.office_twinkly_wall
+                continue_on_error: true
+          - alias: Double press with the wall off
+            conditions:
+              - condition: trigger
+                id: double
+            sequence:
+              - action: script.office_twinkly_wall_scene
+                data:
+                  take_from_music: true
+          # Music mode reads as `unknown`: same test as the guard in
+          # script.office_twinkly_wall_scene, which explains it.
+          - alias: Single press while music has the wall
+            conditions:
+              - condition: state
+                entity_id: &office_twinkly_modes
+                  - select.twinkly_5af655_mode
+                  - select.twinkly_56ac39_mode
+                  - select.twinkly_004619_mode
+                state: [unknown, musicreactive, unavailable]
+              - condition: state
+                entity_id: *office_twinkly_modes
+                match: any
+                state: [unknown, musicreactive]
+            sequence:
+              - action: script.office_twinkly_wall_scene
+                data:
+                  take_from_music: true
+        # Single press, wall in colour or off: hand it to the dongle.
+        default:
+          - variables:
+              lamps_were_on: "{{ is_state('binary_sensor.office_lights_on', 'on') }}"
+          - action: shell_command.office_wall_music
+            response_variable: music
+            continue_on_error: true
+          - choose:
+              - alias: The office was turned off meanwhile
+                conditions:
+                  - condition: template
+                    value_template: "{{ lamps_were_on }}"
+                  - condition: state
+                    entity_id: binary_sensor.office_lights_on
+                    state: 'off'
+                sequence:
+                  - action: light.turn_off
+                    target:
+                      entity_id: light.office_twinkly_wall
+                    continue_on_error: true
+              - alias: The dongle has the wall
+                conditions:
+                  - condition: template
+                    value_template: "{{ (music | default({}, true)).get('returncode', 1) == 0 }}"
+                sequence:
+                  - action: homeassistant.update_entity
+                    target:
+                      entity_id: *office_twinkly_modes
+                    continue_on_error: true
+            # No string switched, or no feed: the scene, which a waiting scene
+            # press may have changed.
+            default:
+              - action: script.turn_off
+                target:
+                  entity_id: script.office_twinkly_wall_scene
+              - action: script.office_twinkly_wall_scene
+                data:
+                  take_from_music: true
+    # queued: a press during the few seconds a switch takes waits for it, so
+    # an off can't be overtaken by the rest of a switch to music.
+    mode: queued
+    max: 2
+    max_exceeded: silent
