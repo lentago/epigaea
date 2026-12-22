@@ -115,6 +115,20 @@ reconcile in seconds — see `docs/cross-layer-changes.md` (rename recipe,
 steps 3–4). Runs inside the HA Core container; uses `SUPERVISOR_TOKEN` like
 `gitops-sync.sh`.
 
+## `office-wall-candles.py`
+
+Co-authored with Claude: Chris directs and reviews; Claude wrote the script and its tests.
+
+Loads the three candle flicker animations (`Candle amber`, `Candle red`,
+`Candle blue`; 30 s at 12 fps) onto the office Twinkly strings over their local
+API. `script.office_twinkly_wall_scene` starts them by name for the candle
+scenes, and uses a steady colour if they are missing. Run by hand from the
+workstation, not by HA: once, and again after a string is reset or replaced
+(`--dry-run` shows what it would add). It only adds; to change an animation,
+delete it in the Twinkly app first. The ids must match on all three strings, and
+the script fails if they don't. Loaded 2026-12-22 as ids 1 to 3. Tests:
+`tests/office_wall_candles.bats`.
+
 ## `office-wall-music.sh`
 
 Co-authored with Claude: Chris directs and reviews; Claude wrote the script and its tests.

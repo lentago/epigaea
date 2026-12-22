@@ -107,11 +107,22 @@ yaml_block() {
     echo "$output"
     [ "$status" -eq 0 ]
   done
-  # And there is at least one such call per scene kind (static, rainbow, candle).
+  # And one such call per scene kind (static, rainbow, candle movie, candle colour).
   block="$(yaml_block '^  office_twinkly_wall_scene:$' "$BUTTON")"
-  [ "$(grep -c 'action: light.turn_on' <<<"$block")" -eq 3 ]
-  # Three of these, plus the mode refresh and the switch out of music mode.
+  [ "$(grep -c 'action: light.turn_on' <<<"$block")" -eq 4 ]
+  # Four of these, plus the mode refresh.
   [ "$(grep -c 'continue_on_error: true' <<<"$block")" -eq 5 ]
+}
+
+@test "candles start a stored movie by name, and every colour also sends effect off" {
+  block="$(yaml_block '^  office_twinkly_wall_scene:$' "$BUTTON")"
+  [ "$(grep -c "effect: 'off'" <<<"$block")" -eq 3 ]
+  [ "$(grep -c 'effect: "{{ candle_effect }}"' <<<"$block")" -eq 1 ]
+  # The names the scenes look up are the ones the loader stores.
+  wanted="$(grep -oE "Candle [a-z]+" <<<"$(grep 'set movie = ' <<<"$block")" | sort -u)"
+  stored="$(sed -nE 's/^    "(Candle [a-z]+)": .*/\1/p' "${BATS_TEST_DIRNAME}/../scripts/office-wall-candles.py" | sort -u)"
+  [ -n "$wanted" ]
+  [ "$wanted" = "$stored" ]
 }
 
 @test "the wall script refreshes the modes, then stops for music, before any light.turn_on" {
