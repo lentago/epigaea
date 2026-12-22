@@ -3,7 +3,8 @@
 # Guards the office Twinkly wall's place in the office scene system (#767):
 # the scenes set its colour, always through the group light.office_twinkly_wall
 # and once per scene change, never per frame; every light.turn_on to it carries
-# continue_on_error; it switches with light.office_lights but stays out of the
+# continue_on_error; the wall script leaves the wall alone while the music
+# dongle has it; it switches with light.office_lights but stays out of the
 # office lights-on sensors; and #763's music handoff is gone.
 #
 # Read-only static checks on the YAML, so the file is safe to run in parallel
@@ -109,7 +110,32 @@ yaml_block() {
   # And there is at least one such call per scene kind (static, rainbow, candle).
   block="$(yaml_block '^  office_twinkly_wall_scene:$' "$BUTTON")"
   [ "$(grep -c 'action: light.turn_on' <<<"$block")" -eq 3 ]
-  [ "$(grep -c 'continue_on_error: true' <<<"$block")" -eq 3 ]
+  # Three of these, plus one on the mode refresh.
+  [ "$(grep -c 'continue_on_error: true' <<<"$block")" -eq 4 ]
+}
+
+@test "the wall script refreshes the modes, then stops for music, before any light.turn_on" {
+  block="$(yaml_block '^  office_twinkly_wall_scene:$' "$BUTTON")"
+  # The refresh names all three strings' mode selects, and there are as many
+  # selects as strings in the wall group.
+  strings="$(sed -n '/unique_id: office_twinkly_wall$/,/^$/p' "$CONFIG" \
+    | grep -oE 'light\.twinkly_[0-9a-f]+' | sed 's/^light\.//' | sort)"
+  [ -n "$strings" ]
+  selects="$(grep -oE 'select\.twinkly_[0-9a-f]+_mode' <<<"$block" \
+    | sed -e 's/^select\.//' -e 's/_mode$//' | sort)"
+  [ "$strings" = "$selects" ]
+  # In order: refresh, every-string condition (unavailable allowed),
+  # any-string condition (unavailable not enough), stop, first light.turn_on.
+  run awk '
+    /action: homeassistant\.update_entity/ { if (step == 0) step = 1 }
+    /state: \[unknown, musicreactive, unavailable\]/ { if (step == 1) step = 2 }
+    /match: any/ { if (step == 2) step = 3 }
+    /state: \[unknown, musicreactive\]$/ { if (step == 3) step = 4 }
+    /- stop: / { if (step == 4) step = 5 }
+    /action: light\.turn_on/ { exit }
+    END { exit step != 5 }
+  ' <<<"$block"
+  [ "$status" -eq 0 ]
 }
 
 @test "every office-off path turns the wall off and stops a pending wall run" {

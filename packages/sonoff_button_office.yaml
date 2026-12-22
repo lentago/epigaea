@@ -64,13 +64,18 @@
 #        strings are NOT among the guard's triggers.
 #
 # Music: HA never switches the wall to music mode. When Chris wants the
-# Twinkly Music dongle, he picks music in the Twinkly app; the next scene
-# press takes the wall back for the scenes.
+# Twinkly Music dongle, he picks music in the Twinkly app. From then on the
+# button, the paddle and a meeting clearing change the lamps only, and
+# script.office_twinkly_wall_scene leaves the wall to the dongle (2026-12-22).
+# The scenes get the wall back when it leaves music mode: turn the office off
+# and on again, or pick anything but music in the Twinkly app. Office-off
+# still turns the wall off, music or not.
 #
 # The wall is in light.office_lights (configuration.yaml), so Alexa and the
-# Main dashboard turn it on and off with the room, in colour mode. It stays out
-# of binary_sensor.office_lights_on and sensor.lights_on_office_count: its
-# ~30 s polled state would skew the first-tap-is-Bright logic.
+# Main dashboard turn it on and off with the room, in colour mode. Those calls
+# go straight to the lights, so they can still take it from the dongle. It
+# stays out of binary_sensor.office_lights_on and sensor.lights_on_office_count:
+# its ~30 s polled state would skew the first-tap-is-Bright logic.
 #
 # Static scenes (1-3) apply uniform values to all seven lamps simultaneously.
 # Flicker scenes (4-9) all share one parallel driver loop in
@@ -293,6 +298,9 @@ script:
   #
   # Every light.turn_on targets the group light.office_twinkly_wall, never a
   # single light.twinkly_*, and carries continue_on_error.
+  #
+  # While the Twinkly Music dongle has the wall, the script stops before any
+  # of them, because each one would switch the strings to colour mode.
   office_twinkly_wall_scene:
     alias: 'Office: set the Twinkly wall to the current scene'
     icon: mdi:led-strip-variant
@@ -300,6 +308,32 @@ script:
     max: 2
     max_exceeded: silent
     sequence:
+      # Read the strings' modes now. HA polls them every 30 s, so music picked
+      # in the Twinkly app just before this press would otherwise be missed.
+      - action: homeassistant.update_entity
+        target:
+          entity_id: &office_twinkly_modes
+            - select.twinkly_5af655_mode
+            - select.twinkly_56ac39_mode
+            - select.twinkly_004619_mode
+        continue_on_error: true
+      # Music mode reads as `unknown`: the strings report "musicreactive",
+      # which HA's twinkly integration doesn't list as an option (it is matched
+      # by name too, in case a later release adds it). A string often drops to
+      # `unavailable` for one poll while the dongle runs, so the wall counts as
+      # in music mode when at least one string is and the others are in music
+      # mode or unavailable. One string left in music mode beside others that
+      # are off or in colour is a failed switch, and the scene takes them all.
+      - if:
+          - condition: state
+            entity_id: *office_twinkly_modes
+            state: [unknown, musicreactive, unavailable]
+          - condition: state
+            entity_id: *office_twinkly_modes
+            match: any
+            state: [unknown, musicreactive]
+        then:
+          - stop: The music dongle has the wall; leaving it alone.
       - variables:
           scene: "{{ states('counter.office_sonoff_scene') | int(1) }}"
           wall_brightness: "{{ states('input_number.office_brightness') | int(100) }}"
