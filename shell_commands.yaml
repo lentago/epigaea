@@ -1,2 +1,3 @@
 gitops_sync: "bash /config/scripts/gitops-sync.sh"
 assign_playroom_areas: "bash /config/scripts/assign-playroom-areas.sh"
+office_wall_music: "bash /config/scripts/office-wall-music.sh"

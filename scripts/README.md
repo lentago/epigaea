@@ -115,6 +115,26 @@ reconcile in seconds — see `docs/cross-layer-changes.md` (rename recipe,
 steps 3–4). Runs inside the HA Core container; uses `SUPERVISOR_TOKEN` like
 `gitops-sync.sh`.
 
+## `office-wall-music.sh`
+
+Co-authored with Claude: Chris directs and reviews; Claude wrote the script and its tests.
+
+Hands the office Twinkly wall to the Twinkly Music dongle: puts each of the
+three strings in `musicreactive` mode over the Twinkly local API, which HA's
+twinkly integration can't do, reads the mode back, then checks
+`music/enabled` to see that the dongle is feeding them. Called by Sonoff
+Button 3's single press (`packages/office_twinkly_button.yaml`) through
+`shell_command.office_wall_music`; on a non-zero exit (no string switched, or
+no feed) the automation puts the wall back on the office scene.
+
+The Twinkly HTTP server is fragile, so the strings go one at a time, each
+request is bounded at 4 s (`TWINKLY_REQUEST_TIMEOUT`), and a string stops at its
+first failed request. The run stays inside HA's 60 s `shell_command` limit. The
+strings are the DHCP-reserved `192.168.139.45`, `.78` and `.148`
+(`OFFICE_TWINKLY_HOSTS` overrides). Log: `/config/office-wall-music.log`,
+rotated at 256 KB, never with the auth token. Tests:
+`tests/office_wall_music.bats`.
+
 ## `sms-inbox-export.sh`
 
 Mirrors `sensor.sms_inbox`'s `messages` to `sms_inbox.json` on the NAS job

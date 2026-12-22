@@ -110,8 +110,8 @@ yaml_block() {
   # And there is at least one such call per scene kind (static, rainbow, candle).
   block="$(yaml_block '^  office_twinkly_wall_scene:$' "$BUTTON")"
   [ "$(grep -c 'action: light.turn_on' <<<"$block")" -eq 3 ]
-  # Three of these, plus one on the mode refresh.
-  [ "$(grep -c 'continue_on_error: true' <<<"$block")" -eq 4 ]
+  # Three of these, plus the mode refresh and the switch out of music mode.
+  [ "$(grep -c 'continue_on_error: true' <<<"$block")" -eq 5 ]
 }
 
 @test "the wall script refreshes the modes, then stops for music, before any light.turn_on" {
