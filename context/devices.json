@@ -1510,6 +1510,16 @@
     ]
   },
   {
+    "device_id": "c131e2355813ee7fede2690599fd3ad3",
+    "name": "button 3",
+    "manufacturer": "eWeLink",
+    "model": "SNZB-01P",
+    "area_id": "office",
+    "integrations": [
+      "zha"
+    ]
+  },
+  {
     "device_id": "fa2ec64825c5d77a12a5f4896a3a3c26",
     "name": "button-card",
     "manufacturer": "custom-cards",

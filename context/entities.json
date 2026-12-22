@@ -392,6 +392,14 @@
     "hidden": false
   },
   {
+    "entity_id": "automation.sonoff_button_3_office_twinkly_wall_music_scene_off",
+    "friendly_name": "Sonoff Button 3: office Twinkly wall music / scene / off",
+    "area_id": null,
+    "device_id": null,
+    "platform": "automation",
+    "hidden": false
+  },
+  {
     "entity_id": "automation.ups_monitoring_down",
     "friendly_name": "UPS — Monitoring down",
     "area_id": null,
@@ -2296,6 +2304,14 @@
     "hidden": false
   },
   {
+    "entity_id": "button.ewelink_snzb_01p_identify",
+    "friendly_name": "Identify",
+    "area_id": null,
+    "device_id": "c131e2355813ee7fede2690599fd3ad3",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
     "entity_id": "button.fedora_xfce_test",
     "friendly_name": null,
     "area_id": null,
@@ -3508,6 +3524,14 @@
     "friendly_name": "Button",
     "area_id": null,
     "device_id": "666ed2817145ee99844918d938e5bcc3",
+    "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "event.ewelink_snzb_01p_button",
+    "friendly_name": "Button",
+    "area_id": null,
+    "device_id": "c131e2355813ee7fede2690599fd3ad3",
     "platform": "zha",
     "hidden": false
   },
@@ -6581,6 +6605,14 @@
     "area_id": null,
     "device_id": null,
     "platform": "rest",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.ewelink_snzb_01p_battery",
+    "friendly_name": "Battery",
+    "area_id": null,
+    "device_id": "c131e2355813ee7fede2690599fd3ad3",
+    "platform": "zha",
     "hidden": false
   },
   {
@@ -13517,6 +13549,14 @@
     "area_id": null,
     "device_id": "2a8974ec4d25550b4fb41e361c4fee60",
     "platform": "hassio",
+    "hidden": false
+  },
+  {
+    "entity_id": "update.ewelink_snzb_01p_firmware",
+    "friendly_name": "Firmware",
+    "area_id": null,
+    "device_id": "c131e2355813ee7fede2690599fd3ad3",
+    "platform": "zha",
     "hidden": false
   },
   {
