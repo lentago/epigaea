@@ -206,6 +206,11 @@ bats tests/
   not in `binary_sensor.office_lights_on` or `sensor.lights_on_office_count`;
   and #763's `office_twinkly_music` handoff is gone.
 
+- **`office_wall_candles.bats`** (co-authored with Claude) — runs
+  `scripts/office-wall-candles.py` against a fake Twinkly server: only missing
+  movies are added, the playing movie is put back, a dry run writes nothing,
+  different ids fail, a lost session is renewed, and the loop joins up.
+
 - **`office_wall_music.bats`** (co-authored with Claude) — tests
   `scripts/office-wall-music.sh` against a stubbed `curl`: the request sequence
   and bodies, the token kept off command lines and out of the log, timeouts, no

@@ -50,8 +50,10 @@
 #        light.turn_on with continue_on_error, so a slow or wedged Twinkly
 #        never holds up the lamps, the press handlers or the counter:
 #          1-3  the lamps' brightness and colour temperature
-#          4-6  the "bright" RGB of that candle's pair
-#          7    the Blue pair's bright RGB (the wall is not a desk lamp)
+#          4-6  that candle's flicker, a 30 s movie stored on the strings
+#               (scripts/office-wall-candles.py); the pair's steady "bright"
+#               RGB if the movie isn't there
+#          7    the Blue candle's (the wall is not a desk lamp)
 #          8-9  one static colour at the rainbow's hue when the scene starts
 #               (the same wall-clock formula as the rainbow, offset 0)
 #        at input_number.office_brightness. The wall is never in the flicker
@@ -352,22 +354,16 @@ script:
             state: [unknown, musicreactive]
         then:
           - stop: The music dongle has the wall; leaving it alone.
-      # Leave music mode explicitly: the integration skips a colour equal to
-      # the last one it sent, so the light.turn_on below would do nothing if
-      # the scene hasn't changed since the music started.
-      - if:
-          - condition: template
-            value_template: "{{ take_from_music | default(false) }}"
-        then:
-          - action: select.select_option
-            target:
-              entity_id: *office_twinkly_modes
-            data:
-              option: color
-            continue_on_error: true
       - variables:
           scene: "{{ states('counter.office_sonoff_scene') | int(1) }}"
           wall_brightness: "{{ states('input_number.office_brightness') | int(100) }}"
+          candle_effect: >-
+            {% set movie = {4: 'Candle amber', 5: 'Candle red', 6: 'Candle blue', 7: 'Candle blue'}.get(scene, 'none') %}
+            {{ state_attr('light.office_twinkly_wall', 'effect_list') | default([], true)
+               | select('search', '^[0-9]+ ' ~ movie ~ '$') | first | default('') }}
+      # Every colour below also sends effect: 'off'. The integration skips a
+      # colour equal to the last one it sent, so without it the wall could stay
+      # in a candle movie or in music mode; the effect sets colour mode anyway.
       - choose:
           # Static scenes: the lamps' brightness and colour temperature. HA
           # converts color_temp_kelvin to RGB for the RGB-only strings.
@@ -379,6 +375,7 @@ script:
                 data:
                   brightness_pct: "{{ wall_brightness }}"
                   color_temp_kelvin: "{{ {1: 2700, 2: 2200, 3: 5000}.get(scene, 2700) }}"
+                  effect: 'off'
                 continue_on_error: true
           # Rainbows: one static colour at the hue the rainbow is at now
           # (office_lamp_tick's wall-clock formula, 12 deg/s, offset 0 — the
@@ -393,9 +390,23 @@ script:
                     - "{{ (now().timestamp() * 12) % 360 }}"
                     - 100
                   brightness_pct: "{{ wall_brightness }}"
+                  effect: 'off'
                 continue_on_error: true
-        # Candles (4-7): the "bright" RGB of the scene's pair from
-        # office_lamp_tick; Blue + Red Desk (7) takes the Blue pair's.
+          # Candles (4-7): the flicker movie stored on the strings (loaded by
+          # scripts/office-wall-candles.py), found by name because the id in
+          # front of it can change. One command starts it on all three; a
+          # single string alone would drop back to the group leader's mode.
+          - conditions: "{{ candle_effect != '' }}"
+            sequence:
+              - action: light.turn_on
+                target:
+                  entity_id: light.office_twinkly_wall
+                data:
+                  effect: "{{ candle_effect }}"
+                  brightness_pct: "{{ wall_brightness }}"
+                continue_on_error: true
+        # Candle movie not on the strings: the steady "bright" RGB of the
+        # scene's pair from office_lamp_tick; Blue + Red Desk (7) takes Blue's.
         default:
           - action: light.turn_on
             target:
@@ -406,6 +417,7 @@ script:
                                  6: [70, 130, 255], 7: [70, 130, 255]} %}
                 {{ bright.get(scene, bright[4]) }}
               brightness_pct: "{{ wall_brightness }}"
+              effect: 'off'
             continue_on_error: true
 
   # Per-lamp tick: renders one frame of whatever flicker scene is active to one
