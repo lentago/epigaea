@@ -24,6 +24,15 @@
 # homeassistant.update_entity first. HA allows one such refresh per 10 s, and
 # the one that counts is the one AFTER the switch to music: without it the next
 # scene press would still see the old mode and take the wall back.
+#
+# During a switch to music (a few seconds, one string at a time):
+#   - a scene press waits in script.office_twinkly_wall_scene until this
+#     automation is idle. Every branch here stops that script first: a waiting
+#     run would otherwise block this automation's own call to it, and each
+#     would wait for the other.
+#   - office-off can't stop the strings still to switch, so if the lamps went
+#     off meanwhile the wall is turned off at the end. The wait_template there
+#     names this automation's entity ID, which comes from the alias.
 
 automation:
   - id: sonoff_button_3_office_twinkly_wall
@@ -46,6 +55,9 @@ automation:
           command: 'on'
     conditions: []
     actions:
+      - action: script.turn_off
+        target:
+          entity_id: script.office_twinkly_wall_scene
       - choose:
           - alias: Double press with the wall on
             conditions:
@@ -55,9 +67,6 @@ automation:
                 entity_id: light.office_twinkly_wall
                 state: 'on'
             sequence:
-              - action: script.turn_off
-                target:
-                  entity_id: script.office_twinkly_wall_scene
               - action: light.turn_off
                 target:
                   entity_id: light.office_twinkly_wall
@@ -90,21 +99,39 @@ automation:
                   take_from_music: true
         # Single press, wall in colour or off: hand it to the dongle.
         default:
-          - action: script.turn_off
-            target:
-              entity_id: script.office_twinkly_wall_scene
+          - variables:
+              lamps_were_on: "{{ is_state('binary_sensor.office_lights_on', 'on') }}"
           - action: shell_command.office_wall_music
             response_variable: music
             continue_on_error: true
-          - if:
-              - condition: template
-                value_template: "{{ (music | default({}, true)).get('returncode', 1) == 0 }}"
-            then:
-              - action: homeassistant.update_entity
+          - choose:
+              - alias: The office was turned off meanwhile
+                conditions:
+                  - condition: template
+                    value_template: "{{ lamps_were_on }}"
+                  - condition: state
+                    entity_id: binary_sensor.office_lights_on
+                    state: 'off'
+                sequence:
+                  - action: light.turn_off
+                    target:
+                      entity_id: light.office_twinkly_wall
+                    continue_on_error: true
+              - alias: The dongle has the wall
+                conditions:
+                  - condition: template
+                    value_template: "{{ (music | default({}, true)).get('returncode', 1) == 0 }}"
+                sequence:
+                  - action: homeassistant.update_entity
+                    target:
+                      entity_id: *office_twinkly_modes
+                    continue_on_error: true
+            # No string switched, or no feed: the scene, which a waiting scene
+            # press may have changed.
+            default:
+              - action: script.turn_off
                 target:
-                  entity_id: *office_twinkly_modes
-                continue_on_error: true
-            else:
+                  entity_id: script.office_twinkly_wall_scene
               - action: script.office_twinkly_wall_scene
                 data:
                   take_from_music: true

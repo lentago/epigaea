@@ -178,6 +178,15 @@ setup() {
   [ "$status" -eq 0 ]
 }
 
+@test "wiring: the wall script waits on Button 3's automation by its real entity ID" {
+  root="${BATS_TEST_DIRNAME}/.."
+  # HA derives the entity ID from the alias, so a new alias must update both.
+  alias="$(sed -n "s/^    alias: 'Sonoff Button 3: \(.*\)'$/sonoff button 3 \1/p" "$root/packages/office_twinkly_button.yaml")"
+  slug="$(tr '[:upper:]' '[:lower:]' <<<"$alias" | sed -E 's/[^a-z0-9]+/_/g')"
+  [ -n "$slug" ]
+  grep -q "state_attr('automation.${slug}', 'current')" "$root/packages/sonoff_button_office.yaml"
+}
+
 @test "only Button 3 may take the wall from the dongle" {
   root="${BATS_TEST_DIRNAME}/.."
   run bash -c "grep -lE '^[^#]*take_from_music: true' '$root'/packages/*.yaml '$root'/automations/*.yaml"

@@ -313,6 +313,17 @@ script:
         description: Set the scene even while the music dongle has the wall.
         default: false
     sequence:
+      # Button 3 (packages/office_twinkly_button.yaml) switches the strings to
+      # music one at a time over a few seconds. A scene set in the middle would
+      # split the wall, so wait for it, then judge the modes it left. Its own
+      # calls pass take_from_music and skip this.
+      - if:
+          - condition: template
+            value_template: "{{ not (take_from_music | default(false)) }}"
+        then:
+          - wait_template: >-
+              {{ state_attr('automation.sonoff_button_3_office_twinkly_wall_music_scene_off', 'current') | int(0) == 0 }}
+            timeout: '00:01:30'
       # Read the strings' modes now. HA polls them every 30 s, so music picked
       # in the Twinkly app just before this press would otherwise be missed.
       - action: homeassistant.update_entity
