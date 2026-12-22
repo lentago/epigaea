@@ -32,7 +32,8 @@
 #   down tap  → all 7 office lamps off (counter persists, candle loop killed),
 #               and the office Twinkly wall off too. Up tap sets the wall to
 #               the new scene through script.office_sonoff_apply_scene
-#               (packages/sonoff_button_office.yaml).
+#               (packages/sonoff_button_office.yaml), unless the music dongle
+#               has it; then only the lamps change.
 #   up hold   → ramp the current scene brighter at 5%/~150 ms until the
 #               paddle is released or 100% is reached. KeyHeldDown is a
 #               single Z-Wave event per hold (verified empirically), so the

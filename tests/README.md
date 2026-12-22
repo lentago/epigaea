@@ -198,7 +198,9 @@ bats tests/
   in `script.office_lamp_tick`, `script.office_sonoff_candle_loop` or the ZEN77
   hold-ramp automations, and the apply script fires
   `script.office_twinkly_wall_scene` only on a scene change; every
-  `light.turn_on` of the wall has `continue_on_error: true`; every office-off
+  `light.turn_on` of the wall has `continue_on_error: true`; the wall script
+  refreshes the three mode selects and stops for music mode before its first
+  `light.turn_on`; every office-off
   path stops the wall script and turns the wall off, and the wall is not a
   trigger of the external-off guard; the wall is in `light.office_lights` but
   not in `binary_sensor.office_lights_on` or `sensor.lights_on_office_count`;
