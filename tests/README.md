@@ -197,7 +197,8 @@ bats tests/
   no package line targets a single `light.twinkly_*` string; the wall is never
   in `script.office_lamp_tick`, `script.office_sonoff_candle_loop` or the ZEN77
   hold-ramp automations, and the apply script fires
-  `script.office_twinkly_wall_scene` only on a scene change; every
+  `script.office_twinkly_wall_scene` only on a scene change; the candle scenes
+  run the wall at 10% and the others at the lamps' brightness; every
   `light.turn_on` of the wall has `continue_on_error: true`; the wall script
   refreshes the three mode selects and stops for music mode before its first
   `light.turn_on`; every office-off

@@ -56,7 +56,8 @@
 #          7    the Blue candle's (the wall is not a desk lamp)
 #          8-9  one static colour at the rainbow's hue when the scene starts
 #               (the same wall-clock formula as the rainbow, offset 0)
-#        at input_number.office_brightness. The wall is never in the flicker
+#        at input_number.office_brightness, except 4-7, where the wall is
+#        always at 10% (2026-12-22). The wall is never in the flicker
 #        tick, the candle loop or the ZEN77 hold ramp (which re-renders every
 #        ~150 ms); the Twinkly HTTP server is fragile and HA's twinkly
 #        integration only polls about every 30 s.
@@ -356,7 +357,9 @@ script:
           - stop: The music dongle has the wall; leaving it alone.
       - variables:
           scene: "{{ states('counter.office_sonoff_scene') | int(1) }}"
-          wall_brightness: "{{ states('input_number.office_brightness') | int(100) }}"
+          # The candle scenes (4-7) always run the wall at 10%; the lamps'
+          # brightness was too much for it. Every other scene follows the lamps.
+          wall_brightness: "{{ 10 if scene in [4, 5, 6, 7] else states('input_number.office_brightness') | int(100) }}"
           candle_effect: >-
             {% set movie = {4: 'Candle amber', 5: 'Candle red', 6: 'Candle blue', 7: 'Candle blue'}.get(scene, 'none') %}
             {{ state_attr('light.office_twinkly_wall', 'effect_list') | default([], true)

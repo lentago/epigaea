@@ -125,6 +125,16 @@ yaml_block() {
   [ "$wanted" = "$stored" ]
 }
 
+@test "the candle scenes run the wall at 10%, the others at the lamps' brightness" {
+  block="$(yaml_block '^  office_twinkly_wall_scene:$' "$BUTTON")"
+  line="$(grep 'wall_brightness: ' <<<"$block")"
+  [ "$(wc -l <<<"$line")" -eq 1 ]
+  grep -qF "10 if scene in [4, 5, 6, 7] else states('input_number.office_brightness')" <<<"$line"
+  # Every light.turn_on of the wall takes that value, and nothing else sets one.
+  [ "$(grep -c 'brightness_pct: "{{ wall_brightness }}"' <<<"$block")" -eq 4 ]
+  [ "$(grep -cE 'brightness[a-z_]*:' <<<"$block")" -eq 5 ]
+}
+
 @test "the wall script refreshes the modes, then stops for music, before any light.turn_on" {
   block="$(yaml_block '^  office_twinkly_wall_scene:$' "$BUTTON")"
   # The refresh names all three strings' mode selects, and there are as many
