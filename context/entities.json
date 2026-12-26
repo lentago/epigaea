@@ -7168,6 +7168,14 @@
     "hidden": false
   },
   {
+    "entity_id": "sensor.ha_mcp_file_yaml_tools_version",
+    "friendly_name": "Version",
+    "area_id": null,
+    "device_id": "e8b509cb41470defb41962bc83c1d83b",
+    "platform": "ha_mcp_tools",
+    "hidden": false
+  },
+  {
     "entity_id": "sensor.hangout_space_wifi_rssi",
     "friendly_name": "wifi-rssi",
     "area_id": null,
