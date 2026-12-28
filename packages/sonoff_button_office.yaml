@@ -36,6 +36,14 @@
 # filter_turn_on_params) and it steps between frames instead of fading — the
 # shared calls are left as they are on purpose.
 #
+# The Govee also runs dimmer than the other six in every scene (2026-12-28):
+# the string sits bunched up in a see-through bucket, so at the lamps'
+# brightness it is far too bright. input_number.office_govee_level (percent)
+# multiplies whatever brightness a scene gives the lamps, so the flicker and
+# the paddle's hold-to-dim keep their shape. To change it for good, edit that
+# helper's `initial:` below; moving its slider in HA tries a level out until
+# the next HA restart (flicker scenes follow at once, 1-3 on the next press).
+#
 # The office Twinkly wall (light.office_twinkly_wall, a light group of three
 # Twinkly nets on the bookcase, configuration.yaml; added 2026-12-21) is an
 # ordinary member of the scene system since 2026-12-21 (#767): the scenes set
@@ -80,7 +88,8 @@
 # stays out of binary_sensor.office_lights_on and sensor.lights_on_office_count:
 # its ~30 s polled state would skew the first-tap-is-Bright logic.
 #
-# Static scenes (1-3) apply uniform values to all seven lamps simultaneously.
+# Static scenes (1-3) apply uniform values to six lamps in one call, then the
+# same colour temperature to the Govee at its own level.
 # Flicker scenes (4-9) all share one parallel driver loop in
 # `script.office_sonoff_candle_loop`. The loop's per-lamp branches call
 # `script.office_lamp_tick` back-to-back; the tick renders one frame for
@@ -115,7 +124,8 @@
 # lamps don't all brighten or dim on the same beat; the independent
 # per-tick delay draws keep them desynchronized thereafter.
 #
-# Scene catalog:
+# Scene catalog (brightness is the lamps'; the Govee runs at
+# input_number.office_govee_level percent of it):
 #   1  Bright            — all 7, 100% / 2700K  (warm general illumination)
 #   2  Relax             — all 7, 40%  / 2200K  (warm, low)
 #   3  Focus             — all 7, 100% / 5000K  (bright, cool)
@@ -182,6 +192,16 @@ input_number:
     step: 5
     unit_of_measurement: '%'
     icon: mdi:brightness-6
+  # The Govee string lights' brightness as a percentage of the other lamps'.
+  # `initial` makes this line the source of truth: HA returns to it on restart.
+  office_govee_level:
+    name: Office Govee Level
+    initial: 30
+    min: 5
+    max: 100
+    step: 5
+    unit_of_measurement: '%'
+    icon: mdi:string-lights
 
 script:
   office_sonoff_apply_scene:
@@ -198,10 +218,10 @@ script:
       # Office lamps to drive. While a meeting is active (light.meeting_light
       # on) light.corner_lamp is owned by the meeting indicator and is dropped
       # from the set — see packages/meeting_indicator.yaml.
+      # The Govee string lights are not in it: they get their own dimmer call.
       office_lamps: >-
         {% set lamps = ['light.bookcase_lamp', 'light.door_lamp',
-          'light.desk_lamp_2', 'light.desk_lamp_2_2', 'light.table_lamp',
-          'light.h7039'] %}
+          'light.desk_lamp_2', 'light.desk_lamp_2_2', 'light.table_lamp'] %}
         {{ lamps if is_state('light.meeting_light', 'on')
            else lamps + ['light.corner_lamp'] }}
     sequence:
@@ -274,6 +294,24 @@ script:
               - action: script.turn_on
                 target:
                   entity_id: script.office_sonoff_candle_loop
+      # Static scenes on the Govee string lights: the lamps' colour temperature
+      # at office_govee_level percent of their brightness. Runs on the hold ramp
+      # too, so they dim with the room. In the flicker scenes office_lamp_tick
+      # does the same scaling.
+      - if:
+          - condition: numeric_state
+            entity_id: counter.office_sonoff_scene
+            below: 4
+        then:
+          - action: light.turn_on
+            target:
+              entity_id: light.h7039
+            data:
+              brightness_pct: >-
+                {{ [(states('input_number.office_brightness') | float(100)
+                     * states('input_number.office_govee_level') | float(30) / 100) | round | int, 1] | max }}
+              color_temp_kelvin: "{{ {1: 2700, 2: 2200, 3: 5000}.get(states('counter.office_sonoff_scene') | int(1), 2700) }}"
+            continue_on_error: true
       # The Twinkly wall follows the scene, set once per scene change, after
       # the lamps. Fire-and-forget (script.turn_on): the press handlers run
       # this script to the end in mode: single, so a slow Twinkly here would
@@ -448,14 +486,19 @@ script:
       # Live-brightness scale factor (0.1-1.0) from the helper. Fire scenes
       # multiply their walk band by it and divide the lamp's reported
       # brightness by it, so the walk position is invariant under
-      # hold-to-dim. Floor of 0.1 matches the helper's min of 10.
-      scale: "{{ [(states('input_number.office_brightness') | int(100)) / 100, 0.1] | max }}"
+      # hold-to-dim. Floor of 0.1 matches the helper's min of 10. The Govee
+      # string lights are scaled down further, by office_govee_level.
+      scale: >-
+        {{ [(states('input_number.office_brightness') | int(100)) / 100, 0.1] | max
+           * ((states('input_number.office_govee_level') | float(30)) / 100
+              if target_entity == 'light.h7039' else 1) }}
     sequence:
       - choose:
           # Scene 8 — Rainbow Sync: all lamps share the same hue, driven by
           # wall-clock time. 12 deg/sec → full cycle every 30 s. Rainbows are
           # a party effect, not fire — they keep the uniform 75-92% band and
-          # steady 180-400 ms pace.
+          # steady 180-400 ms pace. The floor of 1% matters for the dimmed
+          # Govee: 0% would turn it off and trip the external-off guard.
           - conditions: "{{ scene == 8 }}"
             sequence:
               - action: light.turn_on
@@ -465,7 +508,7 @@ script:
                   hs_color:
                     - "{{ (now().timestamp() * 12) % 360 }}"
                     - 100
-                  brightness_pct: "{{ ((range(75, 93) | random) * (scale | float(1))) | int }}"
+                  brightness_pct: "{{ [((range(75, 93) | random) * (scale | float(1))) | int, 1] | max }}"
                   transition: 0.2
               - delay:
                   milliseconds: "{{ range(180, 400) | random }}"
@@ -480,7 +523,7 @@ script:
                   hs_color:
                     - "{{ ((now().timestamp() * 12) + cascade_offset) % 360 }}"
                     - 100
-                  brightness_pct: "{{ ((range(75, 93) | random) * (scale | float(1))) | int }}"
+                  brightness_pct: "{{ [((range(75, 93) | random) * (scale | float(1))) | int, 1] | max }}"
                   transition: 0.2
               - delay:
                   milliseconds: "{{ range(180, 400) | random }}"
