@@ -192,6 +192,12 @@ bats tests/
   log read first, context-dump outcomes, the 7-day saved-copy window, version pin, and
   that missing logs give nulls rather than a failure.
 
+- **`office_govee_level.bats`** (co-authored with Claude) — the Govee string
+  lights run at `input_number.office_govee_level` percent of the other office
+  lamps in every scene. Renders the brightness templates from
+  `packages/sonoff_button_office.yaml` with Jinja2: the Govee is scaled, the
+  other lamps are not, and no frame reaches 0%, which would turn it off.
+
 - **`office_twinkly_wall.bats`** (co-authored with Claude) — the office Twinkly
   wall's place in the office scene system (#767), as static checks on the YAML:
   no package line targets a single `light.twinkly_*` string; the wall is never
