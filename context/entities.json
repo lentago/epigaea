@@ -3744,6 +3744,14 @@
     "hidden": false
   },
   {
+    "entity_id": "input_number.office_govee_level",
+    "friendly_name": "Office Govee Level",
+    "area_id": null,
+    "device_id": null,
+    "platform": "input_number",
+    "hidden": false
+  },
+  {
     "entity_id": "input_select.dashboard_to_seed",
     "friendly_name": "Dashboard to seed (UI Edit)",
     "area_id": null,
