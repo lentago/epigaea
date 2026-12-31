@@ -560,6 +560,14 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.ct131_status",
+    "friendly_name": "Status",
+    "area_id": null,
+    "device_id": "377b1abd55425c5e006dfd12d5a69459",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.downstairs_hallway_cloud_connection",
     "friendly_name": "Cloud connection",
     "area_id": null,
@@ -6397,6 +6405,46 @@
     "area_id": null,
     "device_id": "9631b6b4ce7273e2ea22fee521cbedd2",
     "platform": "spook",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.ct131_cpu_usage",
+    "friendly_name": "CPU usage",
+    "area_id": null,
+    "device_id": "377b1abd55425c5e006dfd12d5a69459",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.ct131_max_memory_usage",
+    "friendly_name": "Max memory usage",
+    "area_id": null,
+    "device_id": "377b1abd55425c5e006dfd12d5a69459",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.ct131_memory_usage_percentage",
+    "friendly_name": "Memory usage percentage",
+    "area_id": null,
+    "device_id": "377b1abd55425c5e006dfd12d5a69459",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.ct131_status",
+    "friendly_name": "Status",
+    "area_id": null,
+    "device_id": "377b1abd55425c5e006dfd12d5a69459",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.ct131_uptime",
+    "friendly_name": "Uptime",
+    "area_id": null,
+    "device_id": "377b1abd55425c5e006dfd12d5a69459",
+    "platform": "proxmoxve",
     "hidden": false
   },
   {
