@@ -120,6 +120,16 @@
     ]
   },
   {
+    "device_id": "377b1abd55425c5e006dfd12d5a69459",
+    "name": "CT131",
+    "manufacturer": null,
+    "model": "Container",
+    "area_id": null,
+    "integrations": [
+      "proxmoxve"
+    ]
+  },
+  {
     "device_id": "5dae9e89715f5e6d302f293c915e535f",
     "name": "Chris-Phone",
     "manufacturer": "Firewalla",
