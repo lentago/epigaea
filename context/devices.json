@@ -1900,6 +1900,16 @@
     ]
   },
   {
+    "device_id": "f03f828f4ac45dbbd0b809f4f7b80f4e",
+    "name": "minecraft-java-2",
+    "manufacturer": null,
+    "model": "Container",
+    "area_id": null,
+    "integrations": [
+      "proxmoxve"
+    ]
+  },
+  {
     "device_id": "e027e8de4539fe9995bc9ca28cc31270",
     "name": "minecraft-lan",
     "manufacturer": null,
