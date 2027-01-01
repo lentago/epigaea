@@ -1032,6 +1032,14 @@
     "hidden": false
   },
   {
+    "entity_id": "binary_sensor.minecraft_java_2_status",
+    "friendly_name": "Status",
+    "area_id": null,
+    "device_id": "f03f828f4ac45dbbd0b809f4f7b80f4e",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
     "entity_id": "binary_sensor.minecraft_lan_status",
     "friendly_name": "Status",
     "area_id": null,
@@ -8877,6 +8885,46 @@
     "area_id": null,
     "device_id": "03ebc1371a65dd35fbc10846dd9811ce",
     "platform": "zha",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.minecraft_java_2_cpu_usage",
+    "friendly_name": "CPU usage",
+    "area_id": null,
+    "device_id": "f03f828f4ac45dbbd0b809f4f7b80f4e",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.minecraft_java_2_max_memory_usage",
+    "friendly_name": "Max memory usage",
+    "area_id": null,
+    "device_id": "f03f828f4ac45dbbd0b809f4f7b80f4e",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.minecraft_java_2_memory_usage_percentage",
+    "friendly_name": "Memory usage percentage",
+    "area_id": null,
+    "device_id": "f03f828f4ac45dbbd0b809f4f7b80f4e",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.minecraft_java_2_status",
+    "friendly_name": "Status",
+    "area_id": null,
+    "device_id": "f03f828f4ac45dbbd0b809f4f7b80f4e",
+    "platform": "proxmoxve",
+    "hidden": false
+  },
+  {
+    "entity_id": "sensor.minecraft_java_2_uptime",
+    "friendly_name": "Uptime",
+    "area_id": null,
+    "device_id": "f03f828f4ac45dbbd0b809f4f7b80f4e",
+    "platform": "proxmoxve",
     "hidden": false
   },
   {
