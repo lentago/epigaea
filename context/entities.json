@@ -2328,70 +2328,6 @@
     "hidden": false
   },
   {
-    "entity_id": "button.fedora_xfce_test",
-    "friendly_name": null,
-    "area_id": null,
-    "device_id": "d61ae8f082ceaf3891c2b427546c3e36",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_xfce_test_create_snapshot",
-    "friendly_name": "Create snapshot",
-    "area_id": null,
-    "device_id": "d61ae8f082ceaf3891c2b427546c3e36",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_xfce_test_hibernate",
-    "friendly_name": "Hibernate",
-    "area_id": null,
-    "device_id": "d61ae8f082ceaf3891c2b427546c3e36",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_xfce_test_reset",
-    "friendly_name": "Reset",
-    "area_id": null,
-    "device_id": "d61ae8f082ceaf3891c2b427546c3e36",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_xfce_test_restart",
-    "friendly_name": "Restart",
-    "area_id": null,
-    "device_id": "d61ae8f082ceaf3891c2b427546c3e36",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_xfce_test_shut_down",
-    "friendly_name": "Shut down",
-    "area_id": null,
-    "device_id": "d61ae8f082ceaf3891c2b427546c3e36",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_xfce_test_start",
-    "friendly_name": "Start",
-    "area_id": null,
-    "device_id": "d61ae8f082ceaf3891c2b427546c3e36",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.fedora_xfce_test_stop",
-    "friendly_name": "Stop",
-    "area_id": null,
-    "device_id": "d61ae8f082ceaf3891c2b427546c3e36",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
     "entity_id": "button.firewalla_sync_runtime",
     "friendly_name": "Sync runtime",
     "area_id": null,
@@ -2528,38 +2464,6 @@
     "hidden": false
   },
   {
-    "entity_id": "button.grafana_stack_create_snapshot",
-    "friendly_name": "Create snapshot",
-    "area_id": null,
-    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.grafana_stack_restart",
-    "friendly_name": "Restart",
-    "area_id": null,
-    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.grafana_stack_start",
-    "friendly_name": "Start",
-    "area_id": null,
-    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.grafana_stack_stop",
-    "friendly_name": "Stop",
-    "area_id": null,
-    "device_id": "2250be7ea783cb9c230f9feece7fbaac",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
     "entity_id": "button.guest_room_dot_restart",
     "friendly_name": "Restart",
     "area_id": null,
@@ -2685,38 +2589,6 @@
     "area_id": null,
     "device_id": "a8f5a303dc3ba3b6071b345f749125a5",
     "platform": "spook",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.k3s_1_create_snapshot",
-    "friendly_name": "Create snapshot",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.k3s_1_restart",
-    "friendly_name": "Restart",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.k3s_1_start",
-    "friendly_name": "Start",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.k3s_1_stop",
-    "friendly_name": "Stop",
-    "area_id": null,
-    "device_id": "e51d1f0726a84fbafcdfade3b1750b9a",
-    "platform": "proxmoxve",
     "hidden": false
   },
   {
@@ -3152,14 +3024,6 @@
     "hidden": false
   },
   {
-    "entity_id": "button.vm_102",
-    "friendly_name": null,
-    "area_id": null,
-    "device_id": "915775ccecd22835605a71e047e57aea",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
     "entity_id": "button.watchman_create_report_file",
     "friendly_name": "Create Report File",
     "area_id": null,
@@ -3173,126 +3037,6 @@
     "area_id": null,
     "device_id": "71689f9f9308a5cdb3b13c266e6a6352",
     "platform": "zha",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xubuntu_test",
-    "friendly_name": null,
-    "area_id": null,
-    "device_id": "e73761660fadf46264758a94e6bf5126",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xubuntu_test_create_snapshot",
-    "friendly_name": "Create snapshot",
-    "area_id": null,
-    "device_id": "e73761660fadf46264758a94e6bf5126",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xubuntu_test_hibernate",
-    "friendly_name": "Hibernate",
-    "area_id": null,
-    "device_id": "e73761660fadf46264758a94e6bf5126",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xubuntu_test_reset",
-    "friendly_name": "Reset",
-    "area_id": null,
-    "device_id": "e73761660fadf46264758a94e6bf5126",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xubuntu_test_restart",
-    "friendly_name": "Restart",
-    "area_id": null,
-    "device_id": "e73761660fadf46264758a94e6bf5126",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xubuntu_test_shut_down",
-    "friendly_name": "Shut down",
-    "area_id": null,
-    "device_id": "e73761660fadf46264758a94e6bf5126",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xubuntu_test_start",
-    "friendly_name": "Start",
-    "area_id": null,
-    "device_id": "e73761660fadf46264758a94e6bf5126",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xubuntu_test_stop",
-    "friendly_name": "Stop",
-    "area_id": null,
-    "device_id": "e73761660fadf46264758a94e6bf5126",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xws_create_snapshot",
-    "friendly_name": "Create snapshot",
-    "area_id": null,
-    "device_id": "915775ccecd22835605a71e047e57aea",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xws_hibernate",
-    "friendly_name": "Hibernate",
-    "area_id": null,
-    "device_id": "915775ccecd22835605a71e047e57aea",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xws_reset",
-    "friendly_name": "Reset",
-    "area_id": null,
-    "device_id": "915775ccecd22835605a71e047e57aea",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xws_restart",
-    "friendly_name": "Restart",
-    "area_id": null,
-    "device_id": "915775ccecd22835605a71e047e57aea",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xws_shut_down",
-    "friendly_name": "Shut down",
-    "area_id": null,
-    "device_id": "915775ccecd22835605a71e047e57aea",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xws_start",
-    "friendly_name": "Start",
-    "area_id": null,
-    "device_id": "915775ccecd22835605a71e047e57aea",
-    "platform": "proxmoxve",
-    "hidden": false
-  },
-  {
-    "entity_id": "button.xws_stop",
-    "friendly_name": "Stop",
-    "area_id": null,
-    "device_id": "915775ccecd22835605a71e047e57aea",
-    "platform": "proxmoxve",
     "hidden": false
   },
   {
